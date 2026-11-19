@@ -87,6 +87,20 @@ func test_update_releases_beyond_break_range() -> void:
 	assert_null(_lock.target)
 
 
+func test_update_releases_freed_target_with_signal() -> void:
+	var enemy: Node3D = Node3D.new()
+	add_child(enemy)
+	enemy.add_to_group(Groups.LOCKABLE)
+	enemy.global_position = Vector3(0, 0, -5)
+	_lock.toggle(Vector3.ZERO, Vector3.FORWARD)
+	enemy.free()
+	_lock.update(Vector3.ZERO)
+	assert_false(is_instance_valid(_lock.target))
+	assert_null(_lock.target)
+	assert_signal_emit_count(_lock, "target_changed", 2)
+	assert_signal_emitted_with_parameters(_lock, "target_changed", [null])
+
+
 func test_update_releases_when_target_leaves_group() -> void:
 	var enemy: Node3D = _marker(Vector3(0, 0, -5), true)
 	_lock.toggle(Vector3.ZERO, Vector3.FORWARD)

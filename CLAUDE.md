@@ -80,7 +80,7 @@ Write a failing test first for each bug fix. Anything with logic needs a GUT tes
 
 - Binary: `GODOT4_BIN` env var. Fallback: PATH, then `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`. Use the headless/tools binary for CLI work.
 - Tests (PowerShell): `& $env:GODOT4_BIN --headless -s res://addons/gut/gut_cmdln.gd -gexit`
-- One test file: add `-gtest=res://test/test_x.gd`.
+- One test file: add `-gconfig= -gtest=res://test/test_x.gd`. Without the empty `-gconfig=`, GUT also reads the `dirs` in `.gutconfig.json` and runs every test.
 - Import first: `& $env:GODOT4_BIN --headless --import`. Run it on a fresh checkout (`.godot/` is not in git) and after you add a `.tres`, `.tscn`, or asset. Without it, `uid://` paths do not load.
 - Test files: `test/test_<class_snake_case>.gd`, one per class, extending `GutBaseTest`. Prefer GUT doubles over real autoloads.
 
@@ -93,4 +93,5 @@ Write a failing test first for each bug fix. Anything with logic needs a GUT tes
 - The `--` before the linter flags is required.
 - Exit code: 0 clean, 1 warnings, 2 critical (blocking).
 - Limits come from `gdlint.json`. `addons/` and `test/` are excluded.
+- The linter sees a function only on a line that starts with `func `. It does not see `static func`, so it counts a static function as part of the function above it. Put static functions above the first `func` in the file.
 - Suppress an intentional violation inline with `# gdlint:ignore-line:<rule-id>` (or `-next-line`, `-function`, `-file`). Never disable a check for the whole project.
