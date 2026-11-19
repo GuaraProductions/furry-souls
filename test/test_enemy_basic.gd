@@ -31,6 +31,21 @@ func before_each() -> void:
 	add_child_autofree(_enemy)
 
 
+func test_root_stats_reach_health_so_enemies_do_not_share() -> void:
+	var other_stats: CharacterStats = CharacterStats.new()
+	other_stats.max_health = 60.0
+	var other: EnemyBasic = ENEMY_SCENE.instantiate()
+	other.stats = other_stats
+	other.area_state = _area
+	other.target = _target
+	add_child_autofree(other)
+	var other_health: HealthComponent = other.get_node("%Health")
+	assert_same(other_health.stats, other_stats)
+	other_health.take_damage(25.0)
+	assert_eq(other_stats.health, 35.0)
+	assert_eq(_stats.health, 60.0)
+
+
 func _machine() -> StateMachine:
 	return _enemy.get_node("%StateMachine")
 

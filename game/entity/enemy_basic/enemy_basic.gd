@@ -27,6 +27,11 @@ func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	%Hitbox.attacker = self
 	%Hurtbox.owner_body = self
+	# The root exports are the single source: the level sets them per enemy.
+	if stats != null:
+		%Health.stats = stats
+	if area_state != null:
+		%Health.area_state = area_state
 
 
 func _ready() -> void:
