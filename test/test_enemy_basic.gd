@@ -1,0 +1,161 @@
+extends GutBaseTest
+
+const ENEMY_SCENE: PackedScene = preload("uid://d3gui7ssa02pr")
+const WEAPON: WeaponData = preload("uid://d3vbaobrkowye")
+
+var _enemy: EnemyBasic
+var _target: Node3D
+var _stats: CharacterStats
+var _area: AreaState
+var _attack: AttackData
+
+
+func before_each() -> void:
+	_stats = CharacterStats.new()
+	_stats.max_health = 60.0
+	_area = AreaState.new()
+	_target = Node3D.new()
+	add_child_autofree(_target)
+	_target.global_position = Vector3(20.0, 0.0, 0.0)
+	_attack = AttackData.new()
+	_attack.damage = 20.0
+	_attack.stagger_time = 0.4
+	_enemy = ENEMY_SCENE.instantiate()
+	_enemy.stats = _stats
+	_enemy.area_state = _area
+	_enemy.target = _target
+	_enemy.rng_seed = 7
+	var health: HealthComponent = _enemy.get_node("%Health")
+	health.stats = _stats
+	health.area_state = _area
+	add_child_autofree(_enemy)
+
+
+func _machine() -> StateMachine:
+	return _enemy.get_node("%StateMachine")
+
+
+func _state() -> StringName:
+	return _machine().current_name()
+
+
+func _tick(delta: float = 0.1) -> void:
+	_machine().physics_update(delta)
+
+
+func _hit() -> void:
+	var hurtbox: Hurtbox = _enemy.get_node("%Hurtbox")
+	hurtbox.receive_hit(_attack, _target)
+
+
+func _events() -> AnimationEvents:
+	return _enemy.get_events()
+
+
+func test_choose_attack_close_picks_a_or_b() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var seen: Dictionary[AttackData, bool] = {}
+	for i: int in 40:
+		var chosen: AttackData = EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng)
+		assert_not_null(chosen)
+		seen[chosen] = true
+	assert_eq(seen.size(), 2)
+
+
+func test_choose_attack_mid_picks_only_b() -> void:
+	var rng := RandomNumberGenerator.new()
+	for i: int in 20:
+		var chosen: AttackData = EnemyAttackState.choose_attack(2.2, WEAPON.light_attacks, rng)
+		assert_eq(chosen.animation, AnimNames.ENEMY_ATTACK_B)
+
+
+func test_choose_attack_far_is_null() -> void:
+	var rng := RandomNumberGenerator.new()
+	assert_null(EnemyAttackState.choose_attack(5.0, WEAPON.light_attacks, rng))
+
+
+func test_choose_attack_is_deterministic_with_seed() -> void:
+	var rng_a := RandomNumberGenerator.new()
+	var rng_b := RandomNumberGenerator.new()
+	rng_a.seed = 99
+	rng_b.seed = 99
+	for i: int in 10:
+		assert_eq(EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng_a),
+				EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng_b))
+
+
+func test_starts_idle_and_stays_idle_when_far() -> void:
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+
+
+func test_idle_to_chase_when_target_in_range() -> void:
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_chase_to_attack_when_in_reach() -> void:
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_tick()
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+
+
+func test_attack_to_recover_to_chase() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	_events().hitbox_on()
+	assert_true(_enemy.get_node("%Hitbox").is_active())
+	_events().action_end()
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+	assert_false(_enemy.get_node("%Hitbox").is_active())
+	_tick(1.0)
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_hit_during_attack_keeps_state_and_lowers_health() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.ATTACK)
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	assert_eq(_stats.health, 40.0)
+
+
+func test_hit_in_chase_goes_to_hit_then_chase() -> void:
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.HIT)
+	assert_eq(_stats.health, 40.0)
+	_tick(0.5)
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_death_removes_lock_point_and_emits_once() -> void:
+	watch_signals(_enemy)
+	_attack.damage = 100.0
+	_hit()
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.DEAD)
+	assert_false(_enemy.get_node("%LockOnPoint").is_in_group(Groups.LOCKABLE))
+	assert_signal_emit_count(_enemy, "died", 1)
+	assert_eq(_enemy.collision_layer, 0)
+
+
+func test_reset_restores_enemy() -> void:
+	var start: Vector3 = _enemy.global_position
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_enemy.global_position = Vector3(3.0, 0.0, 3.0)
+	_attack.damage = 100.0
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.DEAD)
+	_area.request_reset()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+	assert_eq(_enemy.global_position, start)
+	assert_true(_enemy.get_node("%LockOnPoint").is_in_group(Groups.LOCKABLE))
+	assert_eq(_stats.health, 60.0)
+	assert_eq(_enemy.collision_layer, PhysicsLayers.ENEMY_BODY)
