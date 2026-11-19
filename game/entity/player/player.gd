@@ -45,6 +45,7 @@ func _ready() -> void:
 	lock_on.target_changed.connect(_on_lock_on_target_changed)
 	hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	hurtbox.hit_blocked.connect(_on_hurtbox_hit_blocked)
+	health.died.connect(_on_health_died)
 	area_state.reset_requested.connect(_on_area_state_reset_requested)
 
 
@@ -144,18 +145,15 @@ func _handle_lock_on(event: InputEvent) -> void:
 
 
 func _check_exports() -> bool:
-	var ok: bool = true
 	var exported: Dictionary[String, Object] = {"stats": stats, "weapon": weapon, "controls": controls, "area_state": area_state}
 	for key: String in exported:
 		if exported[key] == null:
 			push_warning("Player: %s is null." % key)
-			ok = false
 	if controls != null and not controls.missing_actions().is_empty():
 		push_warning("Player: missing input actions %s." % [controls.missing_actions()])
 	if model.get_weapon_socket() == null:
 		push_warning("Player: the model has no weapon socket.")
-		ok = false
-	return ok
+	return not exported.values().has(null) and model.get_weapon_socket() != null
 
 
 func has_lock() -> bool:
@@ -175,11 +173,13 @@ func _on_lock_on_target_changed(target: Node3D) -> void:
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
-	health.take_damage(attack.damage)
-	if stats.is_dead():
-		state_machine.transition_to(PlayerStates.DEAD)
-	else:
+	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
+	if not _current_is(PlayerStates.DEAD):
 		state_machine.transition_to(PlayerStates.HIT, {PlayerStates.KEY_ATTACK: attack})
+
+
+func _on_health_died() -> void:
+	state_machine.transition_to(PlayerStates.DEAD)
 
 
 func _on_hurtbox_hit_blocked(attack: AttackData, _attacker: Node3D) -> void:

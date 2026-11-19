@@ -2,6 +2,15 @@
 
 [ext_resource type="Script" uid="uid://cx7ougij7kcvt" path="res://game/system/checkpoint/respawn_point.gd" id="1_rp"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="2_as"]
+[ext_resource type="Script" uid="uid://bxhguqdkvadn6" path="res://game/level/arena_m1.gd" id="3_lvl"]
+[ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="4_ctl"]
+[ext_resource type="PackedScene" uid="uid://bxgqkkryaqyqx" path="res://game/entity/player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://d3gui7ssa02pr" path="res://game/entity/enemy_basic/enemy_basic.tscn" id="6_enemy"]
+[ext_resource type="Resource" uid="uid://buf45yhrpnayv" path="res://game/data/enemy_basic/enemy_basic_01_stats.tres" id="7_es1"]
+[ext_resource type="Resource" uid="uid://lcsjw5wvtibs" path="res://game/data/enemy_basic/enemy_basic_02_stats.tres" id="8_es2"]
+[ext_resource type="PackedScene" uid="uid://c7qbeg0c010vw" path="res://game/ui/hud.tscn" id="9_hud"]
+[ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="10_death"]
+[ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="11_ps"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
 
@@ -26,6 +35,9 @@ albedo_color = Color(0.32, 0.32, 0.35, 1)
 albedo_color = Color(0.38, 0.38, 0.4, 1)
 
 [node name="ArenaM1" type="Node3D"]
+script = ExtResource("3_lvl")
+area_state = ExtResource("2_as")
+controls = ExtResource("4_ctl")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")
@@ -103,3 +115,24 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, -2)
 [node name="EnemySpawn2" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, -2)
+
+[node name="Player" parent="." instance=ExtResource("5_player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="EnemyBasic1" parent="." instance=ExtResource("6_enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, -2)
+stats = ExtResource("7_es1")
+
+[node name="EnemyBasic2" parent="." instance=ExtResource("6_enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, 0, -2)
+stats = ExtResource("8_es2")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="UI" instance=ExtResource("9_hud")]
+unique_name_in_owner = true
+player_stats = ExtResource("11_ps")
+
+[node name="DeathScreen" parent="." instance=ExtResource("10_death")]
+unique_name_in_owner = true
