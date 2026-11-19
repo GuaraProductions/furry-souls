@@ -1,0 +1,241 @@
+extends GutBaseTest
+
+const PLAYER_SCENE: String = "uid://bxgqkkryaqyqx"
+
+var _player: Player
+var _stats: CharacterStats
+var _area: AreaState
+var _events: AnimationEvents
+var _controls: PlayerControls
+var _attacker: Node3D
+
+
+func before_each() -> void:
+	_stats = CharacterStats.new()
+	_area = AreaState.new()
+	_player = (load(PLAYER_SCENE) as PackedScene).instantiate() as Player
+	_player.stats = _stats
+	_player.area_state = _area
+	for path: String in ["%Stamina", "%Health"]:
+		var component: Node = _player.get_node(path)
+		component.stats = _stats
+		component.area_state = _area
+	add_child_autofree(_player)
+	_controls = _player.controls
+	_events = _player.model.get_events()
+	_attacker = Node3D.new()
+	add_child_autofree(_attacker)
+	_attacker.global_position = Vector3(0.0, 0.0, -2.0)
+
+
+func after_each() -> void:
+	Input.action_release(_controls.move_forward)
+
+
+func _state() -> StringName:
+	return _player.state_machine.current_name()
+
+
+func _press(action: StringName, pressed: bool = true) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	_player._unhandled_input(event)
+
+
+func _click(shift: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.shift_pressed = shift
+	_player._unhandled_input(event)
+
+
+func _attack(damage: float = 15.0) -> AttackData:
+	var attack: AttackData = AttackData.new()
+	attack.damage = damage
+	return attack
+
+
+func _hit(damage: float = 15.0) -> void:
+	_player.hurtbox.receive_hit(_attack(damage), _attacker)
+
+
+func test_setup() -> void:
+	assert_true(_player.is_in_group(Groups.PLAYER))
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_eq(_player.hitbox.get_parent(), _player.model.get_weapon_socket())
+	assert_eq(_player.hitbox.collision_mask, PhysicsLayers.ENEMY_HURTBOX)
+	assert_eq(_player.hurtbox.collision_layer, PhysicsLayers.PLAYER_HURTBOX)
+
+
+func test_no_action_at_zero_stamina() -> void:
+	_stats.stamina = 0.0
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.IDLE)
+	_press(_controls.dodge_run)
+	_press(_controls.dodge_run, false)
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_action_with_low_stamina_still_happens() -> void:
+	_stats.stamina = 0.1
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	assert_eq(_stats.stamina, 0.0)
+
+
+func test_roll_spends_stamina_and_has_iframes_only_between_events() -> void:
+	_press(_controls.dodge_run)
+	_press(_controls.dodge_run, false)
+	assert_eq(_state(), PlayerStates.ROLL)
+	assert_eq(_stats.stamina, _stats.max_stamina - _stats.roll_cost)
+	assert_false(_player.hurtbox.invulnerable)
+	_events.iframes_on()
+	assert_true(_player.hurtbox.invulnerable)
+	_events.iframes_off()
+	assert_false(_player.hurtbox.invulnerable)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_hold_dodge_with_move_input_sprints() -> void:
+	Input.action_press(_controls.move_forward)
+	_press(_controls.dodge_run)
+	_player.input_state.dodge_time = _player.sprint_hold_time + 0.1
+	_player.state_machine.physics_update(0.016)
+	assert_eq(_state(), PlayerStates.SPRINT)
+	_press(_controls.dodge_run, false)
+	_player.state_machine.physics_update(0.016)
+	assert_eq(_state(), PlayerStates.JOG)
+
+
+func test_light_attack_chains_through_buffered_press() -> void:
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	assert_eq(_player.chain_step, 0)
+	_press(_controls.attack_light)
+	assert_eq(_player.chain_step, 0)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	assert_eq(_player.chain_step, 1)
+	_press(_controls.attack_light)
+	_events.action_end()
+	assert_eq(_player.chain_step, 0)
+
+
+func test_light_attack_without_buffered_press_ends_in_idle() -> void:
+	_press(_controls.attack_light)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_attack_hitbox_follows_animation_events() -> void:
+	_press(_controls.attack_light)
+	_events.hitbox_on()
+	assert_true(_player.hitbox.is_active())
+	_events.hitbox_off()
+	assert_false(_player.hitbox.is_active())
+
+
+func test_heavy_needs_shift() -> void:
+	_click(false)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_events.action_end()
+	_events.action_end()
+	_click(true)
+	assert_eq(_state(), PlayerStates.HEAVY_ATTACK)
+	assert_eq(_stats.stamina, _stats.max_stamina - _player.weapon.light_attacks[0].stamina_cost - _player.weapon.heavy_attack.stamina_cost)
+
+
+func test_block_sets_flags_and_releases() -> void:
+	_press(_controls.block)
+	assert_eq(_state(), PlayerStates.BLOCK)
+	assert_true(_player.hurtbox.blocking)
+	assert_eq(_player.stamina.regen_multiplier, 0.5)
+	_press(_controls.block, false)
+	_player.state_machine.physics_update(0.016)
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_false(_player.hurtbox.blocking)
+	assert_eq(_player.stamina.regen_multiplier, 1.0)
+
+
+func test_blocked_hit_spends_stamina() -> void:
+	_press(_controls.block)
+	_hit(30.0)
+	assert_eq(_state(), PlayerStates.BLOCK_HIT)
+	assert_eq(_stats.stamina, _stats.max_stamina - 30.0)
+	assert_eq(_stats.health, _stats.max_health)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_blocked_hit_with_no_stamina_left_breaks_the_guard() -> void:
+	_press(_controls.block)
+	_stats.stamina = 10.0
+	_hit(30.0)
+	assert_eq(_state(), PlayerStates.GUARD_BREAK)
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.GUARD_BREAK)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_drink_heals_on_heal_point() -> void:
+	_stats.health = 50.0
+	_press(_controls.use_flask)
+	assert_eq(_state(), PlayerStates.DRINK)
+	assert_eq(_stats.flask_charges, _stats.flask_max - 1)
+	_events.heal_point()
+	assert_eq(_stats.health, 50.0 + _stats.flask_heal)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_no_drink_without_flask_charges() -> void:
+	_stats.flask_charges = 0
+	_press(_controls.use_flask)
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_hit_interrupts_drink_without_healing() -> void:
+	_press(_controls.use_flask)
+	_hit(15.0)
+	assert_eq(_state(), PlayerStates.HIT)
+	var health_after_hit: float = _stats.health
+	_events.heal_point()
+	assert_eq(_stats.health, health_after_hit)
+	assert_eq(_stats.flask_charges, _stats.flask_max - 1)
+
+
+func test_hit_stagger_ends_after_stagger_time() -> void:
+	_hit(15.0)
+	assert_eq(_state(), PlayerStates.HIT)
+	_player.state_machine.physics_update(0.2)
+	assert_eq(_state(), PlayerStates.HIT)
+	_player.state_machine.physics_update(0.3)
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_death_emits_died_and_ignores_input() -> void:
+	watch_signals(_player)
+	_stats.health = 10.0
+	_hit(15.0)
+	assert_eq(_state(), PlayerStates.DEAD)
+	assert_signal_emit_count(_player, "died", 1)
+	_hit(15.0)
+	assert_signal_emit_count(_player, "died", 1)
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.DEAD)
+
+
+func test_area_reset_returns_to_idle() -> void:
+	_stats.health = 10.0
+	_hit(15.0)
+	assert_eq(_state(), PlayerStates.DEAD)
+	_area.request_reset()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_eq(_player.velocity, Vector3.ZERO)
+	assert_eq(_stats.health, _stats.max_health)
+	_press(_controls.attack_light)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
