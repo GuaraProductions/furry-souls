@@ -1,0 +1,465 @@
+<title>Mapa principal do furry-souls</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabeçalho curto, leitura da célula, duas pranchas (lado a lado em tela larga, empilhadas no celular), tabela dos trechos. */
+:root {
+  --bg: #e7ebef;
+  --surface: #f6f8fa;
+  --ink: #1b2531;
+  --ink-soft: #566475;
+  --line: #c6ced8;
+  --grid: #dfe5eb;
+  --floor: #ffffff;
+  --ramp: #e2e8ee;
+  --abyss-bg: #d8dee5;
+  --abyss-line: #bac4cf;
+  --route: #2b67cf;
+  --fire: #c95f22;
+  --foe: #b3283d;
+  --fog: #8794a5;
+  --badge-bg: #ffffff;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --f-body: "Inter", system-ui, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #192028; --ink: #e2e8ee; --ink-soft: #9aa7b5; --line: #2c3742;
+    --grid: #33404c; --floor: #26303a; --ramp: #313c48; --abyss-bg: #0c1015; --abyss-line: #222b35;
+    --route: #6ea6ff; --fire: #f0954a; --foe: #ff6b7e; --fog: #c3cdd8; --badge-bg: #192028;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #192028; --ink: #e2e8ee; --ink-soft: #9aa7b5; --line: #2c3742;
+  --grid: #33404c; --floor: #26303a; --ramp: #313c48; --abyss-bg: #0c1015; --abyss-line: #222b35;
+  --route: #6ea6ff; --fire: #f0954a; --foe: #ff6b7e; --fog: #c3cdd8; --badge-bg: #192028;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.pagina { max-width: 1480px; margin: 0 auto; display: grid; gap: 24px; }
+
+header { display: grid; gap: 10px; max-width: 72ch; }
+.caminho { font: 500 12px var(--f-mono); color: var(--ink-soft); letter-spacing: .02em; }
+h1 { font: 700 2.4rem/1.05 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 700 1.3rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--ink-soft); }
+.dados { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.dados li {
+  font: 500 12.5px var(--f-mono); padding: 4px 10px; border-radius: 4px;
+  background: var(--surface); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+}
+
+.leitura {
+  font: 500 13.5px var(--f-mono); padding: 10px 14px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink-soft);
+  font-variant-numeric: tabular-nums; min-height: 2.6em;
+}
+.leitura b { color: var(--ink); font-weight: 500; }
+
+.pranchas { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 1180px) { .pranchas { grid-template-columns: 1fr 1fr; } }
+.prancha {
+  margin: 0; min-width: 0; display: grid; gap: 14px; align-content: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px;
+}
+.prancha-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.prancha-topo span { font: 500 12px var(--f-mono); color: var(--ink-soft); }
+.rolagem { overflow-x: auto; min-width: 0; }
+svg.mapa { display: block; width: 100%; min-width: 600px; height: auto; touch-action: manipulation; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-soft); }
+.legenda li { display: flex; align-items: center; gap: 7px; }
+.legenda svg { flex: none; }
+.escala { display: grid; gap: 4px; max-width: 420px; }
+.escala-barra { height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+.escala-marcas { display: flex; justify-content: space-between; font: 500 12px var(--f-mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.trechos { display: grid; gap: 12px; }
+.tabela { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 600 12.5px var(--f-display); color: var(--ink-soft); letter-spacing: .04em; text-transform: uppercase; }
+td.num, td.alt { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nota { margin: 0; color: var(--ink-soft); font-size: 13.5px; max-width: 80ch; }
+code { font: 500 .92em var(--f-mono); }
+
+/* SVG */
+.moldura { fill: none; stroke: var(--line); stroke-width: 1; }
+.ab-bg { fill: var(--abyss-bg); }
+.ab-ln { stroke: var(--abyss-line); stroke-width: 1.4; }
+.chao { fill: var(--floor); stroke: var(--grid); stroke-width: .6; }
+.rampa { fill: var(--ramp); stroke: var(--grid); stroke-width: .6; }
+.degrau { stroke: var(--ink-soft); stroke-width: .8; }
+.seta-sobe { stroke: var(--ink-soft); stroke-width: 1.6; fill: none; }
+.ponta-sobe { fill: var(--ink-soft); }
+.borda { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: square; }
+.rota { fill: none; stroke: var(--route); stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+.ponta-rota { fill: var(--route); }
+.visao { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: .5 5; stroke-linecap: round; }
+.nevoa { fill: var(--fog); opacity: .9; }
+.rotulo {
+  font: 600 11px var(--f-display); fill: var(--ink);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round;
+}
+.rotulo.zona { font-weight: 500; fill: var(--ink-soft); font-size: 10.5px; }
+.rotulo.fino { font-weight: 500; font-style: italic; fill: var(--ink-soft); font-size: 10px; }
+.eixo { font: 400 9.5px var(--f-mono); fill: var(--ink-soft); }
+.marca-disco { fill: var(--badge-bg); stroke-width: 2.2; }
+.marca-sigla { font: 700 9.5px var(--f-display); text-anchor: middle; }
+.m-fogueira .marca-disco { stroke: var(--fire); }
+.m-fogueira .marca-sigla { fill: var(--fire); }
+.m-inimigo .marca-disco, .m-chefe .marca-disco { stroke: var(--foe); }
+.m-inimigo .marca-sigla, .m-chefe .marca-sigla { fill: var(--foe); }
+.m-chefe .marca-disco { stroke-width: 3; }
+.m-chefe .marca-sigla { font-size: 12px; }
+.realce { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+/* Mapa de calor: as cores das células são fixas, então o texto sobre elas usa cores fixas. */
+.calor-cel { stroke: rgba(10, 14, 20, .14); stroke-width: .5; }
+.curva { fill: none; stroke: rgba(10, 14, 20, .6); stroke-width: 1.3; }
+.calor-rot {
+  font: 700 14px var(--f-display); fill: #ffffff; text-anchor: middle;
+  paint-order: stroke; stroke: rgba(10, 14, 20, .72); stroke-width: 3.5px; stroke-linejoin: round;
+}
+.calor-rot.peq { font-size: 10.5px; font-weight: 600; }
+.rota-fundo { fill: none; stroke: rgba(10, 14, 20, .5); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.rota-calor { fill: none; stroke: #ffffff; stroke-width: 2; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+.ponta-calor { fill: #ffffff; }
+.fraco { opacity: .85; }
+
+@media (max-width: 520px) { h1 { font-size: 1.9rem; } .prancha { padding: 14px; } }
+</style>
+
+<!-- Padrões e pontas de seta usados pelos dois mapas. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="abismo" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect class="ab-bg" width="7" height="7"></rect>
+      <line class="ab-ln" x1="0" y1="0" x2="0" y2="7"></line>
+    </pattern>
+    <marker id="m-rota" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path class="ponta-rota" d="M0 0L10 5L0 10z"></path>
+    </marker>
+    <marker id="m-calor" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path class="ponta-calor" d="M0 0L10 5L0 10z"></path>
+    </marker>
+    <marker id="m-sobe" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path class="ponta-sobe" d="M0 0L10 5L0 10z"></path>
+    </marker>
+  </defs>
+</svg>
+
+<main class="pagina">
+  <header>
+    <div class="caminho">docs/mapas/principal/mapa-principal.html</div>
+    <h1>Mapa principal</h1>
+    <p>Proposta de layout para o MVP. O caminho sobe 12 m, da fogueira até a arena do chefe. As duas vistas usam os mesmos dados. Passe o mouse (ou toque) numa célula para ver a altura.</p>
+    <ul class="dados">
+      <li>grade 32 × 20 células</li>
+      <li>1 célula = 2 m</li>
+      <li>área 64 × 40 m</li>
+      <li>desnível 0 → 12 m</li>
+      <li>3 inimigos + chefe</li>
+    </ul>
+  </header>
+
+  <div class="leitura" id="leitura" aria-live="polite">Nenhuma célula selecionada.</div>
+
+  <section class="pranchas">
+    <figure class="prancha">
+      <div class="prancha-topo">
+        <h2>Planta vista de cima</h2>
+        <span>norte para cima · eixos em metros</span>
+      </div>
+      <div class="rolagem">
+        <svg class="mapa" id="planta" viewBox="-30 -20 690 456" role="img" aria-label="Planta do mapa principal vista de cima, com o caminho da fogueira até a arena do chefe"></svg>
+      </div>
+      <ul class="legenda">
+        <li><svg width="22" height="14"><rect class="chao" x="1" y="1" width="20" height="12"></rect></svg>Chão</li>
+        <li><svg width="22" height="14"><rect class="rampa" x="1" y="1" width="20" height="12"></rect><line class="seta-sobe" x1="4" y1="7" x2="15" y2="7" marker-end="url(#m-sobe)"></line></svg>Rampa ou escada (a seta aponta para cima)</li>
+        <li><svg width="22" height="14"><rect class="chao" x="1" y="1" width="20" height="12"></rect><path class="borda" d="M1 13H21"></path></svg>Borda com queda</li>
+        <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="url(#abismo)"></rect></svg>Abismo</li>
+        <li><svg width="22" height="14"><path class="rota" d="M2 7H20"></path></svg>Caminho do jogador</li>
+        <li><svg width="22" height="14"><rect class="nevoa" x="9" y="1" width="5" height="12"></rect></svg>Névoa</li>
+        <li><svg width="22" height="14"><path class="visao" d="M11 2V12"></path></svg>Linha de visão</li>
+        <li><svg width="18" height="18" class="m-fogueira"><circle class="marca-disco" cx="9" cy="9" r="7"></circle></svg>Fogueira (F). Morte volta aqui</li>
+        <li><svg width="18" height="18" class="m-inimigo"><circle class="marca-disco" cx="9" cy="9" r="7"></circle></svg>Inimigo: básico (B) e escudo (E)</li>
+        <li><svg width="20" height="20" class="m-chefe"><circle class="marca-disco" cx="10" cy="10" r="8"></circle></svg>Chefe (C)</li>
+      </ul>
+    </figure>
+
+    <figure class="prancha">
+      <div class="prancha-topo">
+        <h2>Mapa de calor da altura</h2>
+        <span>escuro = baixo · claro = alto</span>
+      </div>
+      <div class="rolagem">
+        <svg class="mapa" id="calor" viewBox="-30 -20 690 456" role="img" aria-label="Mapa de calor da altura do mapa principal, de 0 m na fogueira a 12 m na arena do chefe"></svg>
+      </div>
+      <div class="escala">
+        <div class="escala-barra" id="escala-barra"></div>
+        <div class="escala-marcas"><span>0 m</span><span>3 m</span><span>6 m</span><span>9 m</span><span>12 m</span></div>
+      </div>
+      <ul class="legenda">
+        <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="#3b5ba5"></rect><path class="curva" d="M11 1V13"></path></svg>Curva de nível a cada 3 m</li>
+        <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="url(#abismo)"></rect></svg>Abismo (sem chão)</li>
+        <li><svg width="22" height="14"><rect x="1" y="1" width="20" height="12" fill="#3b5ba5"></rect><path class="rota-calor" d="M3 7H19"></path></svg>Caminho do jogador</li>
+      </ul>
+    </figure>
+  </section>
+
+  <section class="trechos">
+    <h2>Trechos, na ordem do caminho</h2>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>#</th><th>Trecho</th><th>Altura</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Pátio da fogueira</td><td class="alt">0 m</td><td>Ponto seguro. Daqui o jogador vê a arena do chefe, 12 m acima, do outro lado do abismo.</td></tr>
+          <tr><td class="num">2</td><td>Rampa e pátio baixo</td><td class="alt">0 → 3 m</td><td>Básico 1. Primeiro duelo, em espaço aberto.</td></tr>
+          <tr><td class="num">3</td><td>Rampa, terraço e ponte estreita</td><td class="alt">3 → 6 m</td><td>Inimigo com escudo na ponte de 4 m de largura. Não há espaço para rodear, então o jogador usa o ataque pesado para quebrar a guarda.</td></tr>
+          <tr><td class="num">4</td><td>Escada e pátio alto</td><td class="alt">6 → 9 m</td><td>Básico 2 espera no topo da escada. O jogador luta de baixo para cima.</td></tr>
+          <tr><td class="num">5</td><td>Escada, névoa e arena do chefe</td><td class="alt">9 → 12 m</td><td>A névoa fecha o portão. Arena circular de cerca de 20 m, com queda em toda a borda.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Isto é uma proposta. Para mudar o mapa, edite a lista <code>ZONAS</code> e a lista <code>MARCAS</code> no script deste arquivo. As duas vistas se refazem a partir delas.</p>
+  </section>
+</main>
+
+<script>
+// Fonte única dos dois mapas. Coordenadas em células (x para leste, y para sul). 1 célula = 2 m.
+// tipo "chao": altura fixa (alt). tipo "rampa"/"escada": altura vai de "de" a "para" no sentido de "sobe".
+// rot = posição do rótulo na planta; rc = posição do rótulo no mapa de calor.
+const ZONAS = [
+  { id: "patio",   nome: "Pátio da fogueira", tipo: "chao",   x: 1,  y: 13, w: 12, h: 6, alt: 0,  rot: [8.5, 18.5], rc: [9, 17.8] },
+  { id: "rampa1",  nome: "Rampa",             tipo: "rampa",  x: 13, y: 15, w: 4,  h: 4, de: 0, para: 3,  sobe: "leste", rc: [15, 18.5] },
+  { id: "baixo",   nome: "Pátio baixo",       tipo: "chao",   x: 17, y: 15, w: 14, h: 4, alt: 3,  rot: [20, 18.5], rc: [19.5, 18] },
+  { id: "rampa2",  nome: "Rampa",             tipo: "rampa",  x: 26, y: 13, w: 4,  h: 2, de: 3, para: 6,  sobe: "norte", rc: [29, 14.3] },
+  { id: "terraco", nome: "Terraço",           tipo: "chao",   x: 24, y: 10, w: 6,  h: 3, alt: 6,  rot: [27, 10.75], rc: [27, 11.1] },
+  { id: "ponte",   nome: "Ponte estreita",    tipo: "chao",   x: 18, y: 11, w: 6,  h: 2, alt: 6,  rot: [20.5, 13.75] },
+  { id: "escada1", nome: "Escada",            tipo: "escada", x: 18, y: 9,  w: 2,  h: 2, de: 6, para: 9,  sobe: "norte", rc: [16.8, 10.2] },
+  { id: "alto",    nome: "Pátio alto",        tipo: "chao",   x: 15, y: 2,  w: 7,  h: 7, alt: 9,  rot: [18.5, 2.75], rc: [19.5, 4.3] },
+  { id: "escada2", nome: "Escada",            tipo: "escada", x: 13, y: 5,  w: 2,  h: 2, de: 9, para: 12, sobe: "oeste", rc: [14, 4.4] },
+  { id: "portao",  nome: "Portão da névoa",   tipo: "chao",   x: 11, y: 5,  w: 2,  h: 2, alt: 12 },
+  { id: "arena",   nome: "Arena do chefe",    tipo: "chao",   forma: "circulo", cx: 6, cy: 6, r: 4.7, alt: 12, rot: [6, 3.4], rc: [6, 9] },
+];
+
+const MARCAS = [
+  { tipo: "fogueira", sigla: "F",  rotulo: "Fogueira", x: 5.5,  y: 16 },
+  { tipo: "inimigo",  sigla: "B1", rotulo: "Básico 1", x: 23,   y: 16.5 },
+  { tipo: "inimigo",  sigla: "E",  rotulo: "Escudo",   x: 22,   y: 11.4 },
+  { tipo: "inimigo",  sigla: "B2", rotulo: "Básico 2", x: 17.5, y: 7.2 },
+  { tipo: "chefe",    sigla: "C",  rotulo: "Chefe (2 fases)", x: 6, y: 6, abaixo: true },
+];
+
+const ROTA = [[6.3, 16.5], [27.5, 16.5], [27.5, 12], [19, 12], [19, 6], [13, 6], [7.8, 6]];
+const NEVOA = { x: 11, y: 5, h: 2 };
+const VISAO = { x: 6.5, de: 13.3, ate: 10.6, rotulo: [7.1, 12.2] };
+
+const C = 20, COLS = 32, ROWS = 20, M_POR_CEL = 2;
+const CALOR = [[0, "#2b1d5c"], [3, "#3b5ba5"], [6, "#23968a"], [9, "#86bf5f"], [12, "#f1d34a"]];
+const DIRECAO = { leste: [1, 0], oeste: [-1, 0], norte: [0, -1], sul: [0, 1] };
+
+function dentro(z, x, y) {
+  if (z.forma === "circulo") {
+    const dx = x + 0.5 - z.cx, dy = y + 0.5 - z.cy;
+    return dx * dx + dy * dy <= z.r * z.r;
+  }
+  return x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h;
+}
+
+function altura(z, x, y) {
+  if (z.tipo === "chao") return z.alt;
+  let t = 0;
+  if (z.sobe === "leste") t = (x - z.x + 0.5) / z.w;
+  if (z.sobe === "oeste") t = (z.x + z.w - x - 0.5) / z.w;
+  if (z.sobe === "norte") t = (z.y + z.h - y - 0.5) / z.h;
+  if (z.sobe === "sul") t = (y - z.y + 0.5) / z.h;
+  return z.de + (z.para - z.de) * t;
+}
+
+const grade = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+for (const z of ZONAS)
+  for (let y = 0; y < ROWS; y++)
+    for (let x = 0; x < COLS; x++)
+      if (dentro(z, x, y)) grade[y][x] = { alt: altura(z, x, y), z };
+
+const cel = (x, y) => (x < 0 || y < 0 || x >= COLS || y >= ROWS) ? null : grade[y][x];
+
+function hex(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function corCalor(a) {
+  for (let i = 1; i < CALOR.length; i++) {
+    if (a <= CALOR[i][0]) {
+      const [a0, c0] = CALOR[i - 1], [a1, c1] = CALOR[i];
+      const t = (a - a0) / (a1 - a0), p = hex(c0), q = hex(c1);
+      return "rgb(" + p.map((v, k) => Math.round(v + (q[k] - v) * t)).join(",") + ")";
+    }
+  }
+  return CALOR[CALOR.length - 1][1];
+}
+
+function bordas() {
+  let d = "";
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (!cel(x, y)) continue;
+    const X = x * C, Y = y * C;
+    if (!cel(x, y - 1)) d += `M${X} ${Y}h${C}`;
+    if (!cel(x, y + 1)) d += `M${X} ${Y + C}h${C}`;
+    if (!cel(x - 1, y)) d += `M${X} ${Y}v${C}`;
+    if (!cel(x + 1, y)) d += `M${X + C} ${Y}v${C}`;
+  }
+  return `<path class="borda" d="${d}"></path>`;
+}
+
+function curvas() {
+  const faixa = a => Math.floor(a / 3 + 1e-6);
+  let d = "";
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = cel(x, y); if (!c) continue;
+    const X = x * C, Y = y * C, dir = cel(x + 1, y), bai = cel(x, y + 1);
+    if (dir && faixa(dir.alt) !== faixa(c.alt)) d += `M${X + C} ${Y}v${C}`;
+    if (bai && faixa(bai.alt) !== faixa(c.alt)) d += `M${X} ${Y + C}h${C}`;
+  }
+  return `<path class="curva" d="${d}"></path>`;
+}
+
+function fundo() {
+  return `<rect x="0" y="0" width="${COLS * C}" height="${ROWS * C}" fill="url(#abismo)"></rect>`;
+}
+
+function eixos() {
+  let s = "";
+  for (let x = 0; x <= COLS; x += 4) s += `<text class="eixo" x="${x * C}" y="-7" text-anchor="middle">${x * M_POR_CEL}</text>`;
+  for (let y = 0; y <= ROWS; y += 4) s += `<text class="eixo" x="-7" y="${y * C}" dy=".35em" text-anchor="end">${y * M_POR_CEL}</text>`;
+  const by = ROWS * C + 20;
+  s += `<path class="borda" d="M0 ${by}h100M0 ${by - 4}v8M50 ${by - 3}v6M100 ${by - 4}v8" style="stroke-width:1.4"></path>`;
+  s += `<text class="eixo" x="108" y="${by}" dy=".35em">10 m</text>`;
+  const nx = COLS * C - 8;
+  s += `<path class="ponta-sobe" d="M${nx} ${by - 12}l5 12h-10z"></path><text class="eixo" x="${nx}" y="${by + 12}" text-anchor="middle">N</text>`;
+  s += `<rect class="moldura" x="0" y="0" width="${COLS * C}" height="${ROWS * C}"></rect>`;
+  return s;
+}
+
+function caminho(pontos) {
+  return pontos.map(([x, y], i) => (i ? "L" : "M") + (x * C) + " " + (y * C)).join("");
+}
+
+function marcas() {
+  return MARCAS.map(m => {
+    const X = m.x * C, Y = m.y * C, r = m.tipo === "chefe" ? 12 : 8.5;
+    const ly = m.abaixo ? Y + r + 13 : Y - r - 5;
+    return `<g class="m-${m.tipo}"><circle class="marca-disco" cx="${X}" cy="${Y}" r="${r}"></circle>` +
+      `<text class="marca-sigla" x="${X}" y="${Y}" dy=".36em">${m.sigla}</text>` +
+      `<text class="rotulo" x="${X}" y="${ly}" text-anchor="middle">${m.rotulo}</text></g>`;
+  }).join("");
+}
+
+function nevoa() {
+  return `<rect class="nevoa" x="${NEVOA.x * C - 3}" y="${NEVOA.y * C}" width="6" height="${NEVOA.h * C}"></rect>`;
+}
+
+function setaSobe(z) {
+  const [dx, dy] = DIRECAO[z.sobe];
+  const cx = (z.x + z.w / 2) * C, cy = (z.y + z.h / 2) * C;
+  const comp = (dx ? z.w : z.h) * C * 0.62;
+  const ox = dy ? -0.5 * C : 0, oy = dx ? -0.5 * C : 0; // afasta a seta da linha do caminho
+  const x1 = cx + ox - dx * comp / 2, y1 = cy + oy - dy * comp / 2;
+  const x2 = cx + ox + dx * comp / 2, y2 = cy + oy + dy * comp / 2;
+  return `<line class="seta-sobe" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#m-sobe)"></line>`;
+}
+
+function degraus(z) {
+  let d = "";
+  const [dx] = DIRECAO[z.sobe];
+  if (dx) for (let k = 1; k < z.w * 4; k++) d += `M${z.x * C + k * C / 4} ${z.y * C}v${z.h * C}`;
+  else for (let k = 1; k < z.h * 4; k++) d += `M${z.x * C} ${z.y * C + k * C / 4}h${z.w * C}`;
+  return `<path class="degrau" d="${d}"></path>`;
+}
+
+function realce(id) { return `<rect class="realce" id="${id}" width="${C}" height="${C}" hidden></rect>`; }
+
+function desenharPlanta() {
+  let s = fundo();
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = cel(x, y); if (!c) continue;
+    s += `<rect class="${c.z.tipo === "chao" ? "chao" : "rampa"}" x="${x * C}" y="${y * C}" width="${C}" height="${C}"></rect>`;
+  }
+  for (const z of ZONAS) if (z.tipo === "escada") s += degraus(z);
+  for (const z of ZONAS) if (z.tipo !== "chao") s += setaSobe(z);
+  s += bordas();
+  s += `<line class="visao" x1="${VISAO.x * C}" y1="${VISAO.de * C}" x2="${VISAO.x * C}" y2="${VISAO.ate * C}"></line>`;
+  s += `<text class="rotulo fino" x="${VISAO.rotulo[0] * C}" y="${VISAO.rotulo[1] * C}">vista da arena</text>`;
+  s += `<path class="rota" d="${caminho(ROTA)}" marker-end="url(#m-rota)"></path>`;
+  s += nevoa();
+  s += `<text class="rotulo" x="${(NEVOA.x + 0.6) * C}" y="${(NEVOA.y - 0.5) * C}" text-anchor="middle">Névoa</text>`;
+  for (const z of ZONAS) if (z.rot)
+    s += `<text class="rotulo zona" x="${z.rot[0] * C}" y="${z.rot[1] * C}" text-anchor="middle">${z.nome} · ${z.alt} m</text>`;
+  s += marcas() + eixos() + realce("realce-planta");
+  document.getElementById("planta").innerHTML = s;
+}
+
+function desenharCalor() {
+  let s = fundo();
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = cel(x, y); if (!c) continue;
+    s += `<rect class="calor-cel" x="${x * C}" y="${y * C}" width="${C}" height="${C}" fill="${corCalor(c.alt)}"></rect>`;
+  }
+  s += curvas() + bordas();
+  s += `<path class="rota-fundo" d="${caminho(ROTA)}"></path><path class="rota-calor" d="${caminho(ROTA)}" marker-end="url(#m-calor)"></path>`;
+  for (const z of ZONAS) if (z.rc) {
+    const txt = z.tipo === "chao" ? `${z.alt} m` : `${z.de}–${z.para} m`;
+    s += `<text class="calor-rot${z.tipo === "chao" ? "" : " peq"}" x="${z.rc[0] * C}" y="${z.rc[1] * C}">${txt}</text>`;
+  }
+  s += `<g class="fraco">${nevoa()}${marcas()}</g>` + eixos() + realce("realce-calor");
+  document.getElementById("calor").innerHTML = s;
+}
+
+function formatar(a) { return a.toFixed(1).replace(".", ",") + " m"; }
+
+function ligarLeitura() {
+  const leitura = document.getElementById("leitura");
+  const realces = () => [document.getElementById("realce-planta"), document.getElementById("realce-calor")];
+  function mostrar(svg, ev) {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const ctm = svg.getScreenCTM(); if (!ctm) return;
+    const p = pt.matrixTransform(ctm.inverse());
+    const x = Math.floor(p.x / C), y = Math.floor(p.y / C);
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) { esconder(); return; }
+    for (const r of realces()) { r.setAttribute("x", x * C); r.setAttribute("y", y * C); r.hidden = false; }
+    const c = cel(x, y);
+    const pos = `célula ${x}, ${y} · ${x * M_POR_CEL} × ${y * M_POR_CEL} m`;
+    leitura.innerHTML = c
+      ? `${pos} · altura <b>${formatar(c.alt)}</b> · <b>${c.z.nome}</b>`
+      : `${pos} · <b>abismo</b>, sem chão`;
+  }
+  function esconder() {
+    for (const r of realces()) r.hidden = true;
+    leitura.textContent = "Nenhuma célula selecionada.";
+  }
+  for (const id of ["planta", "calor"]) {
+    const svg = document.getElementById(id);
+    svg.addEventListener("pointermove", ev => mostrar(svg, ev));
+    svg.addEventListener("pointerdown", ev => mostrar(svg, ev));
+    svg.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") esconder(); });
+  }
+}
+
+document.getElementById("escala-barra").style.background =
+  "linear-gradient(90deg," + CALOR.map(([a, c]) => `${c} ${a / 12 * 100}%`).join(",") + ")";
+desenharPlanta();
+desenharCalor();
+ligarLeitura();
+</script>

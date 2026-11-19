@@ -1,0 +1,40 @@
+{
+	"limits": {
+		"file_lines_soft": 200,
+		"file_lines_hard": 300,
+		"function_lines": 30,
+		"function_lines_critical": 60,
+		"max_parameters": 4,
+		"max_nesting": 3,
+		"cyclomatic_warning": 10,
+		"cyclomatic_critical": 15
+	},
+	"checks": {
+		"file_length": true,
+		"function_length": true,
+		"parameters": true,
+		"nesting": true,
+		"todo_comments": true,
+		"long_lines": true,
+		"print_statements": true,
+		"empty_functions": true,
+		"magic_numbers": true,
+		"commented_code": true,
+		"missing_types": true,
+		"cyclomatic_complexity": true,
+		"god_class": true,
+		"naming_conventions": true,
+		"unused_variables": true,
+		"unused_parameters": true,
+		"missing_return_type": true
+	},
+	"scanning": {
+		"respect_gdignore": true,
+		"scan_addons": false,
+		"included_addons": [],
+		"excluded_addons": []
+	},
+	"exclude": {
+		"paths": ["addons/", ".godot/", "test/"]
+	}
+}
