@@ -1,0 +1,63 @@
+[gd_scene load_steps=15 format=3 uid="uid://dha5ge7u53e5h"]
+
+[ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://ba5k1isq6cvp8" path="res://assets/quaternius/ubc/base/Superhero_Female_FullBody.gltf" id="2_gltf"]
+[ext_resource type="Script" uid="uid://n3f0myhqbpyj" path="res://game/system/animation/animation_events.gd" id="3_events"]
+[ext_resource type="Animation" uid="uid://whetc8n6ajce" path="res://game/entity/models/animations/idle.res" id="anim_idle"]
+[ext_resource type="Animation" uid="uid://rmwli0y83erm" path="res://game/entity/models/animations/jog.res" id="anim_jog"]
+[ext_resource type="Animation" uid="uid://bhunlagvtauff" path="res://game/entity/models/animations/hit.res" id="anim_hit"]
+[ext_resource type="Animation" uid="uid://cqcducaj3fi2a" path="res://game/entity/models/animations/death.res" id="anim_death"]
+[ext_resource type="Animation" uid="uid://c7654lycvtt2r" path="res://game/entity/models/animations/enemy_attack_a.res" id="anim_enemy_attack_a"]
+[ext_resource type="Animation" uid="uid://c2p66jkvferuq" path="res://game/entity/models/animations/enemy_attack_b.res" id="anim_enemy_attack_b"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
+_data = {
+&"idle": ExtResource("anim_idle"),
+&"jog": ExtResource("anim_jog"),
+&"hit": ExtResource("anim_hit"),
+&"death": ExtResource("anim_death"),
+&"enemy_attack_a": ExtResource("anim_enemy_attack_a"),
+&"enemy_attack_b": ExtResource("anim_enemy_attack_b")
+}
+
+[sub_resource type="BoxMesh" id="BoxMesh_sword"]
+size = Vector3(0.06, 0.06, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Material_sword"]
+albedo_color = Color(0.72, 0.74, 0.8, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Material_tint"]
+albedo_color = Color(0.34999999403954, 0.03999999910593, 0.0599999986589, 1)
+roughness = 0.85
+
+[node name="EnemyBasicModel" type="Node3D"]
+script = ExtResource("1_model")
+
+[node name="Model" parent="." instance=ExtResource("2_gltf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Superhero_Female" parent="Model/Armature/Skeleton3D" index="2"]
+surface_material_override/0 = SubResource("Material_tint")
+
+[node name="WeaponSocket" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+unique_name_in_owner = true
+bone_name = "hand_r"
+
+[node name="Sword" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/WeaponSocket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)
+mesh = SubResource("BoxMesh_sword")
+surface_material_override/0 = SubResource("Material_sword")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+libraries = {
+&"": SubResource("AnimationLibrary_main")
+}
+
+[node name="AnimationEvents" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_events")
+
+[editable path="Model"]
