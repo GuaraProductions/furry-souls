@@ -111,6 +111,28 @@ Hit stop: **não construir** (sem aprovação).
 - `play(anim: StringName, blend: float = 0.1)`, `animation_length(anim) -> float`, `current_position() -> float`, `get_events() -> AnimationEvents`, `signal animation_finished(anim: StringName)`
 - Se faltar uma animação na fonte, use a mais parecida e relate
 
+Fontes (CC0, mesmo esqueleto de 65 ossos, sem retarget): `assets/quaternius/ual/UAL1_Standard.glb`, `assets/quaternius/ual2/UAL2_Standard.glb`. Modelos: jogador `assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf`, inimigo `Superhero_Female_FullBody.gltf`. A espada e o escudo são malhas simples.
+
+| `AnimNames` | Fonte | Duração alvo | Faixas de método |
+|---|---|---|---|
+| `IDLE` | UAL1 `Sword_Idle` | original, loop | — |
+| `JOG` | UAL1 `Jog_Fwd` | original, loop | — |
+| `SPRINT` | UAL1 `Sprint` | original, loop | — |
+| `ROLL` | UAL1 `Roll` | 0,8 s | `iframes_on` 0,10 s, `iframes_off` 0,45 s, `action_end` |
+| `ATTACK_LIGHT_1` | UAL2 `Sword_Regular_A` + `Sword_Regular_A_Rec` | 0,8 s | `hitbox_on/off` na parte que corta, `action_end` |
+| `ATTACK_LIGHT_2` | UAL2 `Sword_Regular_B` + `Sword_Regular_B_Rec` | 0,85 s | idem |
+| `ATTACK_HEAVY` | UAL2 `Sword_Regular_C` | 1,2 s | idem |
+| `BLOCK` | UAL2 `Idle_Shield` | original, loop | — |
+| `BLOCK_HIT` | UAL2 `Sword_Block` | 0,5 s | `action_end` |
+| `GUARD_BREAK` | UAL2 `Idle_Shield_Break` | 1,0 s | `action_end` |
+| `DRINK` | UAL2 `Consume` | 1,4 s | `heal_point` 0,8 s, `action_end` |
+| `HIT` | UAL1 `Hit_Chest` | 0,4 s | `action_end` |
+| `DEATH` | UAL1 `Death01` | original | — |
+| `ENEMY_ATTACK_A` | UAL2 `Sword_Regular_A` + `Sword_Regular_A_Rec` | preparo 0,5 s antes do `hitbox_on`, total ≈ 1,2 s | `hitbox_on/off`, `action_end` |
+| `ENEMY_ATTACK_B` | UAL2 primeiro golpe de `Sword_Heavy_Combo` | preparo 1,0 s antes do `hitbox_on`, total ≈ 1,8 s | `hitbox_on/off`, `action_end` |
+
+Operações permitidas no `.res` (por script, não à mão): juntar dois clipes, cortar um trecho, mudar a escala de tempo de um trecho (o preparo pode ser mais lento que o resto) e mudar o caminho das faixas para o esqueleto do modelo. Achar a parte que corta: a velocidade do osso `hand_r` passa de um limite.
+
 ## 3. Fase 2 (usa tudo acima)
 
 | | Jogador (`game/entity/player/`) | Inimigo básico (`game/entity/enemy_basic/`) |

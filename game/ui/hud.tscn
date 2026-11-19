@@ -9,7 +9,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="Hud" type="Control"]
+[node name="Hud" type="Control" unique_id=1583540129]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +19,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=714197145]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,20 +32,20 @@ theme_override_constants/margin_top = 96
 theme_override_constants/margin_right = 96
 theme_override_constants/margin_bottom = 96
 
-[node name="Top" type="VBoxContainer" parent="Margin"]
+[node name="Top" type="VBoxContainer" parent="Margin" unique_id=516144045]
 layout_mode = 2
-mouse_filter = 2
 size_flags_vertical = 0
+mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="HealthBack" type="Control" parent="Margin/Top"]
+[node name="HealthBack" type="Control" parent="Margin/Top" unique_id=1359786526]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 18)
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Margin/Top/HealthBack"]
+[node name="Back" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=1780779299]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +55,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0705882, 0.0941176, 0.129412, 0.85)
 
-[node name="HealthLoss" type="ColorRect" parent="Margin/Top/HealthBack"]
+[node name="HealthLoss" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=954565364]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 300.0
@@ -63,7 +63,7 @@ offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.85098, 0.643137, 0.254902, 1)
 
-[node name="HealthFill" type="ColorRect" parent="Margin/Top/HealthBack"]
+[node name="HealthFill" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=1467572522]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 300.0
@@ -71,14 +71,14 @@ offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.815686, 0.262745, 0.352941, 1)
 
-[node name="StaminaBack" type="Control" parent="Margin/Top"]
+[node name="StaminaBack" type="Control" parent="Margin/Top" unique_id=368157353]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 10)
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 0
+mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Margin/Top/StaminaBack"]
+[node name="Back" type="ColorRect" parent="Margin/Top/StaminaBack" unique_id=1875668568]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -88,7 +88,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0705882, 0.0941176, 0.129412, 0.85)
 
-[node name="StaminaFill" type="ColorRect" parent="Margin/Top/StaminaBack"]
+[node name="StaminaFill" type="ColorRect" parent="Margin/Top/StaminaBack" unique_id=353980791]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 300.0
@@ -96,13 +96,13 @@ offset_bottom = 10.0
 mouse_filter = 2
 color = Color(0.309804, 0.639216, 0.419608, 1)
 
-[node name="Flask" type="HBoxContainer" parent="Margin"]
+[node name="Flask" type="HBoxContainer" parent="Margin" unique_id=857737200]
 layout_mode = 2
-mouse_filter = 2
 size_flags_vertical = 8
+mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="FlaskIcon" type="ColorRect" parent="Margin/Flask"]
+[node name="FlaskIcon" type="ColorRect" parent="Margin/Flask" unique_id=1881174160]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(28, 40)
 layout_mode = 2
@@ -111,18 +111,16 @@ size_flags_vertical = 8
 mouse_filter = 2
 color = Color(0.941176, 0.584314, 0.290196, 1)
 
-[node name="FlaskCount" type="Label" parent="Margin/Flask"]
+[node name="FlaskCount" type="Label" parent="Margin/Flask" unique_id=1269064844]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.909804, 0.929412, 0.94902, 1)
 theme_override_font_sizes/font_size = 28
 text = "0"
 
-[node name="LockMarker" type="Panel" parent="."]
+[node name="LockMarker" type="Panel" parent="." unique_id=1246915432]
 unique_name_in_owner = true
-visible = false
 layout_mode = 0
 offset_right = 12.0
 offset_bottom = 12.0
