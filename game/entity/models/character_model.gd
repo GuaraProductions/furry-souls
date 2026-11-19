@@ -47,5 +47,15 @@ func get_events() -> AnimationEvents:
 	return _animation_events
 
 
+## The BoneAttachment3D on the right hand. The entity puts its Hitbox here.
+func get_weapon_socket() -> BoneAttachment3D:
+	return get_node_or_null(^"%WeaponSocket") as BoneAttachment3D
+
+
+## The BoneAttachment3D on the left hand. Null on models without a shield.
+func get_shield_socket() -> BoneAttachment3D:
+	return get_node_or_null(^"%ShieldSocket") as BoneAttachment3D
+
+
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	animation_finished.emit(anim_name)

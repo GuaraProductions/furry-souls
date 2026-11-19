@@ -108,7 +108,8 @@ Hit stop: **não construir** (sem aprovação).
 - Filhos: o modelo importado, `%AnimationPlayer`, `%AnimationEvents`, `%WeaponSocket` (`BoneAttachment3D` na mão direita, com uma espada simples). O jogador tem também `%ShieldSocket` (mão esquerda, escudo simples)
 - Biblioteca padrão (`""`) com os nomes de `AnimNames` (lista `PLAYER_ANIMATIONS` ou `ENEMY_BASIC_ANIMATIONS`). Cada animação salva como `.res` com "Keep Custom Tracks"
 - Faixas de método para `%AnimationEvents`: `hitbox_on`/`hitbox_off` nos golpes (na parte do golpe que corta), `iframes_on`/`iframes_off` no rolamento (≈ 0,10 a 0,45 s), `heal_point` no gole, `action_end` no fim de cada ação de uma vez só
-- `play(anim: StringName, blend: float = 0.1)`, `animation_length(anim) -> float`, `current_position() -> float`, `get_events() -> AnimationEvents`, `signal animation_finished(anim: StringName)`
+- `play(anim: StringName, blend: float = 0.1)`, `animation_length(anim) -> float`, `current_position() -> float`, `get_events() -> AnimationEvents`, `get_weapon_socket() -> BoneAttachment3D`, `get_shield_socket() -> BoneAttachment3D` (null no inimigo), `signal animation_finished(anim: StringName)`
+- Cenas: `player_model.tscn` = `uid://4ch6dg6dsnrr`, `enemy_basic_model.tscn` = `uid://dha5ge7u53e5h`. A `AnimationPlayer` chama as faixas de método de forma adiada: os sinais do `AnimationEvents` chegam um frame depois
 - Se faltar uma animação na fonte, use a mais parecida e relate
 
 Fontes (CC0, mesmo esqueleto de 65 ossos, sem retarget): `assets/quaternius/ual/UAL1_Standard.glb`, `assets/quaternius/ual2/UAL2_Standard.glb`. Modelos: jogador `assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf`, inimigo `Superhero_Female_FullBody.gltf`. A espada e o escudo são malhas simples.

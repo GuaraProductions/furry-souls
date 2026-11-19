@@ -1,5 +1,16 @@
 extends GutBaseTest
 
+
+func test_socket_accessors() -> void:
+	var player: CharacterModel = (load("uid://4ch6dg6dsnrr") as PackedScene).instantiate() as CharacterModel
+	var enemy: CharacterModel = (load("uid://dha5ge7u53e5h") as PackedScene).instantiate() as CharacterModel
+	add_child_autofree(player)
+	add_child_autofree(enemy)
+	assert_not_null(player.get_weapon_socket())
+	assert_not_null(player.get_shield_socket())
+	assert_not_null(enemy.get_weapon_socket())
+	assert_null(enemy.get_shield_socket())
+
 const PLAYER_SCENE: String = "uid://4ch6dg6dsnrr"
 const ENEMY_SCENE: String = "uid://dha5ge7u53e5h"
 const REL_TOLERANCE: float = 0.10
