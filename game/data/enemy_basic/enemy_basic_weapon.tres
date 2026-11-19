@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://d3vbaobrkowye"]
+
+[ext_resource type="Script" uid="uid://yisj6ajvulh0" path="res://game/data/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="2_atk"]
+[ext_resource type="Resource" uid="uid://bxuhehrnakidt" path="res://game/data/enemy_basic/attack_a.tres" id="3_a"]
+[ext_resource type="Resource" uid="uid://gbmvh8wffa5h" path="res://game/data/enemy_basic/attack_b.tres" id="4_b"]
+
+[resource]
+script = ExtResource("1_w")
+light_attacks = Array[ExtResource("2_atk")]([ExtResource("3_a"), ExtResource("4_b")])

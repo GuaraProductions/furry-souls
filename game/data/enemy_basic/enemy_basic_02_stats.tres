@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CharacterStats" format=3 uid="uid://lcsjw5wvtibs"]
+
+[ext_resource type="Script" uid="uid://csy7mkjysr60i" path="res://game/data/character_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 60.0
+jog_speed = 3.0

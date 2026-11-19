@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bxuhehrnakidt"]
+
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+animation = &"enemy_attack_a"
+damage = 20.0
+stagger_time = 0.4
+stamina_cost = 0.0
+move_distance = 0.4
+reach = 1.8
