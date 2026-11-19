@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="AreaState" format=3 uid="uid://cgauewpdnhvls"]
+
+[ext_resource type="Script" uid="uid://boypucn3r4ep7" path="res://game/data/area_state.gd" id="1_qdkom"]
+
+[resource]
+script = ExtResource("1_qdkom")

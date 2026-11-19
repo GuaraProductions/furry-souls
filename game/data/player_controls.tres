@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PlayerControls" format=3 uid="uid://c2e1upsf2bvyo"]
+
+[ext_resource type="Script" uid="uid://ddflj4j3s8m6r" path="res://game/data/player_controls.gd" id="1_wvdyy"]
+
+[resource]
+script = ExtResource("1_wvdyy")

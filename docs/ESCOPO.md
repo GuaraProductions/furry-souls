@@ -97,7 +97,7 @@ Suposições. Corrija só as exceções.
 | Golpes | Hitbox/hurtbox `Area3D` ligadas por faixas da animação | Janela errada = golpe injusto |
 | Dados | Injeção de dependência por `Resource`: cada componente recebe o dado por `@export` (ex.: `@export var stats: CharacterStats`), ligado no editor. **O `Resource` precisa existir em disco como `.tres`.** A Godot carrega um `.tres` uma vez e entrega a mesma instância a todos que apontam para ele; só assim os componentes compartilham o estado. Um `Resource` embutido na cena (sub-resource) ou criado por `new()`/`duplicate()` é uma instância separada e não compartilha nada. Os componentes escutam o sinal `changed` do `Resource`. Classes em `game/data`: `CharacterStats`, `WeaponData`, `AttackData` | Dois personagens que apontam para o mesmo `.tres` dividem o estado (a vida, por exemplo): cada personagem tem o próprio `.tres` |
 | Respawn | Um `Resource` em disco (ex.: `area_state.tres`) é injetado por `@export` na fogueira, no jogador e nos inimigos. A fogueira pede o reinício por um sinal desse `Resource`; cada um volta ao estado inicial. Sem autoload | Inimigos que não voltam ao estado inicial |
-| Entrada | Ações do InputMap em `const`; teclado e mouse | Baixo |
-| Animação | Biblioteca CC0 com retarget pelo `BoneMap` da Godot | Esqueletos incompatíveis |
+| Entrada | Ações do InputMap no `PlayerControls` (`player_controls.tres`, uma `StringName` por ação), injetado por `@export`; teclado e mouse | Baixo |
+| Animação | Personagem e Universal Animation Library da Quaternius (CC0), sem retarget. Cada animação salva como `.res` com "Keep Custom Tracks" | Falta de uma animação (beber, bloqueio) |
 | Testes | GUT: estamina, dano, bloqueio, fases do chefe, escolha do alvo do lock-on, máquinas de estado | Baixo |
 | Desempenho | 60 fps no PC de desenvolvimento | Baixo na área curta |

@@ -1,0 +1,23 @@
+class_name AttackData
+extends Resource
+## One attack. The hit window is not here: it is in the method track of the animation
+## (AnimationEvents.hitbox_on / hitbox_off).
+
+## Animation name. Use a value from AnimNames.
+@export var animation: StringName = &""
+
+@export_group("Damage")
+@export_range(0.0, 500.0, 1.0) var damage: float = 15.0
+## Seconds the target cannot act after a hit that is not blocked.
+@export_range(0.0, 3.0, 0.05) var stagger_time: float = 0.4
+
+@export_group("Cost")
+@export_range(0.0, 200.0, 1.0) var stamina_cost: float = 15.0
+
+@export_group("Movement")
+## Meters the attacker moves forward during the attack (code-driven, no root motion).
+@export_range(0.0, 10.0, 0.1) var move_distance: float = 0.5
+
+@export_group("AI")
+## Maximum distance at which the AI selects this attack.
+@export_range(0.0, 20.0, 0.1) var reach: float = 2.0

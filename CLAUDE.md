@@ -15,9 +15,10 @@ MVP scope: `docs/ESCOPO.md`. Do not build anything outside it without user appro
 Layers, from top to bottom:
 
 ```
-game/ui  ->  game/entity  ->  game/system  ->  game/data
+game/level  ->  game/ui  ->  game/entity  ->  game/system  ->  game/data
 ```
 
+- `level`: level scenes (arenas, areas). They assemble entities, UI and systems.
 - `ui`: HUD, menus, prompts.
 - `entity`: player, enemies, bosses, interactables.
 - `system`: combat, stamina, lock-on, camera, checkpoints.
@@ -36,7 +37,8 @@ Rules:
 - **Instantiation.** Do not add raw base nodes (`Label.new()`) to the tree. Use component scenes.
 - **Resource loading.** Load scenes and resources by `uid://`, not by path. UIDs survive file moves.
 - **No `preload()` of GDScript files.** `class_name` classes are global.
-- **No magic strings.** Group names, input actions, and animation names are `const` or enums. A typo in a string fails at runtime. A constant fails at parse time.
+- **No magic strings.** Group names (`Groups`), animation names (`AnimNames`), and physics layers (`PhysicsLayers`) are `const` or enums. A typo in a string fails at runtime. A constant fails at parse time.
+- **Input actions come from `PlayerControls`.** `game/data/player_controls.tres` holds one `StringName` per InputMap action. Consumers receive it with `@export var controls: PlayerControls` and check `controls.missing_actions()` in `_ready()`. `test/test_player_controls.gd` fails when an action is not in the InputMap.
 - **Export hygiene.** Group tunables with `@export_group`. Bound them with `@export_range`. Check every exported resource for null in `_ready()` and report with `push_warning` (or `GameLogger` when it exists).
 - **Await safety.** After any `await`, check `is_instance_valid(self)` before you use state.
 - **Performance.** Keep `set_process(false)` by default. Use `_physics_process` for movement and `_process` for visuals. Pool frequently spawned nodes. Use `queue_free()`, never `free()`, on nodes in the tree. Do not allocate arrays, dictionaries, or strings each frame in hot paths.
@@ -79,6 +81,7 @@ Write a failing test first for each bug fix. Anything with logic needs a GUT tes
 - Binary: `GODOT4_BIN` env var. Fallback: PATH, then `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`. Use the headless/tools binary for CLI work.
 - Tests (PowerShell): `& $env:GODOT4_BIN --headless -s res://addons/gut/gut_cmdln.gd -gexit`
 - One test file: add `-gtest=res://test/test_x.gd`.
+- Import first: `& $env:GODOT4_BIN --headless --import`. Run it on a fresh checkout (`.godot/` is not in git) and after you add a `.tres`, `.tscn`, or asset. Without it, `uid://` paths do not load.
 - Test files: `test/test_<class_snake_case>.gd`, one per class, extending `GutBaseTest`. Prefer GUT doubles over real autoloads.
 
 ## GDScript linter
