@@ -91,6 +91,11 @@ func finish_action() -> void:
 	state_machine.transition_to(PlayerStates.IDLE)
 
 
+## Kills the player at once (fell off the map). Does nothing when already dead.
+func kill() -> void:
+	health.take_damage(stats.health)
+
+
 ## Raw move keys, y is negative when forward is pressed.
 func move_input() -> Vector2:
 	return Input.get_vector(controls.move_left, controls.move_right, controls.move_forward, controls.move_back)

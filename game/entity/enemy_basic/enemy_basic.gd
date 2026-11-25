@@ -30,6 +30,7 @@ func _enter_tree() -> void:
 	# The root exports are the single source: the level sets them per enemy.
 	if stats != null:
 		%Health.stats = stats
+		%HealthBar.stats = stats
 	if area_state != null:
 		%Health.area_state = area_state
 
@@ -120,6 +121,13 @@ func move_forward(speed: float, _delta: float) -> void:
 	var forward: Vector3 = -global_transform.basis.z
 	velocity.x = forward.x * speed
 	velocity.z = forward.z * speed
+
+
+## Kills the enemy at once (fell off the map). Does nothing when already dead.
+func kill() -> void:
+	if _dead or stats == null:
+		return
+	%Health.take_damage(stats.health)
 
 
 ## Called by the Dead state.

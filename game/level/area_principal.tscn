@@ -1,0 +1,178 @@
+[gd_scene format=3 uid="uid://ctpln2dhjxqbx"]
+
+[ext_resource type="Script" uid="uid://cvhjpr0pgcyxl" path="res://game/level/area_principal.gd" id="1_lvl"]
+[ext_resource type="Script" uid="uid://cx7ougij7kcvt" path="res://game/system/checkpoint/respawn_point.gd" id="2_rp"]
+[ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="3_as"]
+[ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="4_ctl"]
+[ext_resource type="PackedScene" uid="uid://bxgqkkryaqyqx" path="res://game/entity/player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://d3gui7ssa02pr" path="res://game/entity/enemy_basic/enemy_basic.tscn" id="6_enemy"]
+[ext_resource type="Resource" uid="uid://lcsjw5wvtibs" path="res://game/data/enemy_basic/enemy_basic_02_stats.tres" id="8_es2"]
+[ext_resource type="PackedScene" path="res://game/system/checkpoint/kill_zone.tscn" id="9_kz"]
+[ext_resource type="PackedScene" uid="uid://c7qbeg0c010vw" path="res://game/ui/hud.tscn" id="10_hud"]
+[ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="11_ps"]
+[ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="12_ds"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("Sky_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+ambient_light_color = Color(0.6, 0.65, 0.75, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_zone"]
+albedo_color = Color(0.45, 0.45, 0.47, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ramp"]
+albedo_color = Color(0.55, 0.5, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_arena"]
+albedo_color = Color(0.4, 0.34, 0.36, 1)
+
+[node name="AreaPrincipal" type="Node3D" unique_id=1387207387]
+script = ExtResource("1_lvl")
+area_state = ExtResource("3_as")
+controls = ExtResource("4_ctl")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1272267807]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=490045868]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 30, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Zones" type="Node3D" parent="." unique_id=1685898128]
+
+[node name="patio" type="CSGBox3D" parent="Zones" unique_id=1845471622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.5, 31.664795)
+use_collision = true
+collision_mask = 0
+size = Vector3(24, 1, 12.67041)
+material = SubResource("Mat_zone")
+
+[node name="baixo" type="CSGBox3D" parent="Zones" unique_id=2052734364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 1, 34)
+use_collision = true
+collision_mask = 0
+size = Vector3(28, 4, 8)
+material = SubResource("Mat_zone")
+
+[node name="terraco" type="CSGBox3D" parent="Zones" unique_id=42293378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 2.5, 23)
+use_collision = true
+collision_mask = 0
+size = Vector3(12, 7, 6)
+material = SubResource("Mat_zone")
+
+[node name="ponte" type="CSGBox3D" parent="Zones" unique_id=1612176240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 2.5, 24)
+use_collision = true
+collision_mask = 0
+size = Vector3(12, 7, 4)
+material = SubResource("Mat_zone")
+
+[node name="alto" type="CSGBox3D" parent="Zones" unique_id=237989941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 4, 11)
+use_collision = true
+collision_mask = 0
+size = Vector3(14, 10, 14)
+material = SubResource("Mat_zone")
+
+[node name="portao" type="CSGBox3D" parent="Zones" unique_id=87210270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5.5, 12)
+use_collision = true
+collision_mask = 0
+size = Vector3(4, 13, 4)
+material = SubResource("Mat_zone")
+
+[node name="rampa1" type="CSGPolygon3D" parent="Zones" unique_id=264614136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 38)
+use_collision = true
+collision_mask = 0
+polygon = PackedVector2Array(0, -1, 0, 0, 8, 3, 8, -1)
+depth = 8.0
+material = SubResource("Mat_ramp")
+
+[node name="rampa2" type="CSGPolygon3D" parent="Zones" unique_id=627164736]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 60, 0, 30)
+use_collision = true
+collision_mask = 0
+polygon = PackedVector2Array(0, -1, 0, 3, 4, 6, 4, -1)
+depth = 8.0
+material = SubResource("Mat_ramp")
+
+[node name="escada1" type="CSGPolygon3D" parent="Zones" unique_id=1001624752]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, 22)
+use_collision = true
+collision_mask = 0
+polygon = PackedVector2Array(0, -1, 0, 6, 4, 9, 4, -1)
+depth = 4.0
+material = SubResource("Mat_ramp")
+
+[node name="escada2" type="CSGPolygon3D" parent="Zones" unique_id=1181160805]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30, 0, 10)
+use_collision = true
+collision_mask = 0
+polygon = PackedVector2Array(0, -1, 0, 9, 4, 12, 4, -1)
+depth = 4.0
+material = SubResource("Mat_ramp")
+
+[node name="arena" type="CSGCylinder3D" parent="Zones" unique_id=174356871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.5, 12)
+use_collision = true
+collision_mask = 0
+radius = 9.4
+height = 13.0
+sides = 48
+material = SubResource("Mat_arena")
+
+[node name="KillZone" parent="." unique_id=1274412808 instance=ExtResource("9_kz")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -6, 20)
+size = Vector3(104, 2, 80)
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=693699851]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.1, 32)
+script = ExtResource("2_rp")
+area_state = ExtResource("3_as")
+
+[node name="Player" parent="." unique_id=231413918 instance=ExtResource("5_player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.1, 32)
+
+[node name="EnemyB1" parent="." unique_id=1204570372 instance=ExtResource("6_enemy")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 3.1, 33)
+
+[node name="EnemyB2" parent="." unique_id=904046044 instance=ExtResource("6_enemy")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 9.1, 14.4)
+stats = ExtResource("8_es2")
+
+[node name="MarkerEscudo" type="Marker3D" parent="." unique_id=1775316245]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 6, 22.8)
+
+[node name="MarkerNevoa" type="Marker3D" parent="." unique_id=183357707]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 12, 12)
+
+[node name="MarkerChefe" type="Marker3D" parent="." unique_id=938268821]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 12, 12)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=915127675]
+
+[node name="Hud" parent="UI" unique_id=1750371954 instance=ExtResource("10_hud")]
+unique_name_in_owner = true
+player_stats = ExtResource("11_ps")
+
+[node name="DeathScreen" parent="." unique_id=1889596458 instance=ExtResource("12_ds")]
+unique_name_in_owner = true

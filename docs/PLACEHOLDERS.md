@@ -23,13 +23,14 @@ Atualize a lista quando entrar um placeholder novo ou quando um sair.
 | 7 | Combate | Corpo e hurtbox = cápsulas | Ajuste ao modelo novo | Junto com 1 |
 | 8 | Cenário | Arena de CSG cinza | Área do M3 (`docs/mapas/principal/`) | M3 |
 | 9 | Cenário | Céu procedural e luz padrão | Iluminação da área | M3 |
-| 10 | Interface | Barras e frasco = `ColorRect` | Arte da HUD | M3 ou depois |
+| 10 | Interface | Barras = `TextureProgressBar` com textura provisória; frasco = `ColorRect` | Arte da HUD | M3 ou depois |
 | 11 | Interface | Fonte do "VOCÊ MORREU" = fonte do sistema | Fonte com serifa no projeto | M3 |
 | 12 | Interface | Cores tiradas do wireframe | Paleta final da HUD | M3 ou depois |
 | 13 | Som | Nenhum som | SFX e música do chefe | M3 |
 | 14 | Asset parado | `assets/Jacob/` (CC BY 4.0) | Usar com crédito ou apagar | Depois do MVP |
 | 15 | Código | `game/Main.tscn` + `game/main.gd` (modelo vazio, sem uso) | Apagar | Qualquer hora |
 | 16 | Entrada | Esc fecha o jogo (`quit_debug`) | Esc abre a pausa | M3 |
+| 17 | Cenário | Blockout do mapa principal: CSG cinza e marcadores `MarkerEscudo`, `MarkerNevoa`, `MarkerChefe` | Modelos e arte da área do M3 | M3 |
 
 ## Detalhes
 
@@ -72,12 +73,26 @@ A direção da espada e do escudo saiu dos dados dos ossos e ninguém conferiu n
 
 `game/level/arena_m1.tscn`: chão de 30 × 30 m, 4 paredes e 2 pilares em `CSGBox3D` com `StandardMaterial3D` cinza. Céu `ProceduralSkyMaterial` e uma `DirectionalLight3D`. Os nós `%PlayerSpawn` (`RespawnPoint`), `%EnemySpawn1` e `%EnemySpawn2` e o script `arena_m1.gd` não são placeholder: leve-os para a área nova.
 
+### 17. Blockout do mapa principal
+
+`game/level/area_principal.tscn` (cena principal). Medidas e posições: `docs/mapas/principal/blockout.md`.
+
+| Item | Nós | Hoje |
+|---|---|---|
+| Chão e arena | `Zones/patio`, `baixo`, `terraco`, `ponte`, `alto`, `portao` (`CSGBox3D`), `Zones/arena` (`CSGCylinder3D`) | Blocos cinza sólidos até Y = -1, `StandardMaterial3D` chapado |
+| Rampas e escadas | `Zones/rampa1`, `rampa2`, `escada1`, `escada2` (`CSGPolygon3D`) | Cunhas. A escada é uma rampa lisa, sem degraus |
+| Escudo, névoa, chefe | `%MarkerEscudo`, `%MarkerNevoa`, `%MarkerChefe` (`Marker3D`) | Só marcam o lugar. Não há entidade |
+| Abismo | `%KillZone` (`game/system/checkpoint/kill_zone.tscn`) | Não é placeholder: a lógica fica |
+
+Troque as CSG por malhas ou `StaticBody3D` com a arte do M3. Mantenha os nomes dos nós e a camada `WORLD`: `test/test_area_principal.gd` usa os dois.
+
 ### 10–12. Interface
 
 | Item | Arquivo | Hoje |
 |---|---|---|
-| Vida, dano recente, estamina | `game/ui/hud.tscn` | `ColorRect` com as cores de `docs/telas/telas-mvp.html` (`#d0435a`, `#d9a441`, `#4fa36b`) |
+| Vida, dano recente, estamina | `game/ui/hud.tscn`, `assets/ui/bar_*_placeholder.png` | `TextureProgressBar` (nine-patch); `tint_progress` com as cores de `docs/telas/telas-mvp.html` (`#d0435a`, `#d9a441`, `#4fa36b`) |
 | Frasco | `game/ui/hud.tscn` (`FlaskIcon`) | `ColorRect` laranja + `Label` com as cargas |
+| Vida do inimigo (sobre a cabeça) | `game/entity/components/world_health_bar.tscn`, `.gdshader` | `QuadMesh` com shader billboard; preenchimento `#d0435a` sobre fundo escuro |
 | Marca do lock-on | `game/ui/hud.tscn` (`%LockMarker`) | Ponto simples |
 | "VOCÊ MORREU" | `game/ui/death_screen.tscn` | `SystemFont` ("Cormorant Garamond", "Georgia", "Times New Roman"): depende das fontes do PC |
 

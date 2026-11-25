@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d1k7zqm4w8n2r"]
+
+[ext_resource type="Script" uid="uid://d14n1au3o4kcl" path="res://game/system/checkpoint/kill_zone.gd" id="1_kz"]
+
+[node name="KillZone" type="Area3D"]
+script = ExtResource("1_kz")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+unique_name_in_owner = true

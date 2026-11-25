@@ -37,7 +37,7 @@ height = 1.8
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(0.15, 0.15, 1)
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=1198883309]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
@@ -46,37 +46,37 @@ weapon = ExtResource("11_weapon")
 controls = ExtResource("12_controls")
 area_state = ExtResource("13_area")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=199317948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Model" parent="." instance=ExtResource("2_model")]
+[node name="Model" parent="." unique_id=1928181497 instance=ExtResource("2_model")]
 unique_name_in_owner = true
 
-[node name="Stamina" type="Node" parent="."]
+[node name="Stamina" type="Node" parent="." unique_id=408676549]
 unique_name_in_owner = true
 script = ExtResource("4_stamina")
 stats = ExtResource("10_stats")
 area_state = ExtResource("13_area")
 
-[node name="Health" type="Node" parent="."]
+[node name="Health" type="Node" parent="." unique_id=1631118941]
 unique_name_in_owner = true
 script = ExtResource("5_health")
 stats = ExtResource("10_stats")
 area_state = ExtResource("13_area")
 
-[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("owner_body")]
+[node name="Hurtbox" type="Area3D" parent="." unique_id=664950294 node_paths=PackedStringArray("owner_body")]
 unique_name_in_owner = true
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("6_hurtbox")
 owner_body = NodePath("..")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=175431595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_hurtbox")
 
-[node name="Hitbox" type="Area3D" parent="." node_paths=PackedStringArray("attacker")]
+[node name="Hitbox" type="Area3D" parent="." unique_id=680615784 node_paths=PackedStringArray("attacker")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)
 collision_layer = 0
@@ -84,54 +84,54 @@ collision_mask = 16
 script = ExtResource("7_hitbox")
 attacker = NodePath("..")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=72980126]
 shape = SubResource("BoxShape3D_hitbox")
 
-[node name="LockOn" type="Node" parent="."]
+[node name="LockOn" type="Node" parent="." unique_id=333293788]
 unique_name_in_owner = true
 script = ExtResource("8_lockon")
 
-[node name="Camera" parent="." node_paths=PackedStringArray("follow") instance=ExtResource("3_camera")]
+[node name="Camera" parent="." unique_id=2114481880 node_paths=PackedStringArray("follow") instance=ExtResource("3_camera")]
 unique_name_in_owner = true
 follow = NodePath("..")
 
-[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="StateMachine" type="Node" parent="." unique_id=491315035 node_paths=PackedStringArray("initial_state")]
 unique_name_in_owner = true
 script = ExtResource("9_machine")
 initial_state = NodePath("Idle")
 
-[node name="Idle" type="Node" parent="StateMachine"]
+[node name="Idle" type="Node" parent="StateMachine" unique_id=1489960671]
 script = ExtResource("20_idle")
 
-[node name="Jog" type="Node" parent="StateMachine"]
+[node name="Jog" type="Node" parent="StateMachine" unique_id=1793578588]
 script = ExtResource("21_jog")
 
-[node name="Sprint" type="Node" parent="StateMachine"]
+[node name="Sprint" type="Node" parent="StateMachine" unique_id=1434147102]
 script = ExtResource("22_sprint")
 
-[node name="Roll" type="Node" parent="StateMachine"]
+[node name="Roll" type="Node" parent="StateMachine" unique_id=307569496]
 script = ExtResource("23_roll")
 
-[node name="LightAttack" type="Node" parent="StateMachine"]
+[node name="LightAttack" type="Node" parent="StateMachine" unique_id=716375106]
 script = ExtResource("24_light")
 
-[node name="HeavyAttack" type="Node" parent="StateMachine"]
+[node name="HeavyAttack" type="Node" parent="StateMachine" unique_id=582273917]
 script = ExtResource("25_heavy")
 
-[node name="Block" type="Node" parent="StateMachine"]
+[node name="Block" type="Node" parent="StateMachine" unique_id=1309934890]
 script = ExtResource("26_block")
 
-[node name="BlockHit" type="Node" parent="StateMachine"]
+[node name="BlockHit" type="Node" parent="StateMachine" unique_id=1292461243]
 script = ExtResource("27_blockhit")
 
-[node name="GuardBreak" type="Node" parent="StateMachine"]
+[node name="GuardBreak" type="Node" parent="StateMachine" unique_id=1643205234]
 script = ExtResource("28_guardbreak")
 
-[node name="Drink" type="Node" parent="StateMachine"]
+[node name="Drink" type="Node" parent="StateMachine" unique_id=849527228]
 script = ExtResource("29_drink")
 
-[node name="Hit" type="Node" parent="StateMachine"]
+[node name="Hit" type="Node" parent="StateMachine" unique_id=1618336371]
 script = ExtResource("30_hit")
 
-[node name="Dead" type="Node" parent="StateMachine"]
+[node name="Dead" type="Node" parent="StateMachine" unique_id=120000704]
 script = ExtResource("31_dead")

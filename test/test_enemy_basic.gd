@@ -46,6 +46,14 @@ func test_root_stats_reach_health_so_enemies_do_not_share() -> void:
 	assert_eq(_stats.health, 60.0)
 
 
+func test_root_stats_reach_health_bar() -> void:
+	var bar: WorldHealthBar = _enemy.get_node("%HealthBar")
+	assert_same(bar.stats, _stats)
+	assert_false(bar.visible)
+	_hit()
+	assert_true(bar.visible)
+
+
 func _machine() -> StateMachine:
 	return _enemy.get_node("%StateMachine")
 
@@ -174,3 +182,11 @@ func test_reset_restores_enemy() -> void:
 	assert_true(_enemy.get_node("%LockOnPoint").is_in_group(Groups.LOCKABLE))
 	assert_eq(_stats.health, 60.0)
 	assert_eq(_enemy.collision_layer, PhysicsLayers.ENEMY_BODY)
+
+
+func test_kill_makes_the_enemy_die_once() -> void:
+	watch_signals(_enemy)
+	_enemy.kill()
+	assert_eq(_state(), EnemyBasicStates.DEAD)
+	_enemy.kill()
+	assert_signal_emit_count(_enemy, "died", 1)

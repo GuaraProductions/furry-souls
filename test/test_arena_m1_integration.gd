@@ -1,14 +1,17 @@
 extends GutBaseTest
 ## Integration of the M1 arena with real physics and real animations.
+## Main loads the arena and owns the HUD and the death screen.
 
-const ARENA_UID: String = "uid://ex3qmvrwbdqy"
+const MAIN_UID: String = "uid://be1f15kqh04gp"
 
+var _main: Main
 var _arena: ArenaM1
 
 
 func before_each() -> void:
-	_arena = (load(ARENA_UID) as PackedScene).instantiate() as ArenaM1
-	add_child_autofree(_arena)
+	_main = (load(MAIN_UID) as PackedScene).instantiate() as Main
+	add_child_autofree(_main)
+	_arena = _main.level
 	await wait_physics_frames(2)
 
 
@@ -73,9 +76,9 @@ func test_death_starts_screen_and_reset_restores() -> void:
 	var health: HealthComponent = player.get_node("%Health")
 	health.take_damage(10000.0)
 	await wait_physics_frames(2)
-	var death: DeathScreen = _arena.get_node("%DeathScreen")
+	var death: DeathScreen = _main.get_node("%DeathScreen")
 	assert_true(death.is_playing(), "death screen plays")
-	assert_false((_arena.get_node("%Hud") as Hud).visible, "hud hidden")
+	assert_false((_main.get_node("%Hud") as Hud).visible, "hud hidden")
 	_arena.area_state.request_reset()
 	await wait_physics_frames(2)
 	assert_eq(player.stats.health, player.stats.max_health)

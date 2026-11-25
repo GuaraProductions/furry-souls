@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 	global_position = follow.global_position + Vector3(0.0, pivot_height, 0.0)
 	if _lock_target != null:
 		if is_instance_valid(_lock_target):
-			_turn_toward(_lock_target.global_position, delta)
+			_turn_toward(_lock_target.global_position + Vector3(0,-3,0), delta)
 		else:
 			_lock_target = null
 	_apply_rotation()
@@ -63,6 +63,10 @@ func _physics_process(delta: float) -> void:
 ## A target locks the view on it. `null` gives back free mode.
 func set_lock_target(target: Node3D) -> void:
 	_lock_target = target
+	if _lock_target:
+		_camera.v_offset = 0.3
+	else:
+		_camera.v_offset = 0
 
 
 func get_camera() -> Camera3D:

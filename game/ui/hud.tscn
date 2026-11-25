@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://c7qbeg0c010vw"]
 
 [ext_resource type="Script" uid="uid://d3j3dv71n05m" path="res://game/ui/hud.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c27jedo1doi0w" path="res://assets/ui/bar_under_placeholder.png" id="2_under"]
+[ext_resource type="Texture2D" uid="uid://d0mqrl3s54mu6" path="res://assets/ui/bar_fill_placeholder.png" id="3_fill"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dot"]
 bg_color = Color(0.964706, 0.972549, 0.980392, 1)
@@ -45,7 +47,8 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=1780779299]
+[node name="HealthLoss" type="TextureProgressBar" parent="Margin/Top/HealthBack" unique_id=954565364]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,23 +56,35 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.0705882, 0.0941176, 0.129412, 0.85)
+step = 0.0
+value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 2
+stretch_margin_top = 2
+stretch_margin_right = 2
+stretch_margin_bottom = 2
+texture_under = ExtResource("2_under")
+texture_progress = ExtResource("3_fill")
+tint_progress = Color(0.85098, 0.643137, 0.254902, 1)
 
-[node name="HealthLoss" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=954565364]
+[node name="HealthFill" type="TextureProgressBar" parent="Margin/Top/HealthBack" unique_id=1467572522]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 300.0
-offset_bottom = 18.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.85098, 0.643137, 0.254902, 1)
-
-[node name="HealthFill" type="ColorRect" parent="Margin/Top/HealthBack" unique_id=1467572522]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 300.0
-offset_bottom = 18.0
-mouse_filter = 2
-color = Color(0.815686, 0.262745, 0.352941, 1)
+step = 0.0
+value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 2
+stretch_margin_top = 2
+stretch_margin_right = 2
+stretch_margin_bottom = 2
+texture_progress = ExtResource("3_fill")
+tint_progress = Color(0.815686, 0.262745, 0.352941, 1)
 
 [node name="StaminaBack" type="Control" parent="Margin/Top" unique_id=368157353]
 unique_name_in_owner = true
@@ -78,7 +93,8 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 
-[node name="Back" type="ColorRect" parent="Margin/Top/StaminaBack" unique_id=1875668568]
+[node name="StaminaFill" type="TextureProgressBar" parent="Margin/Top/StaminaBack" unique_id=353980791]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -86,15 +102,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.0705882, 0.0941176, 0.129412, 0.85)
-
-[node name="StaminaFill" type="ColorRect" parent="Margin/Top/StaminaBack" unique_id=353980791]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 300.0
-offset_bottom = 10.0
-mouse_filter = 2
-color = Color(0.309804, 0.639216, 0.419608, 1)
+step = 0.0
+value = 100.0
+nine_patch_stretch = true
+stretch_margin_left = 2
+stretch_margin_top = 2
+stretch_margin_right = 2
+stretch_margin_bottom = 2
+texture_under = ExtResource("2_under")
+texture_progress = ExtResource("3_fill")
+tint_progress = Color(0.309804, 0.639216, 0.419608, 1)
 
 [node name="Flask" type="HBoxContainer" parent="Margin" unique_id=857737200]
 layout_mode = 2

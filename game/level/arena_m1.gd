@@ -9,8 +9,9 @@ extends Node3D
 
 @onready var _player: Player = %Player
 @onready var _spawn: RespawnPoint = %PlayerSpawn
-@onready var _hud: Hud = %Hud
-@onready var _death_screen: DeathScreen = %DeathScreen
+
+var _hud: Hud
+var _death_screen: DeathScreen
 
 
 func _ready() -> void:
@@ -22,9 +23,18 @@ func _ready() -> void:
 	_spawn.place_target()
 	_player.died.connect(_on_player_died)
 	_player.lock_target_changed.connect(_on_player_lock_target_changed)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## The parent (Main) calls this after it adds the level to the tree.
+func bind_ui(hud: Hud, death_screen: DeathScreen) -> void:
+	if hud == null or death_screen == null:
+		push_warning("ArenaM1: hud or death_screen is null.")
+		return
+	_hud = hud
+	_death_screen = death_screen
 	_death_screen.reset_point_reached.connect(_on_death_screen_reset_point_reached)
 	_death_screen.sequence_finished.connect(_on_death_screen_sequence_finished)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,13 +50,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_player_died() -> void:
+	if _hud == null or _death_screen == null:
+		return
 	_hud.visible = false
 	_hud.set_lock_target(null)
 	_death_screen.start()
 
 
 func _on_player_lock_target_changed(target: Node3D) -> void:
-	_hud.set_lock_target(target)
+	if _hud != null:
+		_hud.set_lock_target(target)
 
 
 func _on_death_screen_reset_point_reached() -> void:

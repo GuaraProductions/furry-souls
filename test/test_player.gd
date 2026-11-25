@@ -229,6 +229,14 @@ func test_death_emits_died_and_ignores_input() -> void:
 	assert_eq(_state(), PlayerStates.DEAD)
 
 
+func test_kill_makes_the_player_die_once() -> void:
+	watch_signals(_player)
+	_player.kill()
+	assert_eq(_state(), PlayerStates.DEAD)
+	_player.kill()
+	assert_signal_emit_count(_player, "died", 1)
+
+
 func test_area_reset_returns_to_idle() -> void:
 	_stats.health = 10.0
 	_hit(15.0)

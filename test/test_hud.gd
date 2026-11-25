@@ -15,14 +15,22 @@ func _make_hud() -> Hud:
 	return hud
 
 
-func test_bar_widths_follow_health_and_stamina() -> void:
+func test_bar_values_follow_health_and_stamina() -> void:
 	var hud: Hud = _make_hud()
 	_stats.health = 50.0
 	_stats.stamina = 25.0
-	var health_fill: Control = hud.get_node("%HealthFill")
-	var stamina_fill: Control = hud.get_node("%StaminaFill")
-	assert_almost_eq(health_fill.size.x, 50.0 * hud.health_pixels_per_point, 0.01)
-	assert_almost_eq(stamina_fill.size.x, 25.0 * hud.stamina_pixels_per_point, 0.01)
+	var health_fill: TextureProgressBar = hud.get_node("%HealthFill")
+	var stamina_fill: TextureProgressBar = hud.get_node("%StaminaFill")
+	assert_almost_eq(health_fill.value, 50.0, 0.01)
+	assert_almost_eq(stamina_fill.value, 25.0, 0.01)
+
+
+func test_bars_keep_fractional_values() -> void:
+	var hud: Hud = _make_hud()
+	_stats.health = 50.123
+	_stats.stamina = 25.123
+	assert_almost_eq((hud.get_node("%HealthFill") as TextureProgressBar).value, 50.123, 0.0005)
+	assert_almost_eq((hud.get_node("%StaminaFill") as TextureProgressBar).value, 25.123, 0.0005)
 
 
 func test_back_width_is_proportional_to_max() -> void:
@@ -32,6 +40,8 @@ func test_back_width_is_proportional_to_max() -> void:
 	_stats.max_health = 200.0
 	_stats.health = 200.0
 	assert_almost_eq(health_back.size.x, 600.0, 0.01)
+	assert_eq((hud.get_node("%HealthFill") as TextureProgressBar).max_value, 200.0)
+	assert_eq((hud.get_node("%HealthLoss") as TextureProgressBar).max_value, 200.0)
 
 
 func test_flask_label_shows_charges() -> void:
@@ -47,19 +57,19 @@ func test_flask_label_shows_charges() -> void:
 
 func test_damage_chunk_stays_then_shrinks() -> void:
 	var hud: Hud = _make_hud()
-	var loss: Control = hud.get_node("%HealthLoss")
-	var fill: Control = hud.get_node("%HealthFill")
+	var loss: TextureProgressBar = hud.get_node("%HealthLoss")
+	var fill: TextureProgressBar = hud.get_node("%HealthFill")
 	_stats.health = 60.0
-	assert_almost_eq(loss.size.x, 100.0 * hud.health_pixels_per_point, 0.01)
-	assert_almost_eq(fill.size.x, 60.0 * hud.health_pixels_per_point, 0.01)
+	assert_almost_eq(loss.value, 100.0, 0.01)
+	assert_almost_eq(fill.value, 60.0, 0.01)
 	assert_true(hud.is_processing())
 	hud._process(0.5)
-	assert_almost_eq(loss.size.x, 100.0 * hud.health_pixels_per_point, 0.01)
+	assert_almost_eq(loss.value, 100.0, 0.01)
 	hud._process(0.2)
 	hud._process(0.1)
-	assert_lt(loss.size.x, 100.0 * hud.health_pixels_per_point)
+	assert_lt(loss.value, 100.0)
 	hud._process(10.0)
-	assert_almost_eq(loss.size.x, fill.size.x, 0.01)
+	assert_almost_eq(loss.value, fill.value, 0.01)
 	assert_false(hud.is_processing())
 
 

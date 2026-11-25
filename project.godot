@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="furry-souls"
-run/main_scene="uid://ex3qmvrwbdqy"
+run/main_scene="uid://be1f15kqh04gp"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

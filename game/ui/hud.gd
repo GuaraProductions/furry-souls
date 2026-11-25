@@ -27,10 +27,10 @@ var _last_health: float = 0.0
 var _lock_target: Node3D = null
 
 @onready var _health_back: Control = %HealthBack
-@onready var _health_loss: ColorRect = %HealthLoss
-@onready var _health_fill: ColorRect = %HealthFill
+@onready var _health_loss: TextureProgressBar = %HealthLoss
+@onready var _health_fill: TextureProgressBar = %HealthFill
 @onready var _stamina_back: Control = %StaminaBack
-@onready var _stamina_fill: ColorRect = %StaminaFill
+@onready var _stamina_fill: TextureProgressBar = %StaminaFill
 @onready var _flask_icon: Control = %FlaskIcon
 @onready var _flask_count: Label = %FlaskCount
 @onready var _lock_marker: Control = %LockMarker
@@ -87,15 +87,18 @@ func _update_health_bar() -> void:
 	var width: float = player_stats.max_health * health_pixels_per_point
 	_health_back.custom_minimum_size = Vector2(width, health_bar_height)
 	_health_back.size = Vector2(width, health_bar_height)
-	_health_fill.size = Vector2(player_stats.health * health_pixels_per_point, health_bar_height)
-	_health_loss.size = Vector2(maxf(_loss_value, player_stats.health) * health_pixels_per_point, health_bar_height)
+	_health_fill.max_value = player_stats.max_health
+	_health_fill.value = player_stats.health
+	_health_loss.max_value = player_stats.max_health
+	_health_loss.value = maxf(_loss_value, player_stats.health)
 
 
 func _update_stamina_bar() -> void:
 	var width: float = player_stats.max_stamina * stamina_pixels_per_point
 	_stamina_back.custom_minimum_size = Vector2(width, stamina_bar_height)
 	_stamina_back.size = Vector2(width, stamina_bar_height)
-	_stamina_fill.size = Vector2(player_stats.stamina * stamina_pixels_per_point, stamina_bar_height)
+	_stamina_fill.max_value = player_stats.max_stamina
+	_stamina_fill.value = player_stats.stamina
 
 
 func _update_lock_marker() -> void:
