@@ -18,6 +18,10 @@ extends Resource
 @export var block: StringName = &"block"
 @export var use_flask: StringName = &"use_flask"
 
+@export_group("World")
+## E. Fog gate (M2), bonfire (M3).
+@export var interact: StringName = &"interact"
+
 @export_group("Camera")
 @export var lock_on: StringName = &"lock_on"
 @export var target_next: StringName = &"target_next"
@@ -32,7 +36,7 @@ extends Resource
 func all_actions() -> Array[StringName]:
 	return [
 		move_forward, move_back, move_left, move_right, dodge_run,
-		attack_light, attack_heavy, block, use_flask,
+		attack_light, attack_heavy, block, use_flask, interact,
 		lock_on, target_next, target_previous, quit_debug,
 	]
 

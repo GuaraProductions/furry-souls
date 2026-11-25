@@ -11,6 +11,9 @@ extends Resource
 ## Seconds the target cannot act after a hit that is not blocked.
 @export_range(0.0, 3.0, 0.05) var stagger_time: float = 0.4
 
+## Posture damage for targets with a PostureComponent. Negative = use damage.
+@export_range(-1.0, 500.0, 1.0) var posture_damage: float = -1.0
+
 @export_group("Cost")
 @export_range(0.0, 200.0, 1.0) var stamina_cost: float = 15.0
 
@@ -21,3 +24,16 @@ extends Resource
 @export_group("AI")
 ## Maximum distance at which the AI selects this attack.
 @export_range(0.0, 20.0, 0.1) var reach: float = 2.0
+## Minimum distance at which the AI selects this attack (0 = no minimum).
+## Gap closers (dash, leap) use it so that they do not come out at close range.
+@export_range(0.0, 20.0, 0.1) var min_reach: float = 0.0
+
+
+## Posture damage of this attack: posture_damage, or damage when it is negative.
+func posture_amount() -> float:
+	return damage if posture_damage < 0.0 else posture_damage
+
+
+## True when the distance is between min_reach and reach (both included).
+func in_range(distance: float) -> bool:
+	return distance >= min_reach and distance <= reach

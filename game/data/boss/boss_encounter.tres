@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BossEncounter" format=3 uid="uid://b2bnc0unt3r4m"]
+
+[ext_resource type="Script" path="res://game/data/boss_encounter.gd" id="1_enc"]
+
+[resource]
+script = ExtResource("1_enc")
+boss_name = "Guardião da Névoa"

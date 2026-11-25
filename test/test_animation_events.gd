@@ -17,6 +17,8 @@ func test_each_method_emits_its_signal() -> void:
 		AnimationEvents.METHOD_IFRAMES_OFF: "iframes_ended",
 		AnimationEvents.METHOD_HEAL_POINT: "heal_reached",
 		AnimationEvents.METHOD_ACTION_END: "action_ended",
+		AnimationEvents.METHOD_AOE_ON: "aoe_enabled",
+		AnimationEvents.METHOD_AOE_OFF: "aoe_disabled",
 	}
 	for method: StringName in pairs:
 		_events.call(method)

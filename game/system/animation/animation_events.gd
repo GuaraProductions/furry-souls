@@ -11,6 +11,9 @@ signal iframes_started
 signal iframes_ended
 signal heal_reached
 signal action_ended
+## Area attack (for example the impact of a leap). The entity turns its area hitbox on and off.
+signal aoe_enabled
+signal aoe_disabled
 
 ## Method names that the method tracks may call. The animation test uses this list.
 const METHOD_HITBOX_ON: StringName = &"hitbox_on"
@@ -19,6 +22,8 @@ const METHOD_IFRAMES_ON: StringName = &"iframes_on"
 const METHOD_IFRAMES_OFF: StringName = &"iframes_off"
 const METHOD_HEAL_POINT: StringName = &"heal_point"
 const METHOD_ACTION_END: StringName = &"action_end"
+const METHOD_AOE_ON: StringName = &"aoe_on"
+const METHOD_AOE_OFF: StringName = &"aoe_off"
 
 
 func hitbox_on() -> void:
@@ -43,3 +48,11 @@ func heal_point() -> void:
 
 func action_end() -> void:
 	action_ended.emit()
+
+
+func aoe_on() -> void:
+	aoe_enabled.emit()
+
+
+func aoe_off() -> void:
+	aoe_disabled.emit()
