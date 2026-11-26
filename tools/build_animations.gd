@@ -38,8 +38,8 @@ const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
 const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
 
 ## Boss tuning measured from the source clips.
-const OVERHEAD_END: float = 1.0  # source seconds: the first strike of Sword_Heavy_Combo plus recovery
-const LONG_COMBO_HITS: int = 2
+const OVERHEAD_END: float = 0.9  # source seconds: the first strike of Sword_Heavy_Combo (0.40 s) plus recovery; the 2nd strike rises at 1.0 s
+const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40, 1.17, 1.80, 2.57 s
 
 ## Mapping table. Keys per entry:
 ##   parts       [library, clip] pairs, joined in order
@@ -94,13 +94,19 @@ const MAPPING: Dictionary = {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END,
 		"length": 1.8, "hit": true, "windup": 0.9, "swing_scale": 1.0,
 	},
-	AnimNames.BOSS_COMBO: {"parts": [["ual2", "Sword_Regular_Combo"]], "length": 2.2, "hit": true, "hits": 3},
-	AnimNames.BOSS_DASH: {"parts": [["ual2", "Sword_Dash"]], "length": 1.4, "hit": true},
+	AnimNames.BOSS_COMBO: {
+		"parts": [["ual2", "Sword_Regular_Combo"]], "length": 2.4, "hit": true, "hits": 3,
+		"windup": 0.6, "swing_scale": 1.0,
+	},
+	AnimNames.BOSS_DASH: {
+		"parts": [["ual2", "Sword_Dash"]], "length": 1.5, "hit": true, "windup": 0.6, "swing_scale": 1.0,
+	},
 	AnimNames.BOSS_LEAP: {
 		"parts": [["ual2", "NinjaJump_Start"], ["ual2", "NinjaJump_Land"]], "length": 2.0, "aoe_part": 1,
 	},
 	AnimNames.BOSS_LONG_COMBO: {
-		"parts": [["ual2", "Sword_Heavy_Combo"]], "length": 2.6, "hit": true, "hits": LONG_COMBO_HITS,
+		"parts": [["ual2", "Sword_Heavy_Combo"]], "length": 3.4, "hit": true, "hits": LONG_COMBO_HITS,
+		"windup": 0.6, "swing_scale": 1.0,
 	},
 	AnimNames.BOSS_HOOK: {
 		"parts": [["ual2", "Melee_Hook"], ["ual2", "Melee_Hook_Rec"]],
