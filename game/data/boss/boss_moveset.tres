@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossMoveset" format=3 uid="uid://bsmv7e2k9p4xt"]
+
+[ext_resource type="Script" uid="uid://bccv5i1cgfsb2" path="res://game/data/boss_moveset.gd" id="1_ms"]
+[ext_resource type="Resource" uid="uid://bsovh3ad7k2xq" path="res://game/data/boss/boss_overhead.tres" id="2_a"]
+[ext_resource type="Resource" uid="uid://bscmb0q4n8w1r" path="res://game/data/boss/boss_combo.tres" id="3_b"]
+[ext_resource type="Resource" uid="uid://bsdsh5t9m3c6y" path="res://game/data/boss/boss_dash.tres" id="4_c"]
+[ext_resource type="Resource" uid="uid://bslp4a8v2j7ne" path="res://game/data/boss/boss_leap.tres" id="5_d"]
+[ext_resource type="Resource" uid="uid://bslcb6h1z5d9u" path="res://game/data/boss/boss_long_combo.tres" id="6_e"]
+[ext_resource type="Resource" uid="uid://bshk2f7y0r4pm" path="res://game/data/boss/boss_hook.tres" id="7_f"]
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="8_atk"]
+
+[resource]
+script = ExtResource("1_ms")
+phase_1 = Array[ExtResource("8_atk")]([ExtResource("2_a"), ExtResource("3_b"), ExtResource("4_c")])
+phase_2 = Array[ExtResource("8_atk")]([ExtResource("5_d"), ExtResource("6_e"), ExtResource("7_f")])

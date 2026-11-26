@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bsdsh5t9m3c6y"]
+
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+animation = &"boss_dash"
+damage = 30.0
+stagger_time = 0.5
+stamina_cost = 0.0
+move_distance = 6
+reach = 9
+min_reach = 4
