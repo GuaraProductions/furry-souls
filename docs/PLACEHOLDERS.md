@@ -30,6 +30,10 @@ Atualize a lista quando entrar um placeholder novo ou quando um sair.
 | 14 | Asset parado | `assets/Jacob/` (CC BY 4.0) | Usar com crédito ou apagar | Depois do MVP |
 | 15 | Código | `game/Main.tscn` + `game/main.gd` (modelo vazio, sem uso) | Apagar | Qualquer hora |
 | 16 | Entrada | Esc fecha o jogo (`quit_debug`) | Esc abre a pausa | M3 |
+| 17 | Personagem | Chefe = `Superhero_Male` em escala 1,6, cor escura chapada (`boss_model.tscn`, gerado pela ferramenta) | Modelo próprio do chefe | Depois do MVP |
+| 18 | Animação | Golpes do chefe montados de clipes UAL com preparo esticado (tabela `boss` em `tools/build_animations.gd`) | Animações próprias | Depois do MVP |
+| 19 | Cenário | Névoa = plano branco translúcido + `Label3D` "[E] Atravessar" (`fog_gate.tscn`) | Shader de névoa e aviso na HUD | M3 ou depois |
+| 20 | Interface | Barra do chefe e "INIMIGO DERROTADO" com as texturas e a fonte provisórias da HUD | Arte da HUD | M3 ou depois |
 | 17 | Cenário | Blockout do mapa principal: CSG cinza e marcadores `MarkerEscudo`, `MarkerNevoa`, `MarkerChefe` | Modelos e arte da área do M3 | M3 |
 
 ## Detalhes

@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" uid="uid://b8gq5abpqsn6c" path="res://game/main.gd" id="1_2o28a"]
 [ext_resource type="PackedScene" uid="uid://c7qbeg0c010vw" path="res://game/ui/hud.tscn" id="2_ljq5a"]
+[ext_resource type="PackedScene" uid="uid://ctpln2dhjxqbx" path="res://game/level/area_principal.tscn" id="2_madmh"]
 [ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="3_madmh"]
 [ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="4_yo8gm"]
 
 [node name="Main" type="Node" unique_id=118655416]
 script = ExtResource("1_2o28a")
+map_to_load = ExtResource("2_madmh")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1826330113]
 

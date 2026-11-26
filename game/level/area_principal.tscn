@@ -8,9 +8,10 @@
 [ext_resource type="PackedScene" uid="uid://d3gui7ssa02pr" path="res://game/entity/enemy_basic/enemy_basic.tscn" id="6_enemy"]
 [ext_resource type="Resource" uid="uid://lcsjw5wvtibs" path="res://game/data/enemy_basic/enemy_basic_02_stats.tres" id="8_es2"]
 [ext_resource type="PackedScene" path="res://game/system/checkpoint/kill_zone.tscn" id="9_kz"]
-[ext_resource type="PackedScene" uid="uid://c7qbeg0c010vw" path="res://game/ui/hud.tscn" id="10_hud"]
-[ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="11_ps"]
-[ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="12_ds"]
+[ext_resource type="Resource" uid="uid://b2bnc0unt3r4m" path="res://game/data/boss/boss_encounter.tres" id="13_enc"]
+[ext_resource type="PackedScene" uid="uid://fogg4t3m2k1ab" path="res://game/entity/fog_gate/fog_gate.tscn" id="14_fog"]
+[ext_resource type="PackedScene" uid="uid://bsbs6k3m9q2vz" path="res://game/entity/boss/boss.tscn" id="15_boss"]
+[ext_resource type="PackedScene" uid="uid://bvictory7scr1" path="res://game/ui/victory_screen.tscn" id="16_vic"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
 
@@ -36,6 +37,7 @@ albedo_color = Color(0.4, 0.34, 0.36, 1)
 
 [node name="AreaPrincipal" type="Node3D" unique_id=1387207387]
 script = ExtResource("1_lvl")
+encounter = ExtResource("13_enc")
 area_state = ExtResource("3_as")
 controls = ExtResource("4_ctl")
 
@@ -168,11 +170,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 12, 12)
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 12, 12)
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=915127675]
-
-[node name="Hud" parent="UI" unique_id=1750371954 instance=ExtResource("10_hud")]
+[node name="FogGate" parent="." instance=ExtResource("14_fog")]
 unique_name_in_owner = true
-player_stats = ExtResource("11_ps")
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.2, 12, 12)
+encounter = ExtResource("13_enc")
+area_state = ExtResource("3_as")
 
-[node name="DeathScreen" parent="." unique_id=1889596458 instance=ExtResource("12_ds")]
+[node name="Boss" parent="." instance=ExtResource("15_boss")]
+unique_name_in_owner = true
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 12, 12)
+encounter = ExtResource("13_enc")
+area_state = ExtResource("3_as")
+
+[node name="VictoryScreen" parent="." instance=ExtResource("16_vic")]
 unique_name_in_owner = true
