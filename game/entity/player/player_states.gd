@@ -14,6 +14,7 @@ const GUARD_BREAK: StringName = &"GuardBreak"
 const DRINK: StringName = &"Drink"
 const HIT: StringName = &"Hit"
 const DEAD: StringName = &"Dead"
+const FOG_TRAVERSE: StringName = &"FogTraverse"
 
 ## Keys of the transition messages.
 const KEY_STEP: StringName = &"step"
