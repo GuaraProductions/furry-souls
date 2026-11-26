@@ -1,0 +1,73 @@
+[gd_scene load_steps=20 format=3 uid="uid://cjwxa5a2y1dp0"]
+
+[ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://df2hxlrsf2db8" path="res://assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf" id="2_gltf"]
+[ext_resource type="Script" uid="uid://n3f0myhqbpyj" path="res://game/system/animation/animation_events.gd" id="3_events"]
+[ext_resource type="Animation" uid="uid://whetc8n6ajce" path="res://game/entity/models/animations/idle.res" id="anim_idle"]
+[ext_resource type="Animation" uid="uid://rmwli0y83erm" path="res://game/entity/models/animations/jog.res" id="anim_jog"]
+[ext_resource type="Animation" uid="uid://cqcducaj3fi2a" path="res://game/entity/models/animations/death.res" id="anim_death"]
+[ext_resource type="Animation" uid="uid://bxohcv6j8407m" path="res://game/entity/models/animations/boss_overhead.res" id="anim_boss_overhead"]
+[ext_resource type="Animation" uid="uid://crnavefwijpox" path="res://game/entity/models/animations/boss_combo.res" id="anim_boss_combo"]
+[ext_resource type="Animation" uid="uid://63l316bt473i" path="res://game/entity/models/animations/boss_dash.res" id="anim_boss_dash"]
+[ext_resource type="Animation" uid="uid://cetvb4acpfqkb" path="res://game/entity/models/animations/boss_leap.res" id="anim_boss_leap"]
+[ext_resource type="Animation" uid="uid://dp6jdt3jr7yj" path="res://game/entity/models/animations/boss_long_combo.res" id="anim_boss_long_combo"]
+[ext_resource type="Animation" uid="uid://7sd42k65ixgf" path="res://game/entity/models/animations/boss_hook.res" id="anim_boss_hook"]
+[ext_resource type="Animation" uid="uid://dpy4mirsqpctv" path="res://game/entity/models/animations/boss_phase_shift.res" id="anim_boss_phase_shift"]
+[ext_resource type="Animation" uid="uid://cr4nafggi426i" path="res://game/entity/models/animations/boss_posture_break.res" id="anim_boss_posture_break"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
+_data = {
+&"idle": ExtResource("anim_idle"),
+&"jog": ExtResource("anim_jog"),
+&"death": ExtResource("anim_death"),
+&"boss_overhead": ExtResource("anim_boss_overhead"),
+&"boss_combo": ExtResource("anim_boss_combo"),
+&"boss_dash": ExtResource("anim_boss_dash"),
+&"boss_leap": ExtResource("anim_boss_leap"),
+&"boss_long_combo": ExtResource("anim_boss_long_combo"),
+&"boss_hook": ExtResource("anim_boss_hook"),
+&"boss_phase_shift": ExtResource("anim_boss_phase_shift"),
+&"boss_posture_break": ExtResource("anim_boss_posture_break")
+}
+
+[sub_resource type="BoxMesh" id="BoxMesh_sword"]
+size = Vector3(0.06, 0.06, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="Material_sword"]
+albedo_color = Color(0.72, 0.74, 0.8, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Material_tint"]
+albedo_color = Color(0.16500000655651, 0.14900000393391, 0.20000000298023, 1)
+roughness = 0.85
+
+[node name="BossModel" type="Node3D"]
+script = ExtResource("1_model")
+
+[node name="Model" parent="." instance=ExtResource("2_gltf")]
+transform = Transform3D(-1.6, 0, 0, 0, 1.6, 0, 0, 0, -1.6, 0, 0, 0)
+
+[node name="SuperHero_Male" parent="Model/Armature/Skeleton3D" index="2"]
+surface_material_override/0 = SubResource("Material_tint")
+
+[node name="WeaponSocket" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+unique_name_in_owner = true
+bone_name = "hand_r"
+
+[node name="Sword" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/WeaponSocket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.4)
+mesh = SubResource("BoxMesh_sword")
+surface_material_override/0 = SubResource("Material_sword")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+libraries = {
+&"": SubResource("AnimationLibrary_main")
+}
+
+[node name="AnimationEvents" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_events")
+
+[editable path="Model"]

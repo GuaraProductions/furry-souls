@@ -35,6 +35,11 @@ const SPEED_SPAN: int = 2  # samples on each side for the central difference
 const HIT_THRESHOLD_RATIO: float = 0.2  # of the peak speed
 const HIT_MIN_WINDOW: float = 0.12  # seconds in the final animation
 const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
+const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
+
+## Boss tuning measured from the source clips.
+const OVERHEAD_END: float = 1.0  # source seconds: the first strike of Sword_Heavy_Combo plus recovery
+const LONG_COMBO_HITS: int = 2
 
 ## Mapping table. Keys per entry:
 ##   parts       [library, clip] pairs, joined in order
@@ -42,6 +47,8 @@ const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
 ##   length      target length in seconds (omit to keep the source length)
 ##   loop        true: loop mode linear, no action_end
 ##   hit         true: add hitbox_on/hitbox_off at the detected swing
+##   hits        number of hit windows to detect (default 1 when `hit` is true)
+##   aoe_part    index of the part whose start is the impact: adds aoe_on/aoe_off there
 ##   windup      enemy: seconds before hitbox_on in the final animation
 ##   swing_scale enemy: time scale of the swing (hit window) part
 ##   events      fixed events {method: time in the final animation}
@@ -82,6 +89,25 @@ const MAPPING: Dictionary = {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": 0.8,
 		"length": 1.8, "hit": true, "windup": 1.0, "swing_scale": 1.0,
 	},
+	# Boss. IDLE, JOG and DEATH are shared with the clips above.
+	AnimNames.BOSS_OVERHEAD: {
+		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END,
+		"length": 1.8, "hit": true, "windup": 0.9, "swing_scale": 1.0,
+	},
+	AnimNames.BOSS_COMBO: {"parts": [["ual2", "Sword_Regular_Combo"]], "length": 2.2, "hit": true, "hits": 3},
+	AnimNames.BOSS_DASH: {"parts": [["ual2", "Sword_Dash"]], "length": 1.4, "hit": true},
+	AnimNames.BOSS_LEAP: {
+		"parts": [["ual2", "NinjaJump_Start"], ["ual2", "NinjaJump_Land"]], "length": 2.0, "aoe_part": 1,
+	},
+	AnimNames.BOSS_LONG_COMBO: {
+		"parts": [["ual2", "Sword_Heavy_Combo"]], "length": 2.6, "hit": true, "hits": LONG_COMBO_HITS,
+	},
+	AnimNames.BOSS_HOOK: {
+		"parts": [["ual2", "Melee_Hook"], ["ual2", "Melee_Hook_Rec"]],
+		"length": 1.0, "hit": true, "windup": 0.35, "swing_scale": 1.0,
+	},
+	AnimNames.BOSS_PHASE_SHIFT: {"parts": [["ual", "Spell_Simple_Enter"]], "length": 1.5},
+	AnimNames.BOSS_POSTURE_BREAK: {"parts": [["ual2", "Idle_Shield_Break"]], "length": 2.0},
 }
 
 ## Scene table. `shield` adds %ShieldSocket. `tint` overrides the body material.
@@ -94,10 +120,17 @@ const SCENES: Dictionary = {
 		"root": "EnemyBasicModel", "gltf": ENEMY_GLTF, "body": "Superhero_Female", "body_index": 2,
 		"animations": AnimNames.ENEMY_BASIC_ANIMATIONS, "shield": false, "tint": Color(0.35, 0.04, 0.06, 1),
 	},
+	"boss_model": {
+		"root": "BossModel", "gltf": PLAYER_GLTF, "body": "SuperHero_Male", "body_index": 2,
+		"animations": AnimNames.BOSS_ANIMATIONS, "shield": false, "tint": Color(0.165, 0.149, 0.2, 1),
+		"scale": 1.6, "sword_length": 1.0, "sword_transform": BOSS_SWORD_TRANSFORM,
+	},
 }
 
 # Sword: blade along +Z of hand_r (measured: the fist grip axis; the fingers point +Y).
 const SWORD_TRANSFORM: String = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)"
+# Boss sword: 1.0 m blade at scale 1.6 is 1.6 m in the world.
+const BOSS_SWORD_TRANSFORM: String = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.4)"
 # Shield: disc normal along -X of hand_l (measured in the Idle_Shield pose: -X is the model front).
 const SHIELD_TRANSFORM: String = "Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.08, 0.05, 0)"
 # The imported glTF faces +Z. Rotate it half a turn so that the model faces -Z.
@@ -139,37 +172,51 @@ func _load_sources() -> void:
 func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 	var raw: Animation = _join(cfg["parts"])
 	var end_raw: float = cfg.get("end", raw.length)
-	var window: Vector2 = Vector2.ZERO
+	var windows: Array[Vector2] = []
 	var crumbs: Array[Vector2] = [Vector2(0.0, 0.0)]
 	var target: float = cfg.get("length", end_raw)
 	var is_loop: bool = cfg.get("loop", false)
 	if cfg.get("hit", false):
 		var swing_scale: float = cfg.get("swing_scale", target / end_raw)
-		window = _hit_window(raw, end_raw, swing_scale)
+		windows = _hit_windows(raw, end_raw, swing_scale, cfg.get("hits", 1))
 		if cfg.has("windup"):
-			var swing: float = (window.y - window.x) * swing_scale
-			crumbs.append(Vector2(window.x, cfg["windup"]))
-			crumbs.append(Vector2(window.y, cfg["windup"] + swing))
+			var swing: float = (windows[0].y - windows[0].x) * swing_scale
+			crumbs.append(Vector2(windows[0].x, cfg["windup"]))
+			crumbs.append(Vector2(windows[0].y, cfg["windup"] + swing))
 	crumbs.append(Vector2(end_raw, target))
 	var out: Animation = _remap(raw, crumbs)
 	out.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
-	var events: Dictionary = {}
-	if cfg.get("hit", false):
-		events[AnimationEvents.METHOD_HITBOX_ON] = _map_time(crumbs, window.x)
-		events[AnimationEvents.METHOD_HITBOX_OFF] = _map_time(crumbs, window.y)
-	events.merge(cfg.get("events", {}))
+	var events: Array[Array] = []  # [method, time] pairs; a method can repeat
+	for window in windows:
+		events.append([AnimationEvents.METHOD_HITBOX_ON, _map_time(crumbs, window.x)])
+		events.append([AnimationEvents.METHOD_HITBOX_OFF, _map_time(crumbs, window.y)])
+	if cfg.has("aoe_part"):
+		var impact: float = _map_time(crumbs, _part_start(cfg["parts"], cfg["aoe_part"]))
+		events.append([AnimationEvents.METHOD_AOE_ON, impact])
+		events.append([AnimationEvents.METHOD_AOE_OFF, impact + AOE_DURATION])
+	var fixed: Dictionary = cfg.get("events", {})
+	for method: StringName in fixed:
+		events.append([method, fixed[method]])
 	if not is_loop:
-		events[AnimationEvents.METHOD_ACTION_END] = target - END_EVENT_MARGIN
+		events.append([AnimationEvents.METHOD_ACTION_END, target - END_EVENT_MARGIN])
 	_add_event_track(out, events)
 	_report.append("%s length=%.3f events=%s" % [anim_name, out.length, _format_events(events)])
 	return _save(out, OUT_DIR + String(anim_name) + ".res")
 
 
-func _format_events(events: Dictionary) -> String:
+func _format_events(events: Array[Array]) -> String:
 	var parts: Array[String] = []
-	for method: StringName in events:
-		parts.append("%s@%.3f" % [method, events[method]])
+	for event in events:
+		parts.append("%s@%.3f" % [event[0], event[1]])
 	return ", ".join(parts)
+
+
+## Source time where the part with this index starts in the joined clip.
+func _part_start(parts: Array, index: int) -> float:
+	var offset: float = 0.0
+	for i in index:
+		offset += (_source_clips[parts[i][0]][parts[i][1]] as Animation).length
+	return offset
 
 
 ## Join the clips: each next clip starts where the previous one ended.
@@ -248,11 +295,11 @@ func _remap(raw: Animation, crumbs: Array[Vector2]) -> Animation:
 	return out
 
 
-func _add_event_track(anim: Animation, events: Dictionary) -> void:
+func _add_event_track(anim: Animation, events: Array[Array]) -> void:
 	var track: int = anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(track, NodePath(EVENTS_NODE))
-	for method: StringName in events:
-		anim.track_insert_key(track, events[method], {"method": method, "args": []})
+	for event in events:
+		anim.track_insert_key(track, event[1], {"method": event[0], "args": []})
 
 
 # ----------------------------------------------------------------- hit window
@@ -301,6 +348,46 @@ func _local_pose(anim: Animation, time: float, bone: int) -> Transform3D:
 	if track != -1:
 		scl = anim.scale_track_interpolate(track, time)
 	return Transform3D(Basis(rot).scaled(scl), pos)
+
+
+## `count` hit windows, sorted by time. Each one is around a speed peak; no two overlap.
+func _hit_windows(raw: Animation, end_raw: float, scale: float, count: int) -> Array[Vector2]:
+	if count <= 1:
+		return [_hit_window(raw, end_raw, scale)]
+	var speeds: PackedFloat32Array = _hand_speeds(raw, end_raw)
+	var taken: PackedByteArray = PackedByteArray()
+	taken.resize(speeds.size())
+	var out: Array[Vector2] = []
+	for n in count:
+		var peak_idx: int = -1
+		for i in speeds.size():
+			if taken[i] == 0 and (peak_idx == -1 or speeds[i] > speeds[peak_idx]):
+				peak_idx = i
+		if peak_idx == -1:
+			break
+		var threshold: float = speeds[peak_idx] * HIT_THRESHOLD_RATIO
+		var lo: int = peak_idx
+		while lo > 0 and taken[lo - 1] == 0 and speeds[lo - 1] >= threshold:
+			lo -= 1
+		var hi: int = peak_idx
+		while hi < speeds.size() - 1 and taken[hi + 1] == 0 and speeds[hi + 1] >= threshold:
+			hi += 1
+		for i in range(lo, hi + 1):
+			taken[i] = 1
+		out.append(Vector2(lo * SPEED_STEP, hi * SPEED_STEP))
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	return _widen_windows(out, end_raw, scale)
+
+
+## Make each window at least HIT_MIN_WINDOW long in the final animation, without overlaps.
+func _widen_windows(windows: Array[Vector2], end_raw: float, scale: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for i in windows.size():
+		var missing: float = maxf(HIT_MIN_WINDOW / scale - (windows[i].y - windows[i].x), 0.0)
+		var floor_t: float = SPEED_STEP if i == 0 else (out[i - 1].y + SPEED_STEP)
+		var ceil_t: float = end_raw if i == windows.size() - 1 else (windows[i + 1].x - SPEED_STEP)
+		out.append(Vector2(maxf(windows[i].x - missing * 0.5, floor_t), minf(windows[i].y + missing * 0.5, ceil_t)))
+	return out
 
 
 ## Source-time window around the speed peak where the speed stays above the threshold.
@@ -372,7 +459,7 @@ func _write_scene(scene_id: String, cfg: Dictionary) -> bool:
 	for anim_name: StringName in anims:
 		entries.append('&"%s": ExtResource("anim_%s")' % [anim_name, anim_name])
 	t += ",\n".join(entries) + "\n}\n\n"
-	t += '[sub_resource type="BoxMesh" id="BoxMesh_sword"]\nsize = Vector3(0.06, 0.06, 0.9)\n\n'
+	t += '[sub_resource type="BoxMesh" id="BoxMesh_sword"]\nsize = Vector3(0.06, 0.06, %s)\n\n' % cfg.get("sword_length", 0.9)
 	t += '[sub_resource type="StandardMaterial3D" id="Material_sword"]\nalbedo_color = Color(0.72, 0.74, 0.8, 1)\nmetallic = 0.8\nroughness = 0.35\n\n'
 	if cfg["shield"]:
 		t += '[sub_resource type="CylinderMesh" id="CylinderMesh_shield"]\ntop_radius = 0.28\nbottom_radius = 0.28\nheight = 0.05\nradial_segments = 24\nrings = 1\n\n'
@@ -381,11 +468,15 @@ func _write_scene(scene_id: String, cfg: Dictionary) -> bool:
 		var c: Color = cfg["tint"]
 		t += '[sub_resource type="StandardMaterial3D" id="Material_tint"]\nalbedo_color = Color(%s, %s, %s, 1)\nroughness = 0.85\n\n' % [c.r, c.g, c.b]
 	t += '[node name="%s" type="Node3D"]\nscript = ExtResource("1_model")\n\n' % cfg["root"]
-	t += '[node name="%s" parent="." instance=ExtResource("2_gltf")]\ntransform = %s\n\n' % [MODEL_NODE, FACE_NEG_Z]
+	var face: String = FACE_NEG_Z
+	if cfg.has("scale"):
+		var k: float = cfg["scale"]
+		face = "Transform3D(%s, 0, 0, 0, %s, 0, 0, 0, %s, 0, 0, 0)" % [-k, k, -k]
+	t += '[node name="%s" parent="." instance=ExtResource("2_gltf")]\ntransform = %s\n\n' % [MODEL_NODE, face]
 	var skeleton: String = MODEL_NODE + "/" + SOURCE_SKELETON
 	if has_tint:
 		t += '[node name="%s" parent="%s" index="%d"]\nsurface_material_override/0 = SubResource("Material_tint")\n\n' % [cfg["body"], skeleton, cfg["body_index"]]
-	t += _socket_text(skeleton, "WeaponSocket", "hand_r", "Sword", "BoxMesh_sword", "Material_sword", SWORD_TRANSFORM)
+	t += _socket_text(skeleton, "WeaponSocket", "hand_r", "Sword", "BoxMesh_sword", "Material_sword", cfg.get("sword_transform", SWORD_TRANSFORM))
 	if cfg["shield"]:
 		t += _socket_text(skeleton, "ShieldSocket", "hand_l", "Shield", "CylinderMesh_shield", "Material_shield", SHIELD_TRANSFORM)
 	t += '[node name="AnimationPlayer" type="AnimationPlayer" parent="."]\nunique_name_in_owner = true\nlibraries = {\n&"": SubResource("AnimationLibrary_main")\n}\n\n'
