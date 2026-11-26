@@ -88,3 +88,60 @@ func test_lock_target_null_hides_marker() -> void:
 	hud.set_lock_target(null)
 	assert_false((hud.get_node("%LockMarker") as Control).visible)
 	assert_false(hud.is_processing())
+
+
+func _make_boss_hud() -> Array:
+	var hud: Hud = _make_hud()
+	var encounter: BossEncounter = BossEncounter.new()
+	encounter.boss_name = "Test Boss"
+	var boss_stats: CharacterStats = CharacterStats.new()
+	boss_stats.reset_health()
+	hud.bind_boss(encounter, boss_stats)
+	return [hud, encounter, boss_stats]
+
+
+func test_boss_bar_hidden_at_start() -> void:
+	var parts: Array = _make_boss_hud()
+	assert_false((parts[0] as Hud).get_node("%BossBar").visible)
+
+
+func test_boss_bar_shows_on_started_with_name() -> void:
+	var parts: Array = _make_boss_hud()
+	(parts[1] as BossEncounter).start()
+	assert_true((parts[0] as Hud).get_node("%BossBar").visible)
+	assert_eq((parts[0] as Hud).get_node("%BossName").text, "Test Boss")
+
+
+func test_boss_bar_hides_on_defeated_and_reset_done() -> void:
+	var parts: Array = _make_boss_hud()
+	var encounter: BossEncounter = parts[1]
+	var bar: Control = (parts[0] as Hud).get_node("%BossBar")
+	encounter.start()
+	encounter.defeat()
+	assert_false(bar.visible)
+	encounter.status = BossEncounter.Status.INACTIVE
+	encounter.start()
+	assert_true(bar.visible)
+	encounter.reset()
+	assert_false(bar.visible)
+
+
+func test_boss_bar_follows_health_only_while_visible() -> void:
+	var parts: Array = _make_boss_hud()
+	var boss_stats: CharacterStats = parts[2]
+	var fill: TextureProgressBar = (parts[0] as Hud).get_node("%BossFill")
+	(parts[1] as BossEncounter).start()
+	boss_stats.health = 40.0
+	assert_almost_eq(fill.value, 40.0, 0.01)
+	(parts[1] as BossEncounter).defeat()
+	boss_stats.health = 10.0
+	assert_almost_eq(fill.value, 40.0, 0.01)
+
+
+func test_bind_boss_null_is_safe() -> void:
+	var parts: Array = _make_boss_hud()
+	var hud: Hud = parts[0]
+	(parts[1] as BossEncounter).start()
+	hud.bind_boss(null, null)
+	assert_false(hud.get_node("%BossBar").visible)
+	hud.bind_boss(null, null)
