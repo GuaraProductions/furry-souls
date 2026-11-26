@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dn3wop5dx1rod" path="res://game/entity/boss/boss.gd" id="1_boss"]
 [ext_resource type="PackedScene" uid="uid://cjwxa5a2y1dp0" path="res://game/entity/models/boss_model.tscn" id="2_model"]
 [ext_resource type="Script" uid="uid://bm6ux0aseoc3x" path="res://game/system/stats/health_component.gd" id="3_health"]
-[ext_resource type="Script" path="res://game/system/stats/posture_component.gd" id="4_posture"]
+[ext_resource type="Script" uid="uid://1uqfa4sdn8va" path="res://game/system/stats/posture_component.gd" id="4_posture"]
 [ext_resource type="Script" uid="uid://cfxwl5jou88f4" path="res://game/system/combat/hurtbox.gd" id="5_hurt"]
 [ext_resource type="Script" uid="uid://dduxv3s4n5vfu" path="res://game/system/combat/hitbox.gd" id="6_hit"]
 [ext_resource type="Script" uid="uid://b8cfy0483b68y" path="res://game/system/state/state_machine.gd" id="7_sm"]
