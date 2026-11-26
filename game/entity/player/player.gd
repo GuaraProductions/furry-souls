@@ -4,6 +4,8 @@ extends CharacterBody3D
 
 signal died
 signal lock_target_changed(target: Node3D)
+## Emitted when a fog crossing ends (see `start_traverse`).
+signal traverse_finished
 
 const GUARD_REGEN_MULTIPLIER: float = 0.5
 
@@ -22,6 +24,8 @@ const GUARD_REGEN_MULTIPLIER: float = 0.5
 var input_state: PlayerInput
 var lock_target: Node3D
 var chain_step: int = 0
+
+var _interactable: Node
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -62,6 +66,11 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if state_machine.current_name() == PlayerStates.DEAD:
 		return
+	if event.is_action_pressed(controls.interact):
+		_try_interact()
+		return
+	if _current_is(PlayerStates.FOG_TRAVERSE):
+		return
 	input_state.track(event)
 	_handle_lock_on(event)
 	state_machine.handle_input(event)
@@ -89,6 +98,22 @@ func finish_action() -> void:
 	if action != &"" and try_action(action):
 		return
 	state_machine.transition_to(PlayerStates.IDLE)
+
+
+## Sets the thing the interact action works on (a fog gate). Null clears it.
+func set_interactable(target: Node) -> void:
+	_interactable = target
+
+
+## Walks the player straight to `to` in about one second, then goes to Idle.
+func start_traverse(to: Vector3) -> void:
+	state_machine.transition_to(PlayerStates.FOG_TRAVERSE, {FogTraverseState.KEY_TARGET: to})
+
+
+## Drops the lock-on target, if any.
+func release_lock() -> void:
+	if has_lock():
+		lock_on.toggle(global_position, -global_basis.z)
 
 
 ## Kills the player at once (fell off the map). Does nothing when already dead.
@@ -147,6 +172,13 @@ func _handle_lock_on(event: InputEvent) -> void:
 		lock_on.cycle(1, view.origin, -view.basis.z)
 	elif event.is_action_pressed(controls.target_previous):
 		lock_on.cycle(-1, view.origin, -view.basis.z)
+
+
+func _try_interact() -> void:
+	if not is_instance_valid(_interactable):
+		return
+	if _current_is(PlayerStates.IDLE) or _current_is(PlayerStates.JOG):
+		_interactable.call(&"interact", self)
 
 
 func _check_exports() -> bool:
