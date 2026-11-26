@@ -182,3 +182,105 @@ func test_sockets_exist() -> void:
 	assert_not_null(_enemy.get_node_or_null("%WeaponSocket"))
 	assert_null(_enemy.get_node_or_null("%ShieldSocket"))
 	assert_true(_player.get_node("%WeaponSocket") is BoneAttachment3D)
+
+
+# ------------------------------------------------------------------ boss model
+
+const BOSS_SCENE: String = "res://game/entity/models/boss_model.tscn"
+const BOSS_ONE_SHOTS: Array[StringName] = [
+	AnimNames.DEATH, AnimNames.BOSS_OVERHEAD, AnimNames.BOSS_COMBO, AnimNames.BOSS_DASH,
+	AnimNames.BOSS_LEAP, AnimNames.BOSS_LONG_COMBO, AnimNames.BOSS_HOOK,
+	AnimNames.BOSS_PHASE_SHIFT, AnimNames.BOSS_POSTURE_BREAK,
+]
+const BOSS_LENGTHS: Dictionary = {
+	AnimNames.BOSS_OVERHEAD: 1.8, AnimNames.BOSS_COMBO: 2.2, AnimNames.BOSS_DASH: 1.4,
+	AnimNames.BOSS_LEAP: 2.0, AnimNames.BOSS_LONG_COMBO: 2.6, AnimNames.BOSS_HOOK: 1.0,
+	AnimNames.BOSS_PHASE_SHIFT: 1.5, AnimNames.BOSS_POSTURE_BREAK: 2.0,
+}
+
+
+func _boss() -> CharacterModel:
+	var boss: CharacterModel = (load(BOSS_SCENE) as PackedScene).instantiate() as CharacterModel
+	add_child_autofree(boss)
+	return boss
+
+
+func test_boss_has_all_animations() -> void:
+	var player: AnimationPlayer = _boss().get_node("%AnimationPlayer")
+	for anim: StringName in AnimNames.BOSS_ANIMATIONS:
+		assert_true(player.has_animation(anim), "boss missing %s" % anim)
+
+
+func test_boss_durations_match_the_table() -> void:
+	var boss: CharacterModel = _boss()
+	for anim_name: StringName in BOSS_LENGTHS:
+		var expected: float = BOSS_LENGTHS[anim_name]
+		assert_almost_eq(boss.animation_length(anim_name), expected, expected * REL_TOLERANCE,
+				"%s length" % anim_name)
+
+
+func test_boss_hitbox_windows_are_ordered_pairs() -> void:
+	var boss: CharacterModel = _boss()
+	var expected_counts: Dictionary = {
+		AnimNames.BOSS_OVERHEAD: 1, AnimNames.BOSS_COMBO: 3, AnimNames.BOSS_DASH: 1,
+		AnimNames.BOSS_LONG_COMBO: 2, AnimNames.BOSS_HOOK: 1,
+	}
+	for anim_name: StringName in expected_counts:
+		var clip: Animation = _clip(boss, anim_name)
+		var on: Array[float] = _times(clip, AnimationEvents.METHOD_HITBOX_ON)
+		var off: Array[float] = _times(clip, AnimationEvents.METHOD_HITBOX_OFF)
+		on.sort()
+		off.sort()
+		assert_eq(on.size(), expected_counts[anim_name], "%s hitbox_on count" % anim_name)
+		assert_eq(off.size(), on.size(), "%s hitbox_off count" % anim_name)
+		if on.size() != off.size():
+			continue
+		for i in on.size():
+			assert_true(on[i] > 0.0 and on[i] < off[i], "%s window %d on < off" % [anim_name, i])
+			assert_true(off[i] < clip.length, "%s window %d inside length" % [anim_name, i])
+			if i + 1 < on.size():
+				assert_true(off[i] < on[i + 1], "%s window %d ends before the next" % [anim_name, i])
+
+
+func test_boss_windups_give_a_clear_warning() -> void:
+	var boss: CharacterModel = _boss()
+	var overhead: Array[float] = _times(_clip(boss, AnimNames.BOSS_OVERHEAD), AnimationEvents.METHOD_HITBOX_ON)
+	var hook: Array[float] = _times(_clip(boss, AnimNames.BOSS_HOOK), AnimationEvents.METHOD_HITBOX_ON)
+	assert_gte(overhead[0], 0.8)
+	assert_almost_eq(hook[0], 0.35, 0.1)
+
+
+func test_boss_leap_has_an_aoe_pair_at_the_impact() -> void:
+	var clip: Animation = _clip(_boss(), AnimNames.BOSS_LEAP)
+	var on: Array[float] = _times(clip, AnimationEvents.METHOD_AOE_ON)
+	var off: Array[float] = _times(clip, AnimationEvents.METHOD_AOE_OFF)
+	assert_eq(on.size(), 1)
+	assert_eq(off.size(), 1)
+	if on.size() == 1 and off.size() == 1:
+		assert_lt(on[0], off[0])
+		assert_almost_eq(off[0] - on[0], 0.15, 0.05)
+		assert_lt(off[0], clip.length)
+		assert_gt(on[0], clip.length * 0.3)
+
+
+func test_boss_one_shots_end_and_loops_loop() -> void:
+	var boss: CharacterModel = _boss()
+	for anim_name: StringName in AnimNames.BOSS_ANIMATIONS:
+		var clip: Animation = _clip(boss, anim_name)
+		var ends: Array[float] = _times(clip, AnimationEvents.METHOD_ACTION_END)
+		if anim_name in BOSS_ONE_SHOTS:
+			assert_eq(clip.loop_mode, Animation.LOOP_NONE, "%s one-shot" % anim_name)
+			assert_eq(ends.size(), 1, "%s action_end" % anim_name)
+			if ends.size() == 1:
+				assert_between(ends[0], clip.length - 0.05, clip.length)
+		else:
+			assert_eq(clip.loop_mode, Animation.LOOP_LINEAR, "%s loops" % anim_name)
+			assert_eq(ends.size(), 0, "%s has no action_end" % anim_name)
+
+
+func test_boss_has_a_weapon_socket_and_no_shield() -> void:
+	var boss: CharacterModel = _boss()
+	assert_not_null(boss.get_weapon_socket())
+	assert_null(boss.get_shield_socket())
+	assert_null(boss.get_node_or_null("%ShieldSocket"))
+	assert_true(boss.get_node("%WeaponSocket") is BoneAttachment3D)
