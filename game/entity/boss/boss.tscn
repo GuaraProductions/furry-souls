@@ -1,0 +1,120 @@
+[gd_scene format=3 uid="uid://bsbs6k3m9q2vz"]
+
+[ext_resource type="Script" uid="uid://dn3wop5dx1rod" path="res://game/entity/boss/boss.gd" id="1_boss"]
+[ext_resource type="PackedScene" uid="uid://cjwxa5a2y1dp0" path="res://game/entity/models/boss_model.tscn" id="2_model"]
+[ext_resource type="Script" uid="uid://bm6ux0aseoc3x" path="res://game/system/stats/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://game/system/stats/posture_component.gd" id="4_posture"]
+[ext_resource type="Script" uid="uid://cfxwl5jou88f4" path="res://game/system/combat/hurtbox.gd" id="5_hurt"]
+[ext_resource type="Script" uid="uid://dduxv3s4n5vfu" path="res://game/system/combat/hitbox.gd" id="6_hit"]
+[ext_resource type="Script" uid="uid://b8cfy0483b68y" path="res://game/system/state/state_machine.gd" id="7_sm"]
+[ext_resource type="Script" uid="uid://ccplqhvkrx5hd" path="res://game/entity/boss/boss_idle_state.gd" id="8_idle"]
+[ext_resource type="Script" uid="uid://c2rrteft81hxr" path="res://game/entity/boss/boss_chase_state.gd" id="9_chase"]
+[ext_resource type="Script" uid="uid://c3i745sx23v6s" path="res://game/entity/boss/boss_attack_state.gd" id="10_attack"]
+[ext_resource type="Script" uid="uid://b62ur4oyy4mov" path="res://game/entity/boss/boss_recover_state.gd" id="11_recover"]
+[ext_resource type="Script" uid="uid://b4evf2cr2h7qp" path="res://game/entity/boss/boss_phase_shift_state.gd" id="12_shift"]
+[ext_resource type="Script" uid="uid://bidofgfj3qyod" path="res://game/entity/boss/boss_posture_break_state.gd" id="13_break"]
+[ext_resource type="Script" uid="uid://b3pm437mitjmn" path="res://game/entity/boss/boss_dead_state.gd" id="14_dead"]
+[ext_resource type="Resource" uid="uid://bsst8r1n6c3wd" path="res://game/data/boss/boss_stats.tres" id="15_stats"]
+[ext_resource type="Resource" uid="uid://bsmv7e2k9p4xt" path="res://game/data/boss/boss_moveset.tres" id="16_moveset"]
+[ext_resource type="Resource" uid="uid://b2bnc0unt3r4m" path="res://game/data/boss/boss_encounter.tres" id="17_enc"]
+[ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="18_area"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.6
+height = 2.9
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurt"]
+radius = 0.7
+height = 2.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blade"]
+size = Vector3(0.2, 0.2, 1.6)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_aoe"]
+radius = 3.5
+
+[node name="Boss" type="CharacterBody3D" groups=["enemy"]]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_boss")
+stats = ExtResource("15_stats")
+moveset = ExtResource("16_moveset")
+encounter = ExtResource("17_enc")
+area_state = ExtResource("18_area")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+unique_name_in_owner = true
+
+[node name="Health" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_health")
+stats = ExtResource("15_stats")
+area_state = ExtResource("18_area")
+
+[node name="Posture" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4_posture")
+moveset = ExtResource("16_moveset")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("5_hurt")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("CapsuleShape3D_hurt")
+
+[node name="Hitbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("6_hit")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.8)
+shape = SubResource("BoxShape3D_blade")
+
+[node name="AoeHitbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("6_hit")
+
+[node name="Shape" type="CollisionShape3D" parent="AoeHitbox"]
+shape = SubResource("SphereShape3D_aoe")
+
+[node name="LockOnPoint" type="Marker3D" parent="." groups=["lockable"]]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+unique_name_in_owner = true
+script = ExtResource("7_sm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("8_idle")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("9_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("10_attack")
+
+[node name="Recover" type="Node" parent="StateMachine"]
+script = ExtResource("11_recover")
+
+[node name="PhaseShift" type="Node" parent="StateMachine"]
+script = ExtResource("12_shift")
+
+[node name="PostureBreak" type="Node" parent="StateMachine"]
+script = ExtResource("13_break")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("14_dead")
