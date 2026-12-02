@@ -134,6 +134,28 @@ height = 13.0
 sides = 48
 material = SubResource("Mat_arena")
 
+[node name="arena_wall" type="CSGCombiner3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 13.5, 12)
+use_collision = true
+collision_mask = 0
+
+[node name="Ring" type="CSGCylinder3D" parent="Zones/arena_wall"]
+radius = 9.4
+height = 3.0
+sides = 48
+material = SubResource("Mat_arena")
+
+[node name="Inside" type="CSGCylinder3D" parent="Zones/arena_wall"]
+operation = 2
+radius = 9.0
+height = 3.2
+sides = 48
+
+[node name="GateOpening" type="CSGBox3D" parent="Zones/arena_wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 0)
+operation = 2
+size = Vector3(1.5, 3.2, 4)
+
 [node name="KillZone" parent="." unique_id=1274412808 instance=ExtResource("9_kz")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -6, 20)
