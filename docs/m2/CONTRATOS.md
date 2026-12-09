@@ -12,7 +12,7 @@ Tudo de `docs/m1/CONTRATOS.md` seção 1 e 2, mais a fase 0 do M2 (commit `cae73
 | Arquivo | API |
 |---|---|
 | `game/data/attack_data.gd` | `AttackData` ganha `posture_damage` (−1 = usar `damage`), `min_reach` (0 = sem mínimo), `posture_amount() -> float`, `in_range(distance) -> bool` (`min_reach <= d <= reach`) |
-| `game/data/boss_moveset.gd` | `BossMoveset`: `phase_1`, `phase_2: Array[AttackData]`, `phase_threshold` (0,5), `max_posture` (120), `posture_decay_rate` (30/s), `posture_decay_delay` (2 s); `attacks_for_phase(phase) -> Array[AttackData]`; `phase_for_ratio(health_ratio) -> int` (1 acima do limiar, 2 no limiar ou abaixo) |
+| `game/data/boss_moveset.gd` | `BossMoveset`: `phase_threshold` (0,5), `max_posture` (120), `posture_decay_rate` (30/s), `posture_decay_delay` (2 s); `phase_for_ratio(health_ratio) -> int` (1 acima do limiar, 2 no limiar ou abaixo) |
 | `game/data/boss_encounter.gd` + `game/data/boss/boss_encounter.tres` (`uid://b2bnc0unt3r4m`) | `BossEncounter`: `enum Status { INACTIVE, ACTIVE, DEFEATED }`, `status`, `boss_name`; `signal started`, `defeated`, `reset_done`; `start()` (só de INACTIVE), `defeat()` (só de ACTIVE), `reset()` (só de ACTIVE: DEFEATED fica); `is_active()`, `is_defeated()` |
 | `game/system/animation/anim_names.gd` | `BOSS_OVERHEAD`, `BOSS_COMBO`, `BOSS_DASH` (fase 1); `BOSS_LEAP`, `BOSS_LONG_COMBO`, `BOSS_HOOK` (fase 2); `BOSS_PHASE_SHIFT`, `BOSS_POSTURE_BREAK`; lista `BOSS_ANIMATIONS` (também `IDLE`, `JOG`, `DEATH`) |
 | `game/system/animation/animation_events.gd` | Novo: `aoe_on`/`aoe_off` → `signal aoe_enabled`/`aoe_disabled`; `METHOD_AOE_ON`/`OFF` |
@@ -36,7 +36,7 @@ Arquivos compartilhados que **nenhum pacote muda**: `anim_names.gd`, `animation_
 | `BOSS_OVERHEAD` | UAL2 `Sword_Heavy_Combo` até o 1º golpe | ≈ 1,8 s (preparo ≥ 0,8 s) | 1 janela de hitbox |
 | `BOSS_COMBO` | UAL2 `Sword_Regular_Combo` | ≈ 2,2 s | 3 janelas de hitbox |
 | `BOSS_DASH` | UAL2 `Sword_Dash` | ≈ 1,4 s | 1 janela |
-| `BOSS_LEAP` | UAL2 `NinjaJump_Start` + `NinjaJump_Land` | ≈ 2,0 s | `aoe_on`/`aoe_off` no impacto (≈ 0,15 s) |
+| `BOSS_LEAP` | UAL2 `NinjaJump_Start` + `NinjaJump_Land` | 2,3 s (agachar 0,4 + impulso 0,1 + voo 0,8 + recuperar 1,0) | `takeoff` quando os pés saem do chão (0,5 s); `aoe_on`/`aoe_off` quando os pés tocam o chão (1,3 s, ≈ 0,15 s). A ferramenta acha os dois quadros pela altura dos pés. |
 | `BOSS_LONG_COMBO` | UAL2 `Sword_Heavy_Combo` inteiro | ≈ 2,6 s | 1 janela por golpe |
 | `BOSS_HOOK` | UAL2 `Melee_Hook` + `Melee_Hook_Rec` | ≈ 1,0 s (preparo ≈ 0,35 s) | 1 janela |
 | `BOSS_PHASE_SHIFT` | UAL1 `Spell_Simple_Enter` (ou UAL2 `Idle_No_Loop`) | ≈ 1,5 s | — |

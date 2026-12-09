@@ -10,6 +10,9 @@ func physics_update(delta: float) -> void:
 	var target: Node3D = enemy.get_target()
 	if target == null:
 		return
+	if not enemy.is_target_in_influence():
+		request(EnemyBasicStates.RETURN)
+		return
 	enemy.turn_toward(target.global_position, delta)
 	if enemy.distance_to_target() <= enemy.max_reach():
 		request(EnemyBasicStates.ATTACK)

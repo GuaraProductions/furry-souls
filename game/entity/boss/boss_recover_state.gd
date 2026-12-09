@@ -2,11 +2,14 @@ class_name BossRecoverState
 extends BossState
 ## Short pause after an attack. The boss is open here.
 
+## Seconds of the pause.
+@export_range(0.0, 5.0, 0.05) var recover_time: float = 0.8
+
 var _left: float = 0.0
 
 
 func enter(_msg: Dictionary) -> void:
-	_left = boss.recover_time
+	_left = recover_time
 	boss.play_anim(AnimNames.IDLE)
 
 

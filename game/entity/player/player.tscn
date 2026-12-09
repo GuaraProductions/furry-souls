@@ -10,15 +10,21 @@
 [ext_resource type="Script" uid="uid://dcq1sfg4ftfw7" path="res://game/system/camera/lock_on_component.gd" id="8_lockon"]
 [ext_resource type="Script" uid="uid://b8cfy0483b68y" path="res://game/system/state/state_machine.gd" id="9_machine"]
 [ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="10_stats"]
-[ext_resource type="Resource" uid="uid://bavvg1a6bd718" path="res://game/data/player/player_weapon.tres" id="11_weapon"]
 [ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="12_controls"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="13_area"]
 [ext_resource type="Script" uid="uid://dorrq5p011xf8" path="res://game/entity/player/states/idle_state.gd" id="20_idle"]
 [ext_resource type="Script" uid="uid://dcywx5l47w1kx" path="res://game/entity/player/states/jog_state.gd" id="21_jog"]
 [ext_resource type="Script" uid="uid://tvle1n6t8eqr" path="res://game/entity/player/states/sprint_state.gd" id="22_sprint"]
 [ext_resource type="Script" uid="uid://205rjvg67ujq" path="res://game/entity/player/states/roll_state.gd" id="23_roll"]
-[ext_resource type="Script" uid="uid://g8wgb4av1y2w" path="res://game/entity/player/states/light_attack_state.gd" id="24_light"]
-[ext_resource type="Script" uid="uid://d0lqkqn6m2ouh" path="res://game/entity/player/states/heavy_attack_state.gd" id="25_heavy"]
+[ext_resource type="Script" uid="uid://im6pca3ipjiy" path="res://game/entity/player/states/attack_state.gd" id="24_attack"]
+[ext_resource type="Script" uid="uid://oe16htxolfy2" path="res://game/entity/player/player_attack.gd" id="25_player_attack"]
+[ext_resource type="Resource" uid="uid://cunj5iekpxv5" path="res://game/data/player/light_1.tres" id="40_light_1"]
+[ext_resource type="Resource" uid="uid://7nu6yisi1hbl" path="res://game/data/player/light_2.tres" id="41_light_2"]
+[ext_resource type="Resource" uid="uid://crbu0wgeyt77t" path="res://game/data/player/light_3.tres" id="42_light_3"]
+[ext_resource type="Resource" uid="uid://b4rufnsorqkw0" path="res://game/data/player/sprint_light.tres" id="43_sprint_light"]
+[ext_resource type="Resource" uid="uid://bqxgskii5mbf" path="res://game/data/player/heavy.tres" id="44_heavy_1"]
+[ext_resource type="Resource" uid="uid://c6mp3wotfsa3m" path="res://game/data/player/heavy_2.tres" id="45_heavy_2"]
+[ext_resource type="Resource" uid="uid://ckdka60dn0ytw" path="res://game/data/player/sprint_heavy.tres" id="46_sprint_heavy"]
 [ext_resource type="Script" uid="uid://dcvfwlsiap3qa" path="res://game/entity/player/states/block_state.gd" id="26_block"]
 [ext_resource type="Script" uid="uid://50tfqfrcy6oi" path="res://game/entity/player/states/block_hit_state.gd" id="27_blockhit"]
 [ext_resource type="Script" uid="uid://bqv347wixeh54" path="res://game/entity/player/states/guard_break_state.gd" id="28_guardbreak"]
@@ -27,6 +33,7 @@
 [ext_resource type="Script" uid="uid://cgtkfkvt6rof2" path="res://game/entity/player/states/dead_state.gd" id="31_dead"]
 
 [ext_resource type="Script" path="res://game/entity/player/states/fog_traverse_state.gd" id="32_fog"]
+[ext_resource type="Script" uid="uid://lutu02sxyc04" path="res://game/entity/player/states/knockdown_state.gd" id="33_knockdown"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -39,12 +46,14 @@ height = 1.8
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(0.15, 0.15, 1)
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_aoe"]
+radius = 1.5
+
 [node name="Player" type="CharacterBody3D" unique_id=1198883309]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
 stats = ExtResource("10_stats")
-weapon = ExtResource("11_weapon")
 controls = ExtResource("12_controls")
 area_state = ExtResource("13_area")
 
@@ -89,6 +98,17 @@ attacker = NodePath("..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=72980126]
 shape = SubResource("BoxShape3D_hitbox")
 
+[node name="AoeHitbox" type="Area3D" parent="." node_paths=PackedStringArray("attacker")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1)
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("7_hitbox")
+attacker = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AoeHitbox"]
+shape = SubResource("SphereShape3D_aoe")
+
 [node name="LockOn" type="Node" parent="." unique_id=333293788]
 unique_name_in_owner = true
 script = ExtResource("8_lockon")
@@ -115,10 +135,40 @@ script = ExtResource("22_sprint")
 script = ExtResource("23_roll")
 
 [node name="LightAttack" type="Node" parent="StateMachine" unique_id=716375106]
-script = ExtResource("24_light")
+script = ExtResource("24_attack")
+
+[node name="Light1" type="Node" parent="StateMachine/LightAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("40_light_1")
+
+[node name="Light2" type="Node" parent="StateMachine/LightAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("41_light_2")
+
+[node name="Light3" type="Node" parent="StateMachine/LightAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("42_light_3")
+
+[node name="SprintLight" type="Node" parent="StateMachine/LightAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("43_sprint_light")
+from_sprint = true
 
 [node name="HeavyAttack" type="Node" parent="StateMachine" unique_id=582273917]
-script = ExtResource("25_heavy")
+script = ExtResource("24_attack")
+
+[node name="Heavy1" type="Node" parent="StateMachine/HeavyAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("44_heavy_1")
+
+[node name="Heavy2" type="Node" parent="StateMachine/HeavyAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("45_heavy_2")
+
+[node name="SprintHeavy" type="Node" parent="StateMachine/HeavyAttack"]
+script = ExtResource("25_player_attack")
+data = ExtResource("46_sprint_heavy")
+from_sprint = true
 
 [node name="Block" type="Node" parent="StateMachine" unique_id=1309934890]
 script = ExtResource("26_block")
@@ -134,6 +184,9 @@ script = ExtResource("29_drink")
 
 [node name="Hit" type="Node" parent="StateMachine" unique_id=1618336371]
 script = ExtResource("30_hit")
+
+[node name="Knockdown" type="Node" parent="StateMachine"]
+script = ExtResource("33_knockdown")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=120000704]
 script = ExtResource("31_dead")

@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bdevt00ls1scn"]
+
+[ext_resource type="Script" uid="uid://dpl7jsftd5h2y" path="res://game/dev/dev_tools.gd" id="1_tools"]
+[ext_resource type="PackedScene" uid="uid://c5v8dcons0le7" path="res://game/dev/dev_console.tscn" id="2_console"]
+[ext_resource type="Script" uid="uid://q74nf643jkqk" path="res://game/dev/dev_commands.gd" id="3_cmds"]
+[ext_resource type="Script" uid="uid://dif868myqellm" path="res://game/dev/issue_recorder.gd" id="4_issues"]
+
+[node name="DevTools" type="Node" unique_id=1818884737]
+process_mode = 3
+script = ExtResource("1_tools")
+
+[node name="Console" parent="." unique_id=122287909 instance=ExtResource("2_console")]
+unique_name_in_owner = true
+
+[node name="Commands" type="Node" parent="." unique_id=307833887]
+unique_name_in_owner = true
+script = ExtResource("3_cmds")
+command_help = Dictionary[String, String]({
+"boss": "start|phase 2|hp <n>|attack <id> - control the boss fight",
+"bug": "<note> - save a report: note, state, screenshot and log",
+"bugs": " - list the saved reports",
+"clear": " - clear the console",
+"exec": "<cfg> - run the lines of <cfg>.cfg (user://cfg, then game/dev/cfg)",
+"find": "<text> - list the level targets that match",
+"freeze": " - toggle the AI of the enemies and the boss",
+"getpos": " - print the player position as a setpos line",
+"god": " - toggle no damage and infinite stamina",
+"goto": "<target> - teleport to a marker, enemy, boss or fog gate",
+"heal": " - restore player health and flasks",
+"help": "[cmd] - list the commands, or explain one",
+"kill": "<target|all> - kill an enemy, the boss, or all of them",
+"log": "[cat|all level|off] | tail [n] - show levels; set one (shows the category here)",
+"rest": " - reset the area, as at a rest point",
+"sethp": "<n> - set player health",
+"setpos": "x y z [yaw] - move the player",
+"setstamina": "<n> - set player stamina",
+"spawn": "enemy_basic [n] - create n enemies 3 m in front of the player",
+"timescale": "[x] - set the game speed (0.05 to 4)"
+})
+
+[node name="IssueRecorder" type="Node" parent="." unique_id=326316852]
+unique_name_in_owner = true
+script = ExtResource("4_issues")

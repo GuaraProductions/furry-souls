@@ -82,3 +82,13 @@ func test_reset_by_area_signal() -> void:
 	_comp.spend(80.0)
 	_area.request_reset()
 	assert_eq(_stats.stamina, _stats.max_stamina)
+
+
+func test_infinite_stamina_is_not_spent() -> void:
+	_comp.infinite = true
+	_comp.spend(80.0)
+	assert_eq(_stats.stamina, _stats.max_stamina)
+	assert_eq(_exhausted_count, 0)
+	_comp.infinite = false
+	_comp.spend(80.0)
+	assert_eq(_stats.stamina, _stats.max_stamina - 80.0)

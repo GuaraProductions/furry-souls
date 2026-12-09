@@ -22,10 +22,6 @@ func test_flat_vectors_are_horizontal_and_unit() -> void:
 	assert_almost_eq(_cam.flat_forward().dot(_cam.flat_right()), 0.0, 0.0001)
 
 
-func test_get_camera_returns_camera() -> void:
-	assert_not_null(_cam.get_camera())
-
-
 func test_lock_turns_toward_target() -> void:
 	var target: Node3D = Node3D.new()
 	add_child_autofree(target)
@@ -38,3 +34,16 @@ func test_lock_turns_toward_target() -> void:
 	var before: float = _cam.yaw
 	_cam._physics_process(1.0 / 60.0)
 	assert_eq(_cam.yaw, before)
+
+
+func test_shake_runs_until_it_decays_then_restores_the_offset() -> void:
+	var camera: Camera3D = _cam.get_camera()
+	_cam.shake(1.0)
+	assert_true(_cam.is_processing())
+	_cam._process(0.05)
+	assert_ne(Vector2(camera.h_offset, camera.v_offset), Vector2.ZERO)
+	for i: int in 200:
+		_cam._process(0.05)
+	assert_false(_cam.is_processing())
+	assert_eq(camera.h_offset, 0.0)
+	assert_eq(camera.v_offset, 0.0)

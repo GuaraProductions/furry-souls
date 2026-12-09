@@ -37,6 +37,11 @@ const HIT_MIN_WINDOW: float = 0.12  # seconds in the final animation
 const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
 const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
 
+## Jump detection: the feet are off the ground when both balls are this far above
+## their height in the first frame.
+const FOOT_BONES: Array[StringName] = [&"ball_l", &"ball_r"]
+const GROUND_MARGIN: float = 0.04
+
 ## Boss tuning measured from the source clips.
 const OVERHEAD_END: float = 0.9  # source seconds: the first strike of Sword_Heavy_Combo (0.40 s) plus recovery; the 2nd strike rises at 1.0 s
 const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40, 1.17, 1.80, 2.57 s
@@ -49,6 +54,10 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ##   hit         true: add hitbox_on/hitbox_off at the detected swing
 ##   hits        number of hit windows to detect (default 1 when `hit` is true)
 ##   aoe_part    index of the part whose start is the impact: adds aoe_on/aoe_off there
+##   jump        {crouch, flight, recover} seconds. Finds the takeoff and the touchdown
+##               from the foot heights. Holds the first pose for `crouch`, plays the
+##               push-off at source speed, fits the air time into `flight` and the rest
+##               into `recover`. Adds takeoff at the takeoff and aoe_on/aoe_off at the touchdown.
 ##   windup      enemy: seconds before hitbox_on in the final animation
 ##   swing_scale enemy: time scale of the swing (hit window) part
 ##   events      fixed events {method: time in the final animation}
@@ -64,13 +73,24 @@ const MAPPING: Dictionary = {
 	},
 	AnimNames.ATTACK_LIGHT_1: {
 		"parts": [["ual2", "Sword_Regular_A"], ["ual2", "Sword_Regular_A_Rec"]],
-		"length": 0.8, "hit": true,
+		"length": 0.6, "hit": true,
 	},
 	AnimNames.ATTACK_LIGHT_2: {
 		"parts": [["ual2", "Sword_Regular_B"], ["ual2", "Sword_Regular_B_Rec"]],
-		"length": 0.85, "hit": true,
+		"length": 0.65, "hit": true,
 	},
+	AnimNames.ATTACK_LIGHT_3: {"parts": [["ual", "Sword_Attack"]], "length": 0.7, "hit": true},
 	AnimNames.ATTACK_HEAVY: {"parts": [["ual2", "Sword_Regular_C"]], "length": 1.2, "hit": true},
+	# The overhead strike of Sword_Heavy_Combo (the same cut as BOSS_OVERHEAD).
+	AnimNames.ATTACK_HEAVY_2: {
+		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END, "length": 1.3, "hit": true,
+	},
+	AnimNames.ATTACK_SPRINT_LIGHT: {"parts": [["ual2", "Sword_Dash"]], "length": 1.0, "hit": true},
+	# Short crouch, leap, land. The player leaves the ground at takeoff and lands at aoe_on.
+	AnimNames.ATTACK_SPRINT_HEAVY: {
+		"parts": [["ual2", "NinjaJump_Start"], ["ual2", "NinjaJump_Land"]],
+		"jump": {"crouch": 0.15, "flight": 0.55, "recover": 0.7},
+	},
 	AnimNames.BLOCK: {"parts": [["ual2", "Idle_Shield"]], "loop": true},
 	AnimNames.BLOCK_HIT: {"parts": [["ual2", "Sword_Block"]], "length": 0.5},
 	AnimNames.GUARD_BREAK: {"parts": [["ual2", "Idle_Shield_Break"]], "length": 1.0},
@@ -79,6 +99,8 @@ const MAPPING: Dictionary = {
 		"events": {AnimationEvents.METHOD_HEAL_POINT: 0.8},
 	},
 	AnimNames.HIT: {"parts": [["ual", "Hit_Chest"]], "length": 0.4},
+	# Thrown back to the ground, then stands up.
+	AnimNames.KNOCKDOWN: {"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.2},
 	# DEATH also gets action_end (the package brief asks for it on every one-shot).
 	AnimNames.DEATH: {"parts": [["ual", "Death01"]]},
 	AnimNames.ENEMY_ATTACK_A: {
@@ -101,8 +123,11 @@ const MAPPING: Dictionary = {
 	AnimNames.BOSS_DASH: {
 		"parts": [["ual2", "Sword_Dash"]], "length": 1.5, "hit": true, "windup": 0.6, "swing_scale": 1.0,
 	},
+	# Crouch, jump, land. The boss leaves the ground at takeoff and lands at aoe_on
+	# (the frames where the feet leave and touch the ground).
 	AnimNames.BOSS_LEAP: {
-		"parts": [["ual2", "NinjaJump_Start"], ["ual2", "NinjaJump_Land"]], "length": 2.0, "aoe_part": 1,
+		"parts": [["ual2", "NinjaJump_Start"], ["ual2", "NinjaJump_Land"]],
+		"jump": {"crouch": 0.4, "flight": 0.8, "recover": 1.0},
 	},
 	AnimNames.BOSS_LONG_COMBO: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "length": 3.4, "hit": true, "hits": LONG_COMBO_HITS,
@@ -189,7 +214,11 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 			var swing: float = (windows[0].y - windows[0].x) * swing_scale
 			crumbs.append(Vector2(windows[0].x, cfg["windup"]))
 			crumbs.append(Vector2(windows[0].y, cfg["windup"] + swing))
-	crumbs.append(Vector2(end_raw, target))
+	if cfg.has("jump"):
+		crumbs = _jump_crumbs(raw, end_raw, cfg["jump"])
+	else:
+		crumbs.append(Vector2(end_raw, target))
+	target = crumbs[crumbs.size() - 1].y
 	var out: Animation = _remap(raw, crumbs)
 	out.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 	var events: Array[Array] = []  # [method, time] pairs; a method can repeat
@@ -200,6 +229,11 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 		var impact: float = _map_time(crumbs, _part_start(cfg["parts"], cfg["aoe_part"]))
 		events.append([AnimationEvents.METHOD_AOE_ON, impact])
 		events.append([AnimationEvents.METHOD_AOE_OFF, impact + AOE_DURATION])
+	if cfg.has("jump"):
+		# Crumbs of a jump: start, crouch end, takeoff, touchdown, end.
+		events.append([AnimationEvents.METHOD_TAKEOFF, crumbs[2].y])
+		events.append([AnimationEvents.METHOD_AOE_ON, crumbs[3].y])
+		events.append([AnimationEvents.METHOD_AOE_OFF, crumbs[3].y + AOE_DURATION])
 	var fixed: Dictionary = cfg.get("events", {})
 	for method: StringName in fixed:
 		events.append([method, fixed[method]])
@@ -223,6 +257,43 @@ func _part_start(parts: Array, index: int) -> float:
 	for i in index:
 		offset += (_source_clips[parts[i][0]][parts[i][1]] as Animation).length
 	return offset
+
+
+## Crumbs of a jump: hold the first pose (zero-width source segment), push off at
+## source speed, then fit the air time and the landing into the configured lengths.
+func _jump_crumbs(raw: Animation, end_raw: float, jump: Dictionary) -> Array[Vector2]:
+	var times: Vector2 = _find_jump(raw, end_raw)
+	var crouch: float = jump["crouch"]
+	var lift: float = crouch + times.x
+	var land: float = lift + float(jump["flight"])
+	_report.append("  jump source: takeoff=%.3f touchdown=%.3f" % [times.x, times.y])
+	return [Vector2(0.0, 0.0), Vector2(0.0, crouch), Vector2(times.x, lift),
+			Vector2(times.y, land), Vector2(end_raw, land + float(jump["recover"]))]
+
+
+## Source times (takeoff, touchdown): the first time both feet are off the ground,
+## then the first time after it that a foot is back on the ground.
+func _find_jump(raw: Animation, end_raw: float) -> Vector2:
+	var ground: float = _feet_height(raw, 0.0) + GROUND_MARGIN
+	var takeoff: float = -1.0
+	var t: float = 0.0
+	while t <= end_raw:
+		var off_ground: bool = _feet_height(raw, t) > ground
+		if takeoff < 0.0 and off_ground:
+			takeoff = t
+		elif takeoff >= 0.0 and not off_ground:
+			return Vector2(takeoff, t)
+		t += SPEED_STEP
+	push_error("Jump not found: takeoff=%.3f" % takeoff)
+	return Vector2(maxf(takeoff, 0.0), end_raw)
+
+
+## Height of the lower foot ball in the skeleton space.
+func _feet_height(raw: Animation, time: float) -> float:
+	var lowest: float = INF
+	for bone_name: StringName in FOOT_BONES:
+		lowest = minf(lowest, _bone_origin(raw, time, _skeleton.find_bone(bone_name)).y)
+	return lowest
 
 
 ## Join the clips: each next clip starts where the previous one ended.
@@ -277,6 +348,8 @@ func _map_time(crumbs: Array[Vector2], time: float) -> float:
 		if time <= crumbs[i].x or i == crumbs.size() - 1:
 			var a: Vector2 = crumbs[i - 1]
 			var b: Vector2 = crumbs[i]
+			if is_equal_approx(a.x, b.x):  # a hold: the source time stands still
+				return a.y
 			return a.y + (time - a.x) / (b.x - a.x) * (b.y - a.y)
 	return time
 
@@ -298,6 +371,9 @@ func _remap(raw: Animation, crumbs: Array[Vector2]) -> Animation:
 			if t > 0.0 and t < src_end:
 				_insert_key(out, out_ti, _map_time(crumbs, t), raw.track_get_key_value(ti, ki))
 		_insert_key(out, out_ti, out.length, _sample(raw, ti, src_end))
+		# Key at each crumb, so that a hold keeps its pose and each segment starts on its pose.
+		for ci in range(1, crumbs.size() - 1):
+			_insert_key(out, out_ti, crumbs[ci].y, _sample(raw, ti, crumbs[ci].x))
 	return out
 
 

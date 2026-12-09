@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://ctpln2dhjxqbx" path="res://game/level/area_principal.tscn" id="2_madmh"]
 [ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="3_madmh"]
 [ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="4_yo8gm"]
+[ext_resource type="PackedScene" uid="uid://bdevt00ls1scn" path="res://game/dev/dev_tools.tscn" id="5_devtools"]
 
 [node name="Main" type="Node" unique_id=118655416]
 script = ExtResource("1_2o28a")
@@ -17,4 +18,7 @@ unique_name_in_owner = true
 player_stats = ExtResource("3_madmh")
 
 [node name="DeathScreen" parent="." unique_id=889856879 instance=ExtResource("4_yo8gm")]
+unique_name_in_owner = true
+
+[node name="DevTools" parent="." instance=ExtResource("5_devtools")]
 unique_name_in_owner = true

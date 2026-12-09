@@ -1,11 +1,15 @@
 class_name EnemyRecoverState
 extends EnemyState
+## Short pause after an attack.
+
+## Seconds of the pause.
+@export_range(0.0, 5.0, 0.05) var recover_time: float = 0.6
 
 var _left: float = 0.0
 
 
 func enter(_msg: Dictionary) -> void:
-	_left = enemy.recover_time
+	_left = recover_time
 	enemy.play_anim(AnimNames.IDLE)
 
 

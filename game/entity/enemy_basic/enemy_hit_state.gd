@@ -3,11 +3,14 @@ extends EnemyState
 
 const MSG_STAGGER: StringName = &"stagger"
 
+## Stagger seconds when the message has no MSG_STAGGER value.
+@export_range(0.0, 3.0, 0.05) var default_stagger_time: float = 0.4
+
 var _left: float = 0.0
 
 
 func enter(msg: Dictionary) -> void:
-	_left = msg.get(MSG_STAGGER, 0.4)
+	_left = msg.get(MSG_STAGGER, default_stagger_time)
 	enemy.play_anim(AnimNames.HIT)
 
 

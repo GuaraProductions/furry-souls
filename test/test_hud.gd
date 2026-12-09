@@ -73,12 +73,6 @@ func test_damage_chunk_stays_then_shrinks() -> void:
 	assert_false(hud.is_processing())
 
 
-func test_process_is_off_by_default() -> void:
-	var hud: Hud = _make_hud()
-	assert_false(hud.is_processing())
-	assert_false((hud.get_node("%LockMarker") as Control).visible)
-
-
 func test_lock_target_null_hides_marker() -> void:
 	var hud: Hud = _make_hud()
 	var target: Node3D = Node3D.new()

@@ -47,3 +47,6 @@ Thumbs.db
 /.env.*
 !/.env.example
 /export_credentials.cfg
+
+# Bug reports written by the dev console `bug` command
+/reports/

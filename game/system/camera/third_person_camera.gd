@@ -17,10 +17,19 @@ extends Node3D
 @export_range(1.0, 8.0, 0.1) var arm_length: float = 3.5
 @export_range(0.0, 3.0, 0.05) var pivot_height: float = 1.5
 
+@export_group("Shake")
+## Shake trauma lost per second (1.0 = a full shake lasts one second).
+@export_range(0.1, 10.0, 0.1) var shake_decay: float = 1.5
+## Camera offset in meters at full shake.
+@export_range(0.0, 2.0, 0.01) var shake_max_offset: float = 0.25
+
 var yaw: float = 0.0
 var pitch: float = -0.2
 
 var _lock_target: Node3D
+var _base_v_offset: float = 0.0
+var _shake: CameraShake = CameraShake.new()
+var _shake_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _spring_arm: SpringArm3D = %SpringArm3D
 @onready var _camera: Camera3D = %Camera3D
@@ -33,6 +42,9 @@ func _ready() -> void:
 		push_warning("ThirdPersonCamera: SpringArm3D or Camera3D is missing.")
 		return
 	_spring_arm.spring_length = arm_length
+	_shake.decay = shake_decay
+	_shake.max_offset = shake_max_offset
+	_shake_rng.randomize()
 	_apply_rotation()
 
 
@@ -60,13 +72,28 @@ func _physics_process(delta: float) -> void:
 	_apply_rotation()
 
 
+# Visual only: runs while a shake is active (see `shake`).
+func _process(delta: float) -> void:
+	var offset: Vector2 = _shake.tick(delta, _shake_rng)
+	_camera.h_offset = offset.x
+	_camera.v_offset = _base_v_offset + offset.y
+	if not _shake.is_active():
+		_camera.h_offset = 0.0
+		_camera.v_offset = _base_v_offset
+		set_process(false)
+
+
 ## A target locks the view on it. `null` gives back free mode.
 func set_lock_target(target: Node3D) -> void:
 	_lock_target = target
-	if _lock_target:
-		_camera.v_offset = 0.3
-	else:
-		_camera.v_offset = 0
+	_base_v_offset = 0.3 if _lock_target else 0.0
+	_camera.v_offset = _base_v_offset
+
+
+## Shakes the view. `amount` adds trauma (0..1); the shake fades by itself.
+func shake(amount: float) -> void:
+	_shake.add(amount)
+	set_process(_shake.is_active())
 
 
 func get_camera() -> Camera3D:

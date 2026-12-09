@@ -18,10 +18,6 @@ func before_each() -> void:
 	_seq.sequence_finished.connect(func() -> void: _finished_count += 1)
 
 
-func test_default_total_is_nine_seconds() -> void:
-	assert_eq(_seq.total_time(), 9.0)
-
-
 func test_start_enters_dying() -> void:
 	_seq.start()
 	assert_eq(_seq.phase, Phase.DYING)

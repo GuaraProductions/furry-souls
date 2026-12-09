@@ -11,6 +11,9 @@ const DEFAULT_BLEND: float = 0.1
 
 @onready var _animation_player: AnimationPlayer = %AnimationPlayer
 @onready var _animation_events: AnimationEvents = %AnimationEvents
+# Optional: not every model has these sockets.
+@onready var _weapon_socket: BoneAttachment3D = get_node_or_null(^"%WeaponSocket")
+@onready var _shield_socket: BoneAttachment3D = get_node_or_null(^"%ShieldSocket")
 
 
 func _ready() -> void:
@@ -38,6 +41,20 @@ func animation_length(anim: StringName) -> float:
 	return _animation_player.get_animation(anim).length
 
 
+## Time in seconds of the first `method` event in `anim`. Returns -1.0 when there is none.
+func event_time(anim: StringName, method: StringName) -> float:
+	if not _animation_player.has_animation(anim):
+		return -1.0
+	var clip: Animation = _animation_player.get_animation(anim)
+	for track: int in clip.get_track_count():
+		if clip.track_get_type(track) != Animation.TYPE_METHOD:
+			continue
+		for key: int in clip.track_get_key_count(track):
+			if clip.method_track_get_name(track, key) == method:
+				return clip.track_get_key_time(track, key)
+	return -1.0
+
+
 ## Playback position in seconds of the current animation.
 func current_position() -> float:
 	return _animation_player.current_animation_position
@@ -49,12 +66,12 @@ func get_events() -> AnimationEvents:
 
 ## The BoneAttachment3D on the right hand. The entity puts its Hitbox here.
 func get_weapon_socket() -> BoneAttachment3D:
-	return get_node_or_null(^"%WeaponSocket") as BoneAttachment3D
+	return _weapon_socket
 
 
 ## The BoneAttachment3D on the left hand. Null on models without a shield.
 func get_shield_socket() -> BoneAttachment3D:
-	return get_node_or_null(^"%ShieldSocket") as BoneAttachment3D
+	return _shield_socket
 
 
 func _on_animation_player_animation_finished(anim_name: StringName) -> void:

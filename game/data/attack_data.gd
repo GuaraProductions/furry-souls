@@ -14,12 +14,23 @@ extends Resource
 ## Posture damage for targets with a PostureComponent. Negative = use damage.
 @export_range(-1.0, 500.0, 1.0) var posture_damage: float = -1.0
 
+@export_group("On hit")
+## True: a hit that is not blocked throws the target to the ground (no stagger).
+@export var knockdown: bool = false
+## Camera shake on the target when a hit is not blocked. 0 = no shake, 1 = maximum.
+@export_range(0.0, 1.0, 0.05) var camera_shake: float = 0.0
+
 @export_group("Cost")
 @export_range(0.0, 200.0, 1.0) var stamina_cost: float = 15.0
 
 @export_group("Movement")
 ## Meters the attacker moves forward during the attack (code-driven, no root motion).
 @export_range(0.0, 10.0, 0.1) var move_distance: float = 0.5
+
+@export_group("Leap")
+## Apex height in meters of a leap. 0 = not a leap. The animation must have the
+## takeoff and aoe_on events: the attacker leaves the ground at takeoff and lands at aoe_on.
+@export_range(0.0, 10.0, 0.1) var leap_height: float = 0.0
 
 @export_group("AI")
 ## Maximum distance at which the AI selects this attack.

@@ -24,18 +24,18 @@ colors = PackedColorArray(0.03, 0.04, 0.05, 0, 0.03, 0.04, 0.05, 0.85, 0.03, 0.0
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_band"]
 gradient = SubResource("Gradient_band")
-fill_from = Vector2(0, 0)
 fill_to = Vector2(0, 1)
 
 [sub_resource type="SystemFont" id="SystemFont_serif"]
 font_names = PackedStringArray("Cormorant Garamond", "Georgia", "Times New Roman")
 font_weight = 600
+subpixel_positioning = 0
 
-[node name="DeathScreen" type="CanvasLayer"]
+[node name="DeathScreen" type="CanvasLayer" unique_id=242172421]
 layer = 50
 script = ExtResource("1_script")
 
-[node name="Grayscale" type="ColorRect" parent="."]
+[node name="Grayscale" type="ColorRect" parent="." unique_id=66880987]
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_gray")
 anchors_preset = 15
@@ -45,7 +45,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Band" type="TextureRect" parent="."]
+[node name="Band" type="TextureRect" parent="." unique_id=893986117]
 unique_name_in_owner = true
 anchors_preset = 14
 anchor_top = 0.5
@@ -59,7 +59,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_band")
 expand_mode = 1
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=760076835]
 unique_name_in_owner = true
 anchors_preset = 14
 anchor_top = 0.5
@@ -69,15 +69,14 @@ offset_top = -70.0
 offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.815686, 0.262745, 0.352941, 1)
 theme_override_fonts/font = SubResource("SystemFont_serif")
 theme_override_font_sizes/font_size = 120
-text = "VOCÊ MORREU"
+text = "SE FUDEU"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Fade" type="ColorRect" parent="."]
+[node name="Fade" type="ColorRect" parent="." unique_id=1850331462]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0

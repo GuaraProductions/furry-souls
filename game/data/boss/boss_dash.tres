@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bsdsh5t9m3c6y"]
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bsdsh5uam3c6y"]
 
 [ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
 

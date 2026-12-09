@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://c6mp3wotfsa3m"]
+
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+animation = &"attack_heavy_2"
+damage = 36.0
+stagger_time = 0.9
+stamina_cost = 30.0
+move_distance = 1.0

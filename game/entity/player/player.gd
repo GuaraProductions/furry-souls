@@ -10,7 +10,6 @@ signal traverse_finished
 const GUARD_REGEN_MULTIPLIER: float = 0.5
 
 @export var stats: CharacterStats
-@export var weapon: WeaponData
 @export var controls: PlayerControls
 @export var area_state: AreaState
 
@@ -28,12 +27,17 @@ var chain_step: int = 0
 var _interactable: Node
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+## Gravity while in the air. A leap changes it until it lands.
+var _air_gravity: float = _gravity
+## Vertical speed that the next physics frame starts with (set by `launch`).
+var _launch_speed: float = 0.0
 
 @onready var model: CharacterModel = %Model
 @onready var stamina: StaminaComponent = %Stamina
 @onready var health: HealthComponent = %Health
 @onready var hurtbox: Hurtbox = %Hurtbox
 @onready var hitbox: Hitbox = %Hitbox
+@onready var aoe_hitbox: Hitbox = %AoeHitbox
 @onready var lock_on: LockOnComponent = %LockOn
 @onready var camera: ThirdPersonCamera = %Camera
 @onready var state_machine: StateMachine = %StateMachine
@@ -54,7 +58,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var vertical: float = 0.0 if is_on_floor() else velocity.y - _gravity * delta
+	var vertical: float = 0.0 if is_on_floor() else velocity.y - _air_gravity * delta
+	if _launch_speed > 0.0:
+		vertical = _launch_speed
+		_launch_speed = 0.0
 	velocity = Vector3(0.0, vertical, 0.0)
 	input_state.tick(delta)
 	stamina.tick(delta)
@@ -86,8 +93,9 @@ func try_action(action: StringName) -> bool:
 	if target == PlayerStates.DRINK and not health.use_flask():
 		return false
 	var msg: Dictionary = {}
-	if target == PlayerStates.LIGHT_ATTACK:
-		msg[PlayerStates.KEY_STEP] = chain_step + 1 if _current_is(PlayerStates.LIGHT_ATTACK) else 0
+	if target == PlayerStates.LIGHT_ATTACK or target == PlayerStates.HEAVY_ATTACK:
+		msg[PlayerStates.KEY_STEP] = chain_step + 1 if _current_is(target) else 0
+		msg[PlayerStates.KEY_FROM_SPRINT] = _current_is(PlayerStates.SPRINT)
 	state_machine.transition_to(target, msg)
 	return true
 
@@ -108,6 +116,19 @@ func set_interactable(target: Node) -> void:
 ## Walks the player straight to `to` in about one second, then goes to Idle.
 func start_traverse(to: Vector3) -> void:
 	state_machine.transition_to(PlayerStates.FOG_TRAVERSE, {FogTraverseState.KEY_TARGET: to})
+
+
+## Starts a leap: the next physics frame goes up at `vertical_speed`, and `gravity`
+## pulls the player down until `land`.
+func launch(vertical_speed: float, gravity: float) -> void:
+	_launch_speed = vertical_speed
+	_air_gravity = gravity
+
+
+## Ends a leap: normal gravity again.
+func land() -> void:
+	_launch_speed = 0.0
+	_air_gravity = _gravity
 
 
 ## Drops the lock-on target, if any.
@@ -182,7 +203,7 @@ func _try_interact() -> void:
 
 
 func _check_exports() -> bool:
-	var exported: Dictionary[String, Object] = {"stats": stats, "weapon": weapon, "controls": controls, "area_state": area_state}
+	var exported: Dictionary[String, Object] = {"stats": stats, "controls": controls, "area_state": area_state}
 	for key: String in exported:
 		if exported[key] == null:
 			push_warning("Player: %s is null." % key)
@@ -210,9 +231,13 @@ func _on_lock_on_target_changed(target: Node3D) -> void:
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
+	if attack.camera_shake > 0.0:
+		camera.shake(attack.camera_shake)
 	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
-	if not _current_is(PlayerStates.DEAD):
-		state_machine.transition_to(PlayerStates.HIT, {PlayerStates.KEY_ATTACK: attack})
+	if _current_is(PlayerStates.DEAD):
+		return
+	var next: StringName = PlayerStates.KNOCKDOWN if attack.knockdown else PlayerStates.HIT
+	state_machine.transition_to(next, {PlayerStates.KEY_ATTACK: attack})
 
 
 func _on_health_died() -> void:
@@ -229,6 +254,7 @@ func _on_hurtbox_hit_blocked(attack: AttackData, _attacker: Node3D) -> void:
 func _on_area_state_reset_requested() -> void:
 	state_machine.transition_to(PlayerStates.IDLE)
 	velocity = Vector3.ZERO
+	land()
 	input_state.reset()
 	set_guard(false)
 	hurtbox.invulnerable = false

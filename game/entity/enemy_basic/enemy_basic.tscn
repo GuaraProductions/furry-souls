@@ -13,9 +13,12 @@
 [ext_resource type="Script" uid="uid://boyj6crk1dh4q" path="res://game/entity/enemy_basic/enemy_hit_state.gd" id="11_hit"]
 [ext_resource type="Script" uid="uid://burehhgatpeph" path="res://game/entity/enemy_basic/enemy_dead_state.gd" id="12_dead"]
 [ext_resource type="Resource" uid="uid://buf45yhrpnayv" path="res://game/data/enemy_basic/enemy_basic_01_stats.tres" id="13_stats"]
-[ext_resource type="Resource" uid="uid://d3vbaobrkowye" path="res://game/data/enemy_basic/enemy_basic_weapon.tres" id="14_weapon"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="15_area"]
 [ext_resource type="PackedScene" uid="uid://c8w2hbar4enmy" path="res://game/entity/components/world_health_bar.tscn" id="16_bar"]
+[ext_resource type="Script" uid="uid://cuhfa8rq1via1" path="res://game/entity/enemy_basic/enemy_return_state.gd" id="17_return"]
+[ext_resource type="Script" uid="uid://bcd4rkwdxfo2k" path="res://game/entity/enemy_basic/enemy_attack.gd" id="18_eattack"]
+[ext_resource type="Resource" uid="uid://bxuhehrnakidt" path="res://game/data/enemy_basic/attack_a.tres" id="19_atk_a"]
+[ext_resource type="Resource" uid="uid://gbmvh8wffa5h" path="res://game/data/enemy_basic/attack_b.tres" id="20_atk_b"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -33,7 +36,6 @@ collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_enemy")
 stats = ExtResource("13_stats")
-weapon = ExtResource("14_weapon")
 area_state = ExtResource("15_area")
 
 [node name="Body" type="CollisionShape3D" parent="." unique_id=2116497624]
@@ -90,13 +92,25 @@ script = ExtResource("7_idle")
 script = ExtResource("8_chase")
 
 [node name="Attack" type="Node" parent="StateMachine" unique_id=513072927]
+unique_name_in_owner = true
 script = ExtResource("9_attack")
+
+[node name="AttackA" type="Node" parent="StateMachine/Attack"]
+script = ExtResource("18_eattack")
+data = ExtResource("19_atk_a")
+
+[node name="AttackB" type="Node" parent="StateMachine/Attack"]
+script = ExtResource("18_eattack")
+data = ExtResource("20_atk_b")
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=407041406]
 script = ExtResource("10_recover")
 
 [node name="Hit" type="Node" parent="StateMachine" unique_id=293599037]
 script = ExtResource("11_hit")
+
+[node name="Return" type="Node" parent="StateMachine" unique_id=778508060]
+script = ExtResource("17_return")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=1791338614]
 script = ExtResource("12_dead")

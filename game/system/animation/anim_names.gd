@@ -14,11 +14,19 @@ const SPRINT: StringName = &"sprint"
 const ROLL: StringName = &"roll"
 const ATTACK_LIGHT_1: StringName = &"attack_light_1"
 const ATTACK_LIGHT_2: StringName = &"attack_light_2"
+const ATTACK_LIGHT_3: StringName = &"attack_light_3"
 const ATTACK_HEAVY: StringName = &"attack_heavy"
+const ATTACK_HEAVY_2: StringName = &"attack_heavy_2"
+## Light attack from a sprint: a dash slash.
+const ATTACK_SPRINT_LIGHT: StringName = &"attack_sprint_light"
+## Heavy attack from a sprint: a leap that lands with an area hit.
+const ATTACK_SPRINT_HEAVY: StringName = &"attack_sprint_heavy"
 const BLOCK: StringName = &"block"
 const BLOCK_HIT: StringName = &"block_hit"
 const GUARD_BREAK: StringName = &"guard_break"
 const DRINK: StringName = &"drink"
+## Thrown to the ground, then stands up.
+const KNOCKDOWN: StringName = &"knockdown"
 
 # Basic enemy only.
 const ENEMY_ATTACK_A: StringName = &"enemy_attack_a"
@@ -38,7 +46,8 @@ const BOSS_POSTURE_BREAK: StringName = &"boss_posture_break"
 
 const PLAYER_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, HIT, DEATH, SPRINT, ROLL, ATTACK_LIGHT_1, ATTACK_LIGHT_2,
-	ATTACK_HEAVY, BLOCK, BLOCK_HIT, GUARD_BREAK, DRINK,
+	ATTACK_LIGHT_3, ATTACK_HEAVY, ATTACK_HEAVY_2, ATTACK_SPRINT_LIGHT,
+	ATTACK_SPRINT_HEAVY, BLOCK, BLOCK_HIT, GUARD_BREAK, DRINK, KNOCKDOWN,
 ]
 
 const ENEMY_BASIC_ANIMATIONS: Array[StringName] = [

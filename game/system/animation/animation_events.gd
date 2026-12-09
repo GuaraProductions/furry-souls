@@ -14,6 +14,8 @@ signal action_ended
 ## Area attack (for example the impact of a leap). The entity turns its area hitbox on and off.
 signal aoe_enabled
 signal aoe_disabled
+## The feet leave the ground (for example the start of a leap).
+signal took_off
 
 ## Method names that the method tracks may call. The animation test uses this list.
 const METHOD_HITBOX_ON: StringName = &"hitbox_on"
@@ -24,6 +26,7 @@ const METHOD_HEAL_POINT: StringName = &"heal_point"
 const METHOD_ACTION_END: StringName = &"action_end"
 const METHOD_AOE_ON: StringName = &"aoe_on"
 const METHOD_AOE_OFF: StringName = &"aoe_off"
+const METHOD_TAKEOFF: StringName = &"takeoff"
 
 
 func hitbox_on() -> void:
@@ -56,3 +59,7 @@ func aoe_on() -> void:
 
 func aoe_off() -> void:
 	aoe_disabled.emit()
+
+
+func takeoff() -> void:
+	took_off.emit()

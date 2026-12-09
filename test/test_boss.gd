@@ -11,6 +11,7 @@ var _moveset: BossMoveset
 var _close: AttackData
 var _gap: AttackData
 var _p2_close: AttackData
+var _both_far: AttackData
 var _hit_attack: AttackData
 
 
@@ -22,6 +23,19 @@ func _make_attack(anim: StringName, reach: float, min_reach: float) -> AttackDat
 	return attack
 
 
+## Replaces the attacks of the scene with one BossAttack node for each entry.
+func _set_attacks(entries: Array[Array]) -> void:
+	var attack_state: Node = _boss.get_node("StateMachine/Attack")
+	for child: Node in attack_state.get_children():
+		attack_state.remove_child(child)
+		child.free()
+	for entry: Array in entries:
+		var node: BossAttack = BossAttack.new()
+		node.data = entry[0]
+		node.phases = entry[1]
+		attack_state.add_child(node)
+
+
 func before_each() -> void:
 	_stats = CharacterStats.new()
 	_stats.max_health = 100.0
@@ -30,9 +44,8 @@ func before_each() -> void:
 	_close = _make_attack(AnimNames.BOSS_OVERHEAD, 3.0, 0.0)
 	_gap = _make_attack(AnimNames.BOSS_DASH, 9.0, 4.0)
 	_p2_close = _make_attack(AnimNames.BOSS_HOOK, 3.0, 0.0)
+	_both_far = _make_attack(AnimNames.BOSS_LEAP, 19.0, 18.0)
 	_moveset = BossMoveset.new()
-	_moveset.phase_1 = [_close, _gap] as Array[AttackData]
-	_moveset.phase_2 = [_p2_close] as Array[AttackData]
 	_hit_attack = AttackData.new()
 	_hit_attack.damage = 10.0
 	_hit_attack.posture_damage = 0.0
@@ -46,6 +59,12 @@ func before_each() -> void:
 	_boss.area_state = _area
 	_boss.target = _target
 	_boss.rng_seed = 5
+	_set_attacks([
+		[_close, BossAttack.PHASE_1],
+		[_gap, BossAttack.PHASE_1],
+		[_p2_close, BossAttack.PHASE_2],
+		[_both_far, BossAttack.PHASE_1 | BossAttack.PHASE_2],
+	])
 	add_child_autofree(_boss)
 
 
@@ -98,6 +117,22 @@ func test_choose_attack_uses_both_when_both_are_in_range() -> void:
 	for i: int in 40:
 		seen[_boss.choose_attack(6.0)] = true
 	assert_eq(seen.size(), 2)
+
+
+func test_attack_in_both_phases_is_chosen_in_both() -> void:
+	assert_eq(_boss.choose_attack(18.5), _both_far)
+	_boss.phase = 2
+	assert_eq(_boss.choose_attack(18.5), _both_far)
+
+
+func test_recover_time_comes_from_the_recover_state() -> void:
+	var recover: BossRecoverState = _boss.get_node("StateMachine/Recover")
+	recover.recover_time = 0.3
+	_go(BossStates.RECOVER)
+	_tick(0.2)
+	assert_eq(_state(), BossStates.RECOVER)
+	_tick(0.2)
+	assert_eq(_state(), BossStates.CHASE)
 
 
 func test_stays_idle_without_started() -> void:
@@ -252,4 +287,73 @@ func test_reset_after_victory_does_nothing() -> void:
 	_hit()
 	_area.request_reset()
 	assert_eq(_state(), BossStates.DEAD)
+	assert_true(_encounter.is_defeated())
+
+
+func _start_leap() -> AttackData:
+	var leap: AttackData = _make_attack(AnimNames.BOSS_LEAP, 10.0, 4.0)
+	leap.leap_height = 3.0
+	_target.global_position = Vector3(0.0, 0.0, -8.0)
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: leap})
+	return leap
+
+
+func test_leap_takes_off_toward_the_target_and_stops_on_impact() -> void:
+	_start_leap()
+	_tick(0.05)
+	assert_eq(_boss.velocity.y, 0.0)
+	_boss.get_events().takeoff()
+	_tick(0.05)
+	assert_gt(_boss.velocity.y, 0.0)
+	assert_lt(_boss.velocity.z, 0.0)
+	_boss.get_events().aoe_on()
+	assert_true(_boss.get_node("%AoeHitbox").is_active())
+	assert_eq(Vector2(_boss.velocity.x, _boss.velocity.z), Vector2.ZERO)
+	_tick(0.05)
+	assert_eq(Vector2(_boss.velocity.x, _boss.velocity.z), Vector2.ZERO)
+
+
+func test_takeoff_does_nothing_for_an_attack_that_is_not_a_leap() -> void:
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close})
+	_boss.get_events().takeoff()
+	assert_eq(_boss.velocity.y, 0.0)
+
+
+func _name_first_attack(attack_name: String) -> void:
+	_boss.get_node("StateMachine/Attack").get_child(0).name = attack_name
+
+
+func test_attack_ids_are_the_names_of_the_boss_attack_children() -> void:
+	_name_first_attack("Smash")
+	assert_true(_boss.attack_ids().has("Smash"))
+	assert_eq(_boss.attack_ids().size(), 4)
+
+
+func test_find_attack_returns_the_data_of_the_named_child() -> void:
+	_name_first_attack("Smash")
+	var state: BossAttackState = _boss.get_node("StateMachine/Attack")
+	assert_eq(state.find_attack("Smash"), _close)
+	assert_null(state.find_attack("Missing"))
+
+
+func test_force_attack_enters_the_attack_state_from_any_state() -> void:
+	_name_first_attack("Smash")
+	assert_true(_boss.force_attack(&"Smash"))
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_force_attack_refuses_an_unknown_id() -> void:
+	assert_false(_boss.force_attack(&"Missing"))
+	assert_eq(_state(), BossStates.IDLE)
+
+
+func test_force_attack_refuses_a_dead_boss() -> void:
+	_name_first_attack("Smash")
+	_boss.kill()
+	assert_false(_boss.force_attack(&"Smash"))
+
+
+func test_kill_defeats_the_encounter() -> void:
+	_encounter.start()
+	_boss.kill()
 	assert_true(_encounter.is_defeated())

@@ -19,6 +19,7 @@ func test_each_method_emits_its_signal() -> void:
 		AnimationEvents.METHOD_ACTION_END: "action_ended",
 		AnimationEvents.METHOD_AOE_ON: "aoe_enabled",
 		AnimationEvents.METHOD_AOE_OFF: "aoe_disabled",
+		AnimationEvents.METHOD_TAKEOFF: "took_off",
 	}
 	for method: StringName in pairs:
 		_events.call(method)

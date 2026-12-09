@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://4ch6dg6dsnrr"]
+[gd_scene load_steps=27 format=3 uid="uid://4ch6dg6dsnrr"]
 
 [ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" uid="uid://df2hxlrsf2db8" path="res://assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf" id="2_gltf"]
@@ -11,11 +11,16 @@
 [ext_resource type="Animation" uid="uid://ra0whxhwub2n" path="res://game/entity/models/animations/roll.res" id="anim_roll"]
 [ext_resource type="Animation" uid="uid://w8jih0aul5bl" path="res://game/entity/models/animations/attack_light_1.res" id="anim_attack_light_1"]
 [ext_resource type="Animation" uid="uid://cqx3t3b0o25p2" path="res://game/entity/models/animations/attack_light_2.res" id="anim_attack_light_2"]
+[ext_resource type="Animation" uid="uid://ce5hrlg2sg1ow" path="res://game/entity/models/animations/attack_light_3.res" id="anim_attack_light_3"]
 [ext_resource type="Animation" uid="uid://dd8kclca10l7q" path="res://game/entity/models/animations/attack_heavy.res" id="anim_attack_heavy"]
+[ext_resource type="Animation" uid="uid://f6t3a50lkk2p" path="res://game/entity/models/animations/attack_heavy_2.res" id="anim_attack_heavy_2"]
+[ext_resource type="Animation" uid="uid://csmvyyjl8v8ts" path="res://game/entity/models/animations/attack_sprint_light.res" id="anim_attack_sprint_light"]
+[ext_resource type="Animation" uid="uid://ffkmx06dpkmm" path="res://game/entity/models/animations/attack_sprint_heavy.res" id="anim_attack_sprint_heavy"]
 [ext_resource type="Animation" uid="uid://c6ftktdmcft62" path="res://game/entity/models/animations/block.res" id="anim_block"]
 [ext_resource type="Animation" uid="uid://pvwuk7wplm22" path="res://game/entity/models/animations/block_hit.res" id="anim_block_hit"]
 [ext_resource type="Animation" uid="uid://cvlw7ose5i1ft" path="res://game/entity/models/animations/guard_break.res" id="anim_guard_break"]
 [ext_resource type="Animation" uid="uid://b13e7knxwpa7u" path="res://game/entity/models/animations/drink.res" id="anim_drink"]
+[ext_resource type="Animation" uid="uid://mp0mcnwugrse" path="res://game/entity/models/animations/knockdown.res" id="anim_knockdown"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
 _data = {
@@ -27,11 +32,16 @@ _data = {
 &"roll": ExtResource("anim_roll"),
 &"attack_light_1": ExtResource("anim_attack_light_1"),
 &"attack_light_2": ExtResource("anim_attack_light_2"),
+&"attack_light_3": ExtResource("anim_attack_light_3"),
 &"attack_heavy": ExtResource("anim_attack_heavy"),
+&"attack_heavy_2": ExtResource("anim_attack_heavy_2"),
+&"attack_sprint_light": ExtResource("anim_attack_sprint_light"),
+&"attack_sprint_heavy": ExtResource("anim_attack_sprint_heavy"),
 &"block": ExtResource("anim_block"),
 &"block_hit": ExtResource("anim_block_hit"),
 &"guard_break": ExtResource("anim_guard_break"),
-&"drink": ExtResource("anim_drink")
+&"drink": ExtResource("anim_drink"),
+&"knockdown": ExtResource("anim_knockdown")
 }
 
 [sub_resource type="BoxMesh" id="BoxMesh_sword"]

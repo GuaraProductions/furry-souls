@@ -15,6 +15,22 @@ class RecordingState:
 		log.append("update")
 
 
+class ReadyOwner:
+	extends Node
+	var did_ready: bool = false
+
+	func _ready() -> void:
+		did_ready = true
+
+
+class OwnerCheckState:
+	extends State
+	var owner_ready_at_enter: bool = false
+
+	func enter(_msg: Dictionary) -> void:
+		owner_ready_at_enter = (owner as ReadyOwner).did_ready
+
+
 var _machine: StateMachine
 var _a: RecordingState
 var _b: RecordingState
@@ -35,6 +51,21 @@ func before_each() -> void:
 func test_enters_initial_state() -> void:
 	assert_eq(_machine.current_name(), &"A")
 	assert_eq(_a.log, ["enter"] as Array[String])
+
+
+func test_enters_initial_state_after_owner_ready() -> void:
+	var root: ReadyOwner = ReadyOwner.new()
+	var machine: StateMachine = StateMachine.new()
+	var state: OwnerCheckState = OwnerCheckState.new()
+	state.name = "S"
+	root.add_child(machine)
+	machine.add_child(state)
+	machine.owner = root
+	state.owner = root
+	machine.initial_state = state
+	add_child_autofree(root)
+	assert_eq(machine.current_name(), &"S")
+	assert_true(state.owner_ready_at_enter)
 
 
 func test_transition_calls_exit_and_enter() -> void:

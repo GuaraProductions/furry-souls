@@ -1,7 +1,6 @@
 extends GutBaseTest
 
 const ENEMY_SCENE: PackedScene = preload("uid://d3gui7ssa02pr")
-const WEAPON: WeaponData = preload("uid://d3vbaobrkowye")
 
 var _enemy: EnemyBasic
 var _target: Node3D
@@ -75,12 +74,16 @@ func _events() -> AnimationEvents:
 	return _enemy.get_events()
 
 
+func _attack_state() -> EnemyAttackState:
+	return _enemy.get_node("%Attack")
+
+
 func test_choose_attack_close_picks_a_or_b() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var seen: Dictionary[AttackData, bool] = {}
 	for i: int in 40:
-		var chosen: AttackData = EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng)
+		var chosen: AttackData = _attack_state().choose_attack(1.0, rng)
 		assert_not_null(chosen)
 		seen[chosen] = true
 	assert_eq(seen.size(), 2)
@@ -89,13 +92,13 @@ func test_choose_attack_close_picks_a_or_b() -> void:
 func test_choose_attack_mid_picks_only_b() -> void:
 	var rng := RandomNumberGenerator.new()
 	for i: int in 20:
-		var chosen: AttackData = EnemyAttackState.choose_attack(2.2, WEAPON.light_attacks, rng)
+		var chosen: AttackData = _attack_state().choose_attack(2.2, rng)
 		assert_eq(chosen.animation, AnimNames.ENEMY_ATTACK_B)
 
 
 func test_choose_attack_far_is_null() -> void:
 	var rng := RandomNumberGenerator.new()
-	assert_null(EnemyAttackState.choose_attack(5.0, WEAPON.light_attacks, rng))
+	assert_null(_attack_state().choose_attack(5.0, rng))
 
 
 func test_choose_attack_is_deterministic_with_seed() -> void:
@@ -104,8 +107,8 @@ func test_choose_attack_is_deterministic_with_seed() -> void:
 	rng_a.seed = 99
 	rng_b.seed = 99
 	for i: int in 10:
-		assert_eq(EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng_a),
-				EnemyAttackState.choose_attack(1.0, WEAPON.light_attacks, rng_b))
+		assert_eq(_attack_state().choose_attack(1.0, rng_a),
+				_attack_state().choose_attack(1.0, rng_b))
 
 
 func test_starts_idle_and_stays_idle_when_far() -> void:
@@ -138,6 +141,16 @@ func test_attack_to_recover_to_chase() -> void:
 	assert_eq(_state(), EnemyBasicStates.RECOVER)
 	assert_false(_enemy.get_node("%Hitbox").is_active())
 	_tick(1.0)
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_recover_time_comes_from_the_recover_state() -> void:
+	var recover: EnemyRecoverState = _enemy.get_node("StateMachine/Recover")
+	recover.recover_time = 0.3
+	_machine().transition_to(EnemyBasicStates.RECOVER)
+	_tick(0.2)
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+	_tick(0.2)
 	assert_eq(_state(), EnemyBasicStates.CHASE)
 
 
@@ -190,3 +203,39 @@ func test_kill_makes_the_enemy_die_once() -> void:
 	assert_eq(_state(), EnemyBasicStates.DEAD)
 	_enemy.kill()
 	assert_signal_emit_count(_enemy, "died", 1)
+
+
+func test_idle_ignores_target_outside_influence() -> void:
+	_enemy.influence_radius = 4.0
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+
+
+func test_chase_to_return_when_target_leaves_influence() -> void:
+	_enemy.influence_radius = 8.0
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+	_target.global_position = Vector3(9.0, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.RETURN)
+
+
+func test_return_to_idle_at_home() -> void:
+	_enemy.global_position = Vector3(3.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.RETURN)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.RETURN)
+	_enemy.global_position = Vector3(0.1, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+
+
+func test_return_to_chase_when_target_comes_back() -> void:
+	_enemy.influence_radius = 8.0
+	_enemy.global_position = Vector3(3.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.RETURN)
+	_target.global_position = Vector3(6.0, 0.0, 0.0)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.CHASE)

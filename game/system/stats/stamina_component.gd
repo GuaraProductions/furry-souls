@@ -10,6 +10,8 @@ signal exhausted
 
 ## Multiplier of the regen rate. Blocking sets 0.5.
 var regen_multiplier: float = 1.0
+## Debug hook (dev console `god`): while true, `spend` does not lower the stamina.
+var infinite: bool = false
 
 var _time_since_spend: float = 0.0
 
@@ -33,7 +35,7 @@ func can_act() -> bool:
 
 
 func spend(amount: float) -> void:
-	if stats == null:
+	if stats == null or infinite:
 		return
 	_time_since_spend = 0.0
 	_lower(amount)

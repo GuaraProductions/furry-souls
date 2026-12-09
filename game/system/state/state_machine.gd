@@ -22,6 +22,11 @@ func _ready() -> void:
 	if initial_state == null:
 		push_warning("StateMachine '%s': initial_state is null." % name)
 		return
+	# States call the owner on enter. Wait until the owner's @onready vars are set.
+	if owner != null and not owner.is_node_ready():
+		await owner.ready
+		if not is_instance_valid(self):
+			return
 	current = initial_state
 	current.enter({})
 
@@ -31,6 +36,9 @@ func transition_to(to: StringName, msg: Dictionary = {}) -> void:
 		push_warning("StateMachine '%s': no state '%s'." % [name, to])
 		return
 	var from: StringName = current.name if current != null else &""
+	if GameLogger.is_enabled(LogCategory.AI, LogEntry.Level.DEBUG):
+		var owner_name: String = owner.name if owner != null else String(name)
+		GameLogger.debug(LogCategory.AI, "%s: %s -> %s" % [owner_name, from, to])
 	if current != null:
 		current.exit()
 	current = _states[to]

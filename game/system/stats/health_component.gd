@@ -10,6 +10,9 @@ signal restored
 @export var stats: CharacterStats
 @export var area_state: AreaState
 
+## Debug hook (dev console `god`): while true, `take_damage` does nothing.
+var invulnerable: bool = false
+
 
 func _ready() -> void:
 	set_process(false)
@@ -25,7 +28,7 @@ func _ready() -> void:
 
 
 func take_damage(amount: float) -> void:
-	if stats == null or stats.is_dead():
+	if invulnerable or stats == null or stats.is_dead():
 		return
 	stats.health -= amount
 	damaged.emit(amount)

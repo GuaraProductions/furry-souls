@@ -1,4 +1,5 @@
 # gdlint:ignore-file:file-length
+# gdlint:ignore-file:god-class-functions
 class_name Boss
 extends CharacterBody3D
 ## Two-phase boss. Waits for the encounter to start, chases, picks an attack by
@@ -14,7 +15,6 @@ const GRAVITY: float = 20.0
 
 @export_group("AI")
 @export_range(0.5, 20.0, 0.1) var turn_speed: float = 3.0
-@export_range(0.0, 5.0, 0.05) var recover_time: float = 0.8
 ## 0 = random seed. Any other value makes the attack choice deterministic (tests).
 @export var rng_seed: int = 0
 
@@ -25,10 +25,22 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _initial_transform: Transform3D
 var _dead: bool = false
 var _shift_started: bool = false
+var _gravity: float = GRAVITY
+
+@onready var _model: CharacterModel = %Model
+@onready var _health: HealthComponent = %Health
+@onready var _posture: PostureComponent = %Posture
+@onready var _hurtbox: Hurtbox = %Hurtbox
+@onready var _hitbox: Hitbox = %Hitbox
+@onready var _aoe_hitbox: Hitbox = %AoeHitbox
+@onready var _lock_on_point: Marker3D = %LockOnPoint
+@onready var _state_machine: StateMachine = %StateMachine
+@onready var _attack_state: BossAttackState = %Attack
 
 
 func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
+	# @onready vars are not set yet in _enter_tree, so use %Name here.
 	%Hitbox.attacker = self
 	%AoeHitbox.attacker = self
 	%Hurtbox.owner_body = self
@@ -47,14 +59,14 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	_warn_null_exports()
-	var socket: BoneAttachment3D = %Model.get_weapon_socket()
+	var socket: BoneAttachment3D = _model.get_weapon_socket()
 	if socket != null:
-		var local: Transform3D = %Hitbox.transform
-		%Hitbox.reparent(socket, false)
-		%Hitbox.transform = local
-	%Hurtbox.hit_received.connect(_on_hurtbox_hit_received)
-	%Health.died.connect(_on_health_died)
-	%Posture.broken.connect(_on_posture_broken)
+		var local: Transform3D = _hitbox.transform
+		_hitbox.reparent(socket, false)
+		_hitbox.transform = local
+	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	_health.died.connect(_on_health_died)
+	_posture.broken.connect(_on_posture_broken)
 	if stats != null:
 		stats.changed.connect(_on_stats_changed)
 	if area_state != null:
@@ -71,23 +83,42 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
-	%StateMachine.physics_update(delta)
-	%Posture.tick(delta)
+		velocity.y -= _gravity * delta
+	_state_machine.physics_update(delta)
+	_posture.tick(delta)
 	move_and_slide()
 
 
 ## A random attack of the current phase that reaches `distance`. Null if none does.
+## The attacks are the BossAttack children of the Attack state.
 func choose_attack(distance: float) -> AttackData:
-	if moveset == null:
-		return null
-	var options: Array[AttackData] = []
-	for attack: AttackData in moveset.attacks_for_phase(phase):
-		if attack != null and attack.in_range(distance):
-			options.append(attack)
-	if options.is_empty():
-		return null
-	return options[_rng.randi_range(0, options.size() - 1)]
+	return _attack_state.choose_attack(phase, distance, _rng)
+
+
+## Ids of the boss attacks (debug: dev console `boss attack <id>`).
+func attack_ids() -> PackedStringArray:
+	return _attack_state.attack_ids()
+
+
+## Starts the attack `id` now, from any state. False when the boss is dead or has no such attack.
+func force_attack(id: StringName) -> bool:
+	var attack: AttackData = _attack_state.find_attack(String(id))
+	if _dead or attack == null:
+		return false
+	_state_machine.transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
+	return true
+
+
+## Kills the boss at once (debug: dev console `kill`). Does nothing when already dead.
+func kill() -> void:
+	if _dead or stats == null:
+		return
+	_health.take_damage(stats.health)
+
+
+## Posture as a 0 to 1 ratio (bug report).
+func posture_ratio() -> float:
+	return _posture.ratio()
 
 
 func get_target() -> Node3D:
@@ -97,40 +128,45 @@ func get_target() -> Node3D:
 
 
 func get_events() -> AnimationEvents:
-	return %Model.get_events()
+	return _model.get_events()
 
 
 func play_anim(anim: StringName) -> void:
-	%Model.play(anim)
+	_model.play(anim)
 
 
 func model_animation_length(anim: StringName) -> float:
-	return %Model.animation_length(anim)
+	return _model.animation_length(anim)
+
+
+## Time of the first `method` event in `anim`. -1.0 when there is none.
+func model_event_time(anim: StringName, method: StringName) -> float:
+	return _model.event_time(anim, method)
 
 
 func activate_hitbox(attack: AttackData) -> void:
-	%Hitbox.activate(attack)
+	_hitbox.activate(attack)
 
 
 func deactivate_hitbox() -> void:
-	%Hitbox.deactivate()
+	_hitbox.deactivate()
 
 
 func activate_aoe(attack: AttackData) -> void:
-	%AoeHitbox.activate(attack)
+	_aoe_hitbox.activate(attack)
 
 
 func deactivate_aoe() -> void:
-	%AoeHitbox.deactivate()
+	_aoe_hitbox.deactivate()
 
 
 func deactivate_hitboxes() -> void:
-	%Hitbox.deactivate()
-	%AoeHitbox.deactivate()
+	_hitbox.deactivate()
+	_aoe_hitbox.deactivate()
 
 
 func set_invulnerable(value: bool) -> void:
-	%Hurtbox.invulnerable = value
+	_hurtbox.invulnerable = value
 
 
 ## Flat distance to the target. INF when there is no target.
@@ -158,6 +194,24 @@ func move_forward(speed: float, _delta: float) -> void:
 	velocity.z = forward.z * speed
 
 
+## Leaves the ground at `vertical_speed`. `gravity` pulls the boss down until `land`.
+func launch(vertical_speed: float, gravity: float) -> void:
+	_gravity = gravity
+	velocity.y = vertical_speed
+
+
+## Ends a leap: normal gravity, no horizontal speed.
+func land() -> void:
+	_gravity = GRAVITY
+	stop()
+
+
+## Removes the horizontal speed.
+func stop() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
 ## Called by the PhaseShift state at the end of the roar.
 func finish_phase_shift() -> void:
 	phase = 2
@@ -167,10 +221,10 @@ func finish_phase_shift() -> void:
 func die() -> void:
 	_dead = true
 	deactivate_hitboxes()
-	%LockOnPoint.remove_from_group(Groups.LOCKABLE)
+	_lock_on_point.remove_from_group(Groups.LOCKABLE)
 	collision_layer = 0
 	collision_mask = 0
-	%Hurtbox.set_deferred(&"monitorable", false)
+	_hurtbox.set_deferred(&"monitorable", false)
 	velocity = Vector3.ZERO
 	if encounter != null:
 		encounter.defeat()
@@ -188,26 +242,26 @@ func _warn_null_exports() -> void:
 
 
 func _is_state(state: StringName) -> bool:
-	return %StateMachine.current_name() == state
+	return _state_machine.current_name() == state
 
 
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _dead:
 		return
-	%Health.take_damage(attack.damage)
+	_health.take_damage(attack.damage)
 	if _dead:
 		return
-	%Posture.add(attack.posture_amount())
+	_posture.add(attack.posture_amount())
 
 
 func _on_health_died() -> void:
-	%StateMachine.transition_to(BossStates.DEAD)
+	_state_machine.transition_to(BossStates.DEAD)
 
 
 func _on_posture_broken() -> void:
 	if _dead or _is_state(BossStates.PHASE_SHIFT) or _is_state(BossStates.POSTURE_BREAK):
 		return
-	%StateMachine.transition_to(BossStates.POSTURE_BREAK)
+	_state_machine.transition_to(BossStates.POSTURE_BREAK)
 
 
 func _on_stats_changed() -> void:
@@ -216,7 +270,7 @@ func _on_stats_changed() -> void:
 	if moveset.phase_for_ratio(stats.health / stats.max_health) != 2:
 		return
 	_shift_started = true
-	%StateMachine.transition_to(BossStates.PHASE_SHIFT)
+	_state_machine.transition_to(BossStates.PHASE_SHIFT)
 
 
 func _on_area_state_reset_requested() -> void:
@@ -227,12 +281,13 @@ func _on_area_state_reset_requested() -> void:
 	phase = 1
 	global_transform = _initial_transform
 	velocity = Vector3.ZERO
+	_gravity = GRAVITY
 	collision_layer = PhysicsLayers.ENEMY_BODY
 	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.PLAYER_BODY | PhysicsLayers.ENEMY_BODY
-	%Hurtbox.monitorable = true
-	if not %LockOnPoint.is_in_group(Groups.LOCKABLE):
-		%LockOnPoint.add_to_group(Groups.LOCKABLE)
-	%Posture.reset()
-	%StateMachine.transition_to(BossStates.IDLE)
+	_hurtbox.monitorable = true
+	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
+		_lock_on_point.add_to_group(Groups.LOCKABLE)
+	_posture.reset()
+	_state_machine.transition_to(BossStates.IDLE)
 	if encounter != null:
 		encounter.reset()

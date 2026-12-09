@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bsbs6k3m9q2vz"]
+[gd_scene format=3 uid="uid://bsbs6k3naq2v0"]
 
 [ext_resource type="Script" uid="uid://dn3wop5dx1rod" path="res://game/entity/boss/boss.gd" id="1_boss"]
 [ext_resource type="PackedScene" uid="uid://cjwxa5a2y1dp0" path="res://game/entity/models/boss_model.tscn" id="2_model"]
@@ -15,9 +15,16 @@
 [ext_resource type="Script" uid="uid://bidofgfj3qyod" path="res://game/entity/boss/boss_posture_break_state.gd" id="13_break"]
 [ext_resource type="Script" uid="uid://b3pm437mitjmn" path="res://game/entity/boss/boss_dead_state.gd" id="14_dead"]
 [ext_resource type="Resource" uid="uid://bsst8r1n6c3wd" path="res://game/data/boss/boss_stats.tres" id="15_stats"]
-[ext_resource type="Resource" uid="uid://bsmv7e2k9p4xt" path="res://game/data/boss/boss_moveset.tres" id="16_moveset"]
+[ext_resource type="Resource" uid="uid://bsmv7e2lap4xt" path="res://game/data/boss/boss_moveset.tres" id="16_moveset"]
 [ext_resource type="Resource" uid="uid://b2bnc0unt3r4m" path="res://game/data/boss/boss_encounter.tres" id="17_enc"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="18_area"]
+[ext_resource type="Script" uid="uid://cxnueb147dg51" path="res://game/entity/boss/boss_attack.gd" id="19_battack"]
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="20_g04tp"]
+[ext_resource type="Resource" uid="uid://bsovh3ad7k2xq" path="res://game/data/boss/boss_overhead.tres" id="20_overhead"]
+[ext_resource type="Resource" uid="uid://bscmb0q4n8w1r" path="res://game/data/boss/boss_combo.tres" id="21_combo"]
+[ext_resource type="Resource" uid="uid://bsdsh5uam3c6y" path="res://game/data/boss/boss_dash.tres" id="22_dash"]
+[ext_resource type="Resource" uid="uid://bslp4a8v2j7ne" path="res://game/data/boss/boss_leap.tres" id="23_leap"]
+[ext_resource type="Resource" uid="uid://bshk2f7y0r4pm" path="res://game/data/boss/boss_hook.tres" id="25_hook"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.6
@@ -33,7 +40,15 @@ size = Vector3(0.2, 0.2, 1.6)
 [sub_resource type="SphereShape3D" id="SphereShape3D_aoe"]
 radius = 3.5
 
-[node name="Boss" type="CharacterBody3D" groups=["enemy"]]
+[sub_resource type="Resource" id="Resource_0wwep"]
+script = ExtResource("20_g04tp")
+animation = &"boss_long_combo"
+damage = 25.0
+stamina_cost = 0.0
+move_distance = 2
+reach = 3.2
+
+[node name="Boss" type="CharacterBody3D" unique_id=418078865 groups=["enemy"]]
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_boss")
@@ -42,79 +57,107 @@ moveset = ExtResource("16_moveset")
 encounter = ExtResource("17_enc")
 area_state = ExtResource("18_area")
 
-[node name="Body" type="CollisionShape3D" parent="."]
+[node name="Body" type="CollisionShape3D" parent="." unique_id=1618247155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 shape = SubResource("CapsuleShape3D_body")
 
-[node name="Model" parent="." instance=ExtResource("2_model")]
+[node name="Model" parent="." unique_id=1882066179 instance=ExtResource("2_model")]
 unique_name_in_owner = true
 
-[node name="Health" type="Node" parent="."]
+[node name="Health" type="Node" parent="." unique_id=1877720790]
 unique_name_in_owner = true
 script = ExtResource("3_health")
 stats = ExtResource("15_stats")
 area_state = ExtResource("18_area")
 
-[node name="Posture" type="Node" parent="."]
+[node name="Posture" type="Node" parent="." unique_id=1807121042]
 unique_name_in_owner = true
 script = ExtResource("4_posture")
 moveset = ExtResource("16_moveset")
 
-[node name="Hurtbox" type="Area3D" parent="."]
+[node name="Hurtbox" type="Area3D" parent="." unique_id=1807216355]
 unique_name_in_owner = true
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("5_hurt")
 
-[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox" unique_id=1569650711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 shape = SubResource("CapsuleShape3D_hurt")
 
-[node name="Hitbox" type="Area3D" parent="."]
+[node name="Hitbox" type="Area3D" parent="." unique_id=1428181244]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 8
 script = ExtResource("6_hit")
 
-[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=1073617480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.8)
 shape = SubResource("BoxShape3D_blade")
 
-[node name="AoeHitbox" type="Area3D" parent="."]
+[node name="AoeHitbox" type="Area3D" parent="." unique_id=1422791296]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 8
 script = ExtResource("6_hit")
 
-[node name="Shape" type="CollisionShape3D" parent="AoeHitbox"]
+[node name="Shape" type="CollisionShape3D" parent="AoeHitbox" unique_id=193915092]
 shape = SubResource("SphereShape3D_aoe")
 
-[node name="LockOnPoint" type="Marker3D" parent="." groups=["lockable"]]
+[node name="LockOnPoint" type="Marker3D" parent="." unique_id=1713414610 groups=["lockable"]]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
-[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="StateMachine" type="Node" parent="." unique_id=371568679 node_paths=PackedStringArray("initial_state")]
 unique_name_in_owner = true
 script = ExtResource("7_sm")
 initial_state = NodePath("Idle")
 
-[node name="Idle" type="Node" parent="StateMachine"]
+[node name="Idle" type="Node" parent="StateMachine" unique_id=767202041]
 script = ExtResource("8_idle")
 
-[node name="Chase" type="Node" parent="StateMachine"]
+[node name="Chase" type="Node" parent="StateMachine" unique_id=551334468]
 script = ExtResource("9_chase")
 
-[node name="Attack" type="Node" parent="StateMachine"]
+[node name="Attack" type="Node" parent="StateMachine" unique_id=1143128203]
+unique_name_in_owner = true
 script = ExtResource("10_attack")
 
-[node name="Recover" type="Node" parent="StateMachine"]
+[node name="Overhead" type="Node" parent="StateMachine/Attack" unique_id=506522935]
+script = ExtResource("19_battack")
+data = ExtResource("20_overhead")
+
+[node name="Combo" type="Node" parent="StateMachine/Attack" unique_id=325297893]
+script = ExtResource("19_battack")
+data = ExtResource("21_combo")
+
+[node name="Dash" type="Node" parent="StateMachine/Attack" unique_id=1441366500]
+script = ExtResource("19_battack")
+data = ExtResource("22_dash")
+
+[node name="Leap" type="Node" parent="StateMachine/Attack" unique_id=679361509]
+script = ExtResource("19_battack")
+data = ExtResource("23_leap")
+phases = 2
+
+[node name="LongCombo" type="Node" parent="StateMachine/Attack" unique_id=2128134308]
+script = ExtResource("19_battack")
+data = SubResource("Resource_0wwep")
+phases = 2
+
+[node name="Hook" type="Node" parent="StateMachine/Attack" unique_id=325723976]
+script = ExtResource("19_battack")
+data = ExtResource("25_hook")
+phases = 2
+
+[node name="Recover" type="Node" parent="StateMachine" unique_id=529318393]
 script = ExtResource("11_recover")
 
-[node name="PhaseShift" type="Node" parent="StateMachine"]
+[node name="PhaseShift" type="Node" parent="StateMachine" unique_id=515704019]
 script = ExtResource("12_shift")
 
-[node name="PostureBreak" type="Node" parent="StateMachine"]
+[node name="PostureBreak" type="Node" parent="StateMachine" unique_id=1131928820]
 script = ExtResource("13_break")
 
-[node name="Dead" type="Node" parent="StateMachine"]
+[node name="Dead" type="Node" parent="StateMachine" unique_id=987064530]
 script = ExtResource("14_dead")

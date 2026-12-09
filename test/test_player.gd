@@ -61,6 +61,17 @@ func _hit(damage: float = 15.0) -> void:
 	_player.hurtbox.receive_hit(_attack(damage), _attacker)
 
 
+func _current_attack() -> AttackData:
+	return (_player.state_machine.current as AttackState).current_attack()
+
+
+func _start_sprint() -> void:
+	Input.action_press(_controls.move_forward)
+	_press(_controls.dodge_run)
+	_player.input_state.dodge_time = _player.sprint_hold_time + 0.1
+	_player.state_machine.physics_update(0.016)
+
+
 func test_setup() -> void:
 	assert_true(_player.is_in_group(Groups.PLAYER))
 	assert_eq(_state(), PlayerStates.IDLE)
@@ -110,18 +121,67 @@ func test_hold_dodge_with_move_input_sprints() -> void:
 	assert_eq(_state(), PlayerStates.JOG)
 
 
-func test_light_attack_chains_through_buffered_press() -> void:
+func test_light_attack_chains_three_hits_then_loops() -> void:
 	_press(_controls.attack_light)
 	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
-	assert_eq(_player.chain_step, 0)
-	_press(_controls.attack_light)
-	assert_eq(_player.chain_step, 0)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_1)
+	var expected: Array[StringName] = [AnimNames.ATTACK_LIGHT_2, AnimNames.ATTACK_LIGHT_3, AnimNames.ATTACK_LIGHT_1]
+	for anim: StringName in expected:
+		_press(_controls.attack_light)
+		_events.action_end()
+		assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+		assert_eq(_current_attack().animation, anim)
+
+
+func test_heavy_attack_chains_through_buffered_press() -> void:
+	_press(_controls.attack_heavy)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_HEAVY)
+	_press(_controls.attack_heavy)
 	_events.action_end()
+	assert_eq(_state(), PlayerStates.HEAVY_ATTACK)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_HEAVY_2)
+
+
+func test_light_after_heavy_starts_the_light_chain() -> void:
+	_press(_controls.attack_heavy)
+	_press(_controls.attack_light)
+	_events.action_end()
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_1)
+
+
+func test_light_from_sprint_plays_sprint_attack_then_chain_starts() -> void:
+	_start_sprint()
+	_press(_controls.attack_light)
 	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
-	assert_eq(_player.chain_step, 1)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_SPRINT_LIGHT)
 	_press(_controls.attack_light)
 	_events.action_end()
-	assert_eq(_player.chain_step, 0)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_1)
+
+
+func test_heavy_from_sprint_leaps_and_hits_the_area_on_landing() -> void:
+	_start_sprint()
+	_press(_controls.attack_heavy)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_SPRINT_HEAVY)
+	_events.takeoff()
+	_player._physics_process(0.016)
+	assert_gt(_player.velocity.y, 0.0)
+	assert_lt(_player.velocity.dot(_player.global_basis.z), 0.0, "moves forward (-Z)")
+	assert_false(_player.aoe_hitbox.is_active())
+	_events.aoe_on()
+	assert_true(_player.aoe_hitbox.is_active())
+	_events.aoe_off()
+	assert_false(_player.aoe_hitbox.is_active())
+
+
+func test_hit_during_leap_restores_gravity_and_area_hitbox() -> void:
+	_start_sprint()
+	_press(_controls.attack_heavy)
+	_events.takeoff()
+	_hit()
+	assert_eq(_state(), PlayerStates.HIT)
+	assert_eq(_player._air_gravity, _player._gravity)
+	assert_false(_player.aoe_hitbox.is_active())
 
 
 func test_light_attack_without_buffered_press_ends_in_idle() -> void:
@@ -143,9 +203,10 @@ func test_heavy_needs_shift() -> void:
 	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
 	_events.action_end()
 	_events.action_end()
+	var light_cost: float = _stats.max_stamina - _stats.stamina
 	_click(true)
 	assert_eq(_state(), PlayerStates.HEAVY_ATTACK)
-	assert_eq(_stats.stamina, _stats.max_stamina - _player.weapon.light_attacks[0].stamina_cost - _player.weapon.heavy_attack.stamina_cost)
+	assert_eq(_stats.max_stamina - _stats.stamina, light_cost + _current_attack().stamina_cost)
 
 
 func test_block_sets_flags_and_releases() -> void:
@@ -247,3 +308,27 @@ func test_area_reset_returns_to_idle() -> void:
 	assert_eq(_stats.health, _stats.max_health)
 	_press(_controls.attack_light)
 	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+
+
+func test_knockdown_hit_knocks_down_with_iframes_then_stands_up() -> void:
+	var attack: AttackData = _attack(15.0)
+	attack.knockdown = true
+	_player.hurtbox.receive_hit(attack, _attacker)
+	assert_eq(_state(), PlayerStates.KNOCKDOWN)
+	assert_true(_player.hurtbox.invulnerable)
+	_press(_controls.attack_light)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_false(_player.hurtbox.invulnerable)
+
+
+func test_hit_with_camera_shake_shakes_the_camera() -> void:
+	var attack: AttackData = _attack(15.0)
+	attack.camera_shake = 0.8
+	_player.hurtbox.receive_hit(attack, _attacker)
+	assert_true(_player.camera.is_processing())
+
+
+func test_hit_without_camera_shake_does_not_shake() -> void:
+	_hit(15.0)
+	assert_false(_player.camera.is_processing())

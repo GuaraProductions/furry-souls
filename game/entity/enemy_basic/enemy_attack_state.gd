@@ -1,28 +1,47 @@
 class_name EnemyAttackState
 extends EnemyState
 ## Turns toward the target only during the wind-up (before hitbox_enabled).
+## The attacks are the EnemyAttack children of this node.
 
+var _attacks: Array[EnemyAttack] = []
 var _attack: AttackData
 var _swinging: bool = false
 var _swing_speed: float = 0.0
 
 
+func _ready() -> void:
+	for child: Node in get_children():
+		if child is EnemyAttack:
+			_attacks.append(child)
+	if _attacks.is_empty():
+		push_warning("EnemyAttackState '%s': no EnemyAttack children." % name)
+
+
 ## Random attack among the ones that reach `distance`. Null if none reach it.
-static func choose_attack(distance: float, attacks: Array[AttackData],
-		rng: RandomNumberGenerator) -> AttackData:
-	var options: Array[AttackData] = []
-	for attack: AttackData in attacks:
-		if attack != null and attack.reach >= distance:
-			options.append(attack)
-	if options.is_empty():
-		return null
-	return options[rng.randi_range(0, options.size() - 1)]
+## Reservoir sampling: one pass, no array allocation.
+func choose_attack(distance: float, rng: RandomNumberGenerator) -> AttackData:
+	var chosen: AttackData = null
+	var count: int = 0
+	for attack: EnemyAttack in _attacks:
+		if not attack.is_available(distance):
+			continue
+		count += 1
+		if rng.randi_range(1, count) == 1:
+			chosen = attack.data
+	return chosen
+
+
+## The longest reach among the attacks.
+func max_reach() -> float:
+	var best: float = 0.0
+	for attack: EnemyAttack in _attacks:
+		best = maxf(best, attack.reach())
+	return best
 
 
 func enter(_msg: Dictionary) -> void:
 	_swinging = false
-	_attack = choose_attack(enemy.distance_to_target(), enemy.weapon.light_attacks,
-			enemy.get_rng())
+	_attack = choose_attack(enemy.distance_to_target(), enemy.get_rng())
 	if _attack == null:
 		request(EnemyBasicStates.CHASE)
 		return

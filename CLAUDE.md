@@ -15,9 +15,10 @@ MVP scope: `docs/ESCOPO.md`. Do not build anything outside it without user appro
 Layers, from top to bottom:
 
 ```
-game/level  ->  game/ui  ->  game/entity  ->  game/system  ->  game/data
+game/dev  ->  game/level  ->  game/ui  ->  game/entity  ->  game/system  ->  game/data
 ```
 
+- `dev`: developer console, debug commands, bug reports. Nothing imports it.
 - `level`: level scenes (arenas, areas). They assemble entities, UI and systems.
 - `ui`: HUD, menus, prompts.
 - `entity`: player, enemies, bosses, interactables.
@@ -31,18 +32,25 @@ Rules:
 ## Rules
 
 - **Signals up, calls down.** Children emit signals. Parents call methods on children. Siblings go through the parent or a shared resource.
+- **One scene per feature.** Nodes that only talk to each other go in one scene, with a root script that wires them. The owner calls one method on the root (for example `bind(level)`). Example: `game/dev/dev_tools.tscn`.
 - **Signal naming.** Events use past tense (`health_changed`). Handlers use `_on_<source>_<signal>`. Disconnect or free anything that outlives its owner.
 - **One responsibility per script.** Build behavior from small component nodes.
+- **State machines.** States are child nodes of `StateMachine`. The node name is the state id.
+  - Tunables of a state are `@export` on that state, not `const` and not on the owner. Keep `const` only for ids and message keys.
+  - Variants of a state (attacks, combos) are child nodes of that state, not arrays in a resource. Examples: `BossAttack` under the boss `Attack` state, `EnemyAttack` under the enemy `Attack` state. The state reads its children in `_ready()`.
 - **Scene unique names.** Use `%NodeName`. Do not use absolute or long relative node paths.
+- **Cache scene-tree nodes with `@onready`.** Get each node once in a typed `@onready` var (`@onready var _health: HealthComponent = %Health`). Do not use `%NodeName` or `get_node()` in function bodies. Exception: `_enter_tree()` runs before `@onready` vars are set, so use `%NodeName` there.
 - **Instantiation.** Do not add raw base nodes (`Label.new()`) to the tree. Use component scenes.
 - **Resource loading.** Load scenes and resources by `uid://`, not by path. UIDs survive file moves.
 - **No `preload()` of GDScript files.** `class_name` classes are global.
 - **No magic strings.** Group names (`Groups`), animation names (`AnimNames`), and physics layers (`PhysicsLayers`) are `const` or enums. A typo in a string fails at runtime. A constant fails at parse time.
+- **Closed sets of ids are enums.** Commands, subcommands and modes are an `enum`, not one `const` per id. When more than one file uses the set, put the enum in a `RefCounted` class with `name_of()` and `parse()` helpers. Example: `DevCommandId`.
+- **One source of truth.** When data drives UI or help text (names, labels, usage lines), keep it in one place: an `@export` or a `.tres`. Add a test that fails when the code and the data do not match. Example: `command_help` and `test_dev_commands.gd`.
 - **Input actions come from `PlayerControls`.** `game/data/player_controls.tres` holds one `StringName` per InputMap action. Consumers receive it with `@export var controls: PlayerControls` and check `controls.missing_actions()` in `_ready()`. `test/test_player_controls.gd` fails when an action is not in the InputMap.
-- **Export hygiene.** Group tunables with `@export_group`. Bound them with `@export_range`. Check every exported resource for null in `_ready()` and report with `push_warning` (or `GameLogger` when it exists).
+- **Export hygiene.** Group tunables with `@export_group`. Bound them with `@export_range`. Check every exported resource for null in `_ready()` and report with `push_warning` or `GameLogger.warn`.
 - **Await safety.** After any `await`, check `is_instance_valid(self)` before you use state.
 - **Performance.** Keep `set_process(false)` by default. Use `_physics_process` for movement and `_process` for visuals. Pool frequently spawned nodes. Use `queue_free()`, never `free()`, on nodes in the tree. Do not allocate arrays, dictionaries, or strings each frame in hot paths.
-- **Autoloads.** Allowlist: none yet. Adding an autoload needs user approval and a one-line reason.
+- **Autoloads.** Allowlist: `GameLogger` (`game/system/log/log_service.gd`): one log entry point for every layer, with the engine error tap. Adding an autoload needs user approval and a one-line reason.
 - **Editor tooling.** When a process needs resource analysis (balance checks, level validation, broken references), propose an editor plugin or `@tool` script. Ask the user first. It must run with one click or one headless command. Document how to run it here.
 
 ## Code style (GDScript 2.0)
@@ -61,20 +69,56 @@ Rules:
 - Each character has its own `.tres`. Two characters that point to the same `.tres` share the same state.
 - Do not add an `EventBus` autoload until the user approves it.
 
-## Logging (convention for code not yet written)
+## Logging
 
-- The logger autoload is named `GameLogger`. Never name it `Logger`. Godot has a native `Logger` class, and the names collide.
-- Until `GameLogger` exists, use `push_warning` and `push_error`. Do not leave `print` calls in `game/`.
+- The logger autoload is named `GameLogger` (class `LogService`). Never name it `Logger`. Godot has a native `Logger` class, and the names collide.
+- New code logs with `GameLogger.debug/info/warn/error(LogCategory.X, text)`. Categories are `const` in `LogCategory`, levels in `LogEntry.Level`. Before you build an expensive text in a hot path, check `GameLogger.is_enabled(category, level)`.
+- Existing `push_warning` and `push_error` calls stay. The engine tap copies them into the log as category `engine`.
+- Do not leave `print` calls in `game/`.
 - Test scripts report through GUT assertions, not through the logger.
 
-## Planned features (not defined yet)
+## Developer console
 
-- Dev console with bug tracking by command. The user will define it later. Do not build it now.
+Contract and scope: `docs/dev/CONTRATOS.md`.
+
+- Open with the key left of `1` (action `dev_console`). The game pauses. `help` lists the commands. Tab completes.
+- `exec <name>` runs `game/dev/cfg/<name>.cfg` (or `user://cfg/<name>.cfg`). Example: `exec boss_p2`.
+- `bug <note>` writes `reports/issues/<NNNN>-<slug>/issue.json` and `screenshot.png` (not in git). To fix a bug, read that folder first.
+- `log <category> debug` shows a category in the console. The log file is `user://logs/game.log`.
+- `game/dev/dev_tools.tscn` holds the console UI, `Commands` and `IssueRecorder`. `Main` only calls `%DevTools.bind(level)`.
+- To add a command:
+  1. Add a key to `enum Id` in `game/dev/dev_command_id.gd`. The typed name is the key in lower case.
+  2. Add an entry to `command_help` on the `Commands` node in `dev_tools.tscn` (`name` → `"<arguments> - <description>"`).
+  3. Add `func _cmd_<name>(arguments: PackedStringArray) -> PackedStringArray` to `dev_commands.gd`.
+  `test_dev_commands.gd` fails when one of the three is missing. Refer to a command in code as `DevCommandId.Id.X`, never as a string.
 
 ## Task execution
 
 `Edit -> Run Tests -> Lint -> Verify`. Lint every touched `game/` file.
 Write a failing test first for each bug fix. Anything with logic needs a GUT test: state machines, damage and stamina math, lock-on target choice, scoring. Pure visuals and layout need no test.
+
+### What is a test
+
+The test suite has only two types of tests:
+
+| Type | Tests | Examples |
+|---|---|---|
+| Unit test | One class or component and its behavior. | Damage math, state transitions, stamina regen, lock-on choice, signal emission. |
+| E2E test | A full user flow through the menus. | Start a game from the main menu, pause and quit. |
+
+Do not write tests for these items:
+
+| Do not test | Example | Where it goes |
+|---|---|---|
+| Scene layout and positions | Spawn points are 8–12 m apart. | No check. |
+| Asset and animation data | Each clip has one hitbox window, durations match a table. | Editor validator (`@tool`), with user approval. |
+| Tunable default values | `total_time() == 9.0`. | No check. |
+| Code conventions | `is_processing()` is false by default. | Linter or code review. |
+| Trivial getters or loads | `get_camera()` is not null, a `.tres` loads. | No check. |
+| Placeholders | `assert_true(true)`. | No check. |
+| Level integration with real physics | Enemy walks to the player in the arena. | Manual playtest. |
+
+Exception: `test/test_player_controls.gd` checks the InputMap. Keep it.
 
 ## Godot CLI
 
@@ -82,6 +126,9 @@ Write a failing test first for each bug fix. Anything with logic needs a GUT tes
 - Tests (PowerShell): `& $env:GODOT4_BIN --headless -s res://addons/gut/gut_cmdln.gd -gexit`
 - One test file: add `-gconfig= -gtest=res://test/test_x.gd`. Without the empty `-gconfig=`, GUT also reads the `dirs` in `.gutconfig.json` and runs every test.
 - Import first: `& $env:GODOT4_BIN --headless --import`. Run it on a fresh checkout (`.godot/` is not in git) and after you add a `.tres`, `.tscn`, or asset. Without it, `uid://` paths do not load.
+- After you add a script with a new `class_name`, run the import **two times**. The first run does not update the class cache, so the tests fail with `Could not find type`.
+- Smoke check: run the headless scene before and after the change. Filter `ERROR|WARNING`, not only `ERROR`. Report only the lines that are new.
+- Boss fight test scene (manual playtest): open `game/level/test/boss_test.tscn` and press F6. Headless smoke run: `& $env:GODOT4_BIN --headless res://game/level/test/boss_test.tscn --quit-after 300`. Tune `BossTestArena` exports in `boss_test_arena.tscn`.
 - Test files: `test/test_<class_snake_case>.gd`, one per class, extending `GutBaseTest`. Prefer GUT doubles over real autoloads.
 
 ## GDScript linter
@@ -95,3 +142,4 @@ Write a failing test first for each bug fix. Anything with logic needs a GUT tes
 - Limits come from `gdlint.json`. `addons/` and `test/` are excluded.
 - The linter sees a function only on a line that starts with `func `. It does not see `static func`, so it counts a static function as part of the function above it. Put static functions above the first `func` in the file.
 - Suppress an intentional violation inline with `# gdlint:ignore-line:<rule-id>` (or `-next-line`, `-function`, `-file`). Never disable a check for the whole project.
+- The `todo-comment` rule reads `BUG` and `DEBUG` in code (an enum key, `LogEntry.Level.DEBUG`) as a `BUG:` tag. Suppress it in that file with `# gdlint:ignore-file:todo-comment`.

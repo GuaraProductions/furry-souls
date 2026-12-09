@@ -77,3 +77,13 @@ func test_reset_by_area_signal() -> void:
 	assert_eq(_restored_count, 1)
 	_comp.take_damage(500.0)
 	assert_eq(_died_count, 2)
+
+
+func test_invulnerable_ignores_damage() -> void:
+	_comp.invulnerable = true
+	_comp.take_damage(30.0)
+	assert_eq(_stats.health, _stats.max_health)
+	assert_eq(_damaged_total, 0.0)
+	_comp.invulnerable = false
+	_comp.take_damage(30.0)
+	assert_eq(_stats.health, 70.0)

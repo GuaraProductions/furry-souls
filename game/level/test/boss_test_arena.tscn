@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://bbossarena7t1"]
+
+[ext_resource type="Script" uid="uid://bxbjiy8kt3fdx" path="res://game/level/test/boss_test_arena.gd" id="1_lvl"]
+[ext_resource type="Script" uid="uid://cx7ougij7kcvt" path="res://game/system/checkpoint/respawn_point.gd" id="2_rp"]
+[ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="3_as"]
+[ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="4_ctl"]
+[ext_resource type="PackedScene" uid="uid://bxgqkkryaqyqx" path="res://game/entity/player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" uid="uid://d1k7zqm4w8n2r" path="res://game/system/checkpoint/kill_zone.tscn" id="6_kz"]
+[ext_resource type="Resource" uid="uid://b2bnc0unt3r4m" path="res://game/data/boss/boss_encounter.tres" id="7_enc"]
+[ext_resource type="PackedScene" uid="uid://bsbs6k3m9q2vz" path="res://game/entity/boss/boss.tscn" id="8_boss"]
+[ext_resource type="PackedScene" uid="uid://bvictory7scr1" path="res://game/ui/victory_screen.tscn" id="9_vic"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("Sky_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+ambient_light_color = Color(0.6, 0.65, 0.75, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_arena"]
+albedo_color = Color(0.4, 0.34, 0.36, 1)
+
+[node name="BossTestArena" type="Node3D"]
+script = ExtResource("1_lvl")
+area_state = ExtResource("3_as")
+controls = ExtResource("4_ctl")
+encounter = ExtResource("7_enc")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Floor" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+collision_mask = 0
+radius = 16.0
+height = 1.0
+sides = 48
+material = SubResource("Mat_arena")
+
+[node name="Wall" type="CSGCombiner3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+use_collision = true
+collision_mask = 0
+
+[node name="Ring" type="CSGCylinder3D" parent="Wall"]
+radius = 16.0
+height = 3.0
+sides = 48
+material = SubResource("Mat_arena")
+
+[node name="Inside" type="CSGCylinder3D" parent="Wall"]
+operation = 2
+radius = 15.6
+height = 3.2
+sides = 48
+
+[node name="KillZone" parent="." instance=ExtResource("6_kz")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, 0)
+size = Vector3(60, 2, 60)
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
+script = ExtResource("2_rp")
+area_state = ExtResource("3_as")
+
+[node name="Player" parent="." instance=ExtResource("5_player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
+
+[node name="Boss" parent="." instance=ExtResource("8_boss")]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)
+encounter = ExtResource("7_enc")
+area_state = ExtResource("3_as")
+
+[node name="VictoryScreen" parent="." instance=ExtResource("9_vic")]
+unique_name_in_owner = true

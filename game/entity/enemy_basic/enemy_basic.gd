@@ -7,14 +7,14 @@ signal died
 const GRAVITY: float = 20.0
 
 @export var stats: CharacterStats
-@export var weapon: WeaponData
 @export var area_state: AreaState
 @export var target: Node3D
 
 @export_group("AI")
 @export_range(1.0, 50.0, 0.5) var detect_range: float = 10.0
+## Radius around the spawn position (home). Outside it, the enemy stops the chase and goes home.
+@export_range(1.0, 100.0, 0.5) var influence_radius: float = 12.0
 @export_range(0.5, 20.0, 0.1) var turn_speed: float = 6.0
-@export_range(0.0, 5.0, 0.05) var recover_time: float = 0.6
 ## 0 = random seed. Any other value makes the attack choice deterministic (tests).
 @export var rng_seed: int = 0
 
@@ -22,9 +22,18 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _initial_transform: Transform3D
 var _dead: bool = false
 
+@onready var _model: CharacterModel = %Model
+@onready var _health: HealthComponent = %Health
+@onready var _hurtbox: Hurtbox = %Hurtbox
+@onready var _hitbox: Hitbox = %Hitbox
+@onready var _lock_on_point: Marker3D = %LockOnPoint
+@onready var _state_machine: StateMachine = %StateMachine
+@onready var _attack_state: EnemyAttackState = %Attack
+
 
 func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
+	# @onready vars are not set yet in _enter_tree, so use %Name here.
 	%Hitbox.attacker = self
 	%Hurtbox.owner_body = self
 	# The root exports are the single source: the level sets them per enemy.
@@ -42,13 +51,13 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	_warn_null_exports()
-	var socket: BoneAttachment3D = %Model.get_weapon_socket()
+	var socket: BoneAttachment3D = _model.get_weapon_socket()
 	if socket != null:
-		var local: Transform3D = %Hitbox.transform
-		%Hitbox.reparent(socket, false)
-		%Hitbox.transform = local
-	%Hurtbox.hit_received.connect(_on_hurtbox_hit_received)
-	%Health.died.connect(_on_health_died)
+		var local: Transform3D = _hitbox.transform
+		_hitbox.reparent(socket, false)
+		_hitbox.transform = local
+	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	_health.died.connect(_on_health_died)
 	if area_state != null:
 		area_state.reset_requested.connect(_on_area_state_reset_requested)
 
@@ -56,7 +65,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	%StateMachine.physics_update(delta)
+	_state_machine.physics_update(delta)
 	move_and_slide()
 
 
@@ -71,41 +80,53 @@ func get_rng() -> RandomNumberGenerator:
 
 
 func get_events() -> AnimationEvents:
-	return %Model.get_events()
+	return _model.get_events()
 
 
 func play_anim(anim: StringName) -> void:
-	%Model.play(anim)
+	_model.play(anim)
 
 
 func model_animation_length(anim: StringName) -> float:
-	return %Model.animation_length(anim)
+	return _model.animation_length(anim)
 
 
 func activate_hitbox(attack: AttackData) -> void:
-	%Hitbox.activate(attack)
+	_hitbox.activate(attack)
 
 
 func deactivate_hitbox() -> void:
-	%Hitbox.deactivate()
+	_hitbox.deactivate()
 
 
 ## Flat distance to the target. INF when there is no target.
 func distance_to_target() -> float:
 	var t: Node3D = get_target()
-	if t == null:
-		return INF
-	var d: Vector3 = t.global_position - global_position
-	d.y = 0.0
-	return d.length()
+	return INF if t == null else _flat_distance(t.global_position, global_position)
 
 
-## The longest reach among the light attacks.
+func home_position() -> Vector3:
+	return _initial_transform.origin
+
+
+func distance_to_home() -> float:
+	return _flat_distance(home_position(), global_position)
+
+
+## True when the target is inside the influence area (flat distance to home).
+func is_target_in_influence() -> bool:
+	var t: Node3D = get_target()
+	return t != null and _flat_distance(t.global_position, home_position()) <= influence_radius
+
+
+## True when the target is close enough to detect and inside the influence area.
+func can_engage_target() -> bool:
+	return distance_to_target() <= detect_range and is_target_in_influence()
+
+
+## The longest reach among the attacks (EnemyAttack children of the Attack state).
 func max_reach() -> float:
-	var best: float = 0.0
-	for attack: AttackData in weapon.light_attacks:
-		best = maxf(best, attack.reach)
-	return best
+	return _attack_state.max_reach()
 
 
 func turn_toward(point: Vector3, delta: float) -> void:
@@ -127,26 +148,28 @@ func move_forward(speed: float, _delta: float) -> void:
 func kill() -> void:
 	if _dead or stats == null:
 		return
-	%Health.take_damage(stats.health)
+	_health.take_damage(stats.health)
 
 
 ## Called by the Dead state.
 func die() -> void:
 	_dead = true
-	%Hitbox.deactivate()
-	%LockOnPoint.remove_from_group(Groups.LOCKABLE)
+	_hitbox.deactivate()
+	_lock_on_point.remove_from_group(Groups.LOCKABLE)
 	collision_layer = 0
 	collision_mask = 0
-	%Hurtbox.set_deferred(&"monitorable", false)
+	_hurtbox.set_deferred(&"monitorable", false)
 	velocity = Vector3.ZERO
 	died.emit()
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _warn_null_exports() -> void:
 	if stats == null:
 		push_warning("EnemyBasic '%s': stats is null." % name)
-	if weapon == null:
-		push_warning("EnemyBasic '%s': weapon is null." % name)
 	if area_state == null:
 		push_warning("EnemyBasic '%s': area_state is null." % name)
 
@@ -154,16 +177,16 @@ func _warn_null_exports() -> void:
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _dead:
 		return
-	%Health.take_damage(attack.damage)
+	_health.take_damage(attack.damage)
 	if _dead:
 		return
-	if %StateMachine.current_name() != EnemyBasicStates.ATTACK:
-		%StateMachine.transition_to(EnemyBasicStates.HIT,
+	if _state_machine.current_name() != EnemyBasicStates.ATTACK:
+		_state_machine.transition_to(EnemyBasicStates.HIT,
 				{EnemyHitState.MSG_STAGGER: attack.stagger_time})
 
 
 func _on_health_died() -> void:
-	%StateMachine.transition_to(EnemyBasicStates.DEAD)
+	_state_machine.transition_to(EnemyBasicStates.DEAD)
 
 
 func _on_area_state_reset_requested() -> void:
@@ -172,7 +195,12 @@ func _on_area_state_reset_requested() -> void:
 	velocity = Vector3.ZERO
 	collision_layer = PhysicsLayers.ENEMY_BODY
 	collision_mask = PhysicsLayers.WORLD | PhysicsLayers.PLAYER_BODY | PhysicsLayers.ENEMY_BODY
-	%Hurtbox.monitorable = true
-	if not %LockOnPoint.is_in_group(Groups.LOCKABLE):
-		%LockOnPoint.add_to_group(Groups.LOCKABLE)
-	%StateMachine.transition_to(EnemyBasicStates.IDLE)
+	_hurtbox.monitorable = true
+	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
+		_lock_on_point.add_to_group(Groups.LOCKABLE)
+	_state_machine.transition_to(EnemyBasicStates.IDLE)
+
+
+func heal(amount: float) -> void:
+	if _health:
+		_health.heal(amount)
