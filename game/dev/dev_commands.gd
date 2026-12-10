@@ -6,7 +6,10 @@ extends Node
 ## `DevPlayerCommands`, `DevWorldCommands` and `DevBossCommands`; this node owns the
 ## dispatch, `help`, `exec` scripts, the `log` state and the `bug` requests.
 
+## A plain answer line; the console escapes it.
 signal printed(text: String)
+## BBCode from `ConsoleMarkup` (the `help` table).
+signal printed_rich(bbcode: String)
 ## The owner records an issue report for `note` (the raw text after `bug`).
 signal issue_requested(note: String)
 ## The owner lists the saved issue reports.
@@ -25,6 +28,8 @@ const NO_LEVEL_COMMANDS: Array[DevCommandId.Id] = [
 const HANDLER_PREFIX: String = "_cmd_"
 ## `command_help` values are "<arguments> - <description>".
 const HELP_SEPARATOR: String = " - "
+## Columns of the `help` table.
+const HELP_HEADER: PackedStringArray = ["command", "arguments", "description"]
 const CFG_DIRS: PackedStringArray = ["user://cfg", "res://game/dev/cfg"]
 const CFG_EXTENSION: String = "cfg"
 const CFG_COMMENT: String = "//"
@@ -103,11 +108,26 @@ func command_names() -> PackedStringArray:
 func usage_of(command: String) -> String:
 	if not command_help.has(command):
 		return ""
-	var parts: PackedStringArray = command_help[command].split(HELP_SEPARATOR, true, 1)
+	var parts: PackedStringArray = _help_parts(command)
 	var signature: String = command if parts[0].is_empty() else "%s %s" % [command, parts[0]]
-	if parts.size() < 2:
+	if parts[1].is_empty():
 		return signature
 	return "%s%s%s" % [signature.rpad(_signature_width()), HELP_SEPARATOR, parts[1]]
+
+
+## The `help` table (BBCode): one row per known command, in the given order.
+func help_table(commands: PackedStringArray) -> String:
+	var rows: Array[PackedStringArray] = []
+	for command: String in commands:
+		if not command_help.has(command):
+			continue
+		var parts: PackedStringArray = _help_parts(command)
+		rows.append(PackedStringArray([
+			ConsoleMarkup.color(ConsoleMarkup.escape(command), ConsoleMarkup.COLOR_ACCENT),
+			ConsoleMarkup.color(ConsoleMarkup.escape(parts[0]), ConsoleMarkup.COLOR_ARGUMENT),
+			ConsoleMarkup.escape(parts[1]),
+		]))
+	return ConsoleMarkup.table(HELP_HEADER, rows)
 
 
 ## Command ids without a handler method (built-in commands excluded).
@@ -223,11 +243,17 @@ func _boss_node() -> Boss:
 	return _level.find_child(BOSS_NODE, true, false) as Boss
 
 
+## [arguments, description] of a known command; either may be "".
+func _help_parts(command: String) -> PackedStringArray:
+	var parts: PackedStringArray = command_help[command].split(HELP_SEPARATOR, true, 1)
+	var description: String = parts[1].strip_edges() if parts.size() > 1 else ""
+	return PackedStringArray([parts[0].strip_edges(), description])
+
+
 func _signature_width() -> int:
 	var width: int = 0
 	for command: String in command_help:
-		var arguments: String = command_help[command].split(HELP_SEPARATOR, true, 1)[0]
-		width = maxi(width, command.length() + 1 + arguments.length())
+		width = maxi(width, command.length() + 1 + _help_parts(command)[0].length())
 	return width
 
 
@@ -235,13 +261,14 @@ func _signature_width() -> int:
 
 
 func _cmd_help(arguments: PackedStringArray) -> PackedStringArray:
-	if arguments.is_empty():
-		var lines: PackedStringArray = PackedStringArray()
-		for command: String in command_names():
-			lines.append(usage_of(command))
-		return lines
-	var usage: String = usage_of(arguments[0].to_lower())
-	return PackedStringArray([usage if not usage.is_empty() else "help: no command '%s'" % arguments[0]])
+	var commands: PackedStringArray = command_names()
+	if not arguments.is_empty():
+		var command: String = arguments[0].to_lower()
+		if not command_help.has(command):
+			return PackedStringArray(["help: no command '%s'" % arguments[0]])
+		commands = PackedStringArray([command])
+	printed_rich.emit(help_table(commands))
+	return PackedStringArray()
 
 
 func _cmd_exec(arguments: PackedStringArray) -> PackedStringArray:

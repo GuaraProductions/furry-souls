@@ -14,6 +14,7 @@ func _ready() -> void:
 	_console.set_completions(_commands.command_names(), _commands.argument_words, _commands.usage_of)
 	_console.command_submitted.connect(_commands.execute)
 	_commands.printed.connect(_console.print_line)
+	_commands.printed_rich.connect(_console.print_markup)
 	_commands.issue_requested.connect(_on_commands_issue_requested)
 	_commands.issues_listed.connect(_on_commands_issues_listed)
 	GameLogger.entry_logged.connect(_on_game_logger_entry_logged)
@@ -42,4 +43,4 @@ func _on_commands_issues_listed() -> void:
 
 func _on_game_logger_entry_logged(entry: LogEntry) -> void:
 	if _commands.shows_entry(entry):
-		_console.print_line(entry.format())
+		_console.print_markup(ConsoleMarkup.log_entry(entry))

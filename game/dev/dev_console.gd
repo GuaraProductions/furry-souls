@@ -20,8 +20,6 @@ const RECENT_LIMIT: int = 20
 const PROMPT: String = "] "
 ## Suggestion rows shown at once; the rest is counted.
 const MAX_SUGGESTIONS: int = 10
-const COLOR_SELECTED: String = "#ffd27a"
-const COLOR_DIM: String = "#8a8a8a"
 const NO_SELECTION: int = -1
 const HEADLESS_DISPLAY: String = "headless"
 
@@ -149,8 +147,19 @@ func close() -> void:
 
 
 func print_line(text: String) -> void:
-	_log.add_text(text)
+	## Plain text: escaped, with the "<command>: " prefix highlighted.
+	print_markup(ConsoleMarkup.line(text))
+
+
+func print_markup(bbcode: String) -> void:
+	## BBCode from `ConsoleMarkup` (tables, colors). Escape plain parts first.
+	_log.append_text(bbcode)
 	_log.newline()
+
+
+func log_text() -> String:
+	## The log without BBCode tags.
+	return _log.get_parsed_text()
 
 
 func set_line(text: String) -> void:
@@ -239,12 +248,11 @@ func _draw_suggestions() -> void:
 		for index: int in mini(_suggestions.size(), MAX_SUGGESTIONS):
 			rows.append(_row(index))
 		if _suggestions.size() > MAX_SUGGESTIONS:
-			rows.append("[color=%s]... %d more (keep typing)[/color]" % [
-				COLOR_DIM, _suggestions.size() - MAX_SUGGESTIONS,
-			])
+			var more: String = "... %d more (keep typing)" % (_suggestions.size() - MAX_SUGGESTIONS)
+			rows.append(ConsoleMarkup.color(more, ConsoleMarkup.COLOR_DIM))
 	var usage := _usage_of(ConsoleCommandParser.command_name(_line.text))
 	if rows.is_empty() and not usage.is_empty():
-		rows.append("[color=%s]%s[/color]" % [COLOR_DIM, _escaped(usage)])
+		rows.append(ConsoleMarkup.color(ConsoleMarkup.escape(usage), ConsoleMarkup.COLOR_DIM))
 	_suggest_text.text = "\n".join(rows)
 	_suggest_box.visible = _open and not rows.is_empty()
 
@@ -256,15 +264,11 @@ func _usage_of(command: String) -> String:
 
 
 func _row(index: int) -> String:
-	var word := _escaped(_suggestions[index])
+	## Entity names may carry `[`; escape them so BBCode does not read a tag.
+	var word := ConsoleMarkup.escape(_suggestions[index])
 	if index == _selected:
-		return "[color=%s]> %s[/color]" % [COLOR_SELECTED, word]
+		return ConsoleMarkup.color("> " + word, ConsoleMarkup.COLOR_SELECTED)
 	return "  " + word
-
-
-static func _escaped(text: String) -> String:
-	## Entity names may carry `[`; BBCode would read it as a tag.
-	return text.replace("[", "[lb]")
 
 
 func _on_input_text_submitted(text: String) -> void:
@@ -278,7 +282,7 @@ func submit(text: String) -> void:
 	var line := text.strip_edges()
 	if line.is_empty():
 		return
-	print_line(PROMPT + line)
+	print_markup(ConsoleMarkup.echo(PROMPT + line))
 	if _history.is_empty() or _history[-1] != line:
 		_history.append(line)
 		if _history.size() > HISTORY_LIMIT:

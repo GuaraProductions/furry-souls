@@ -165,3 +165,16 @@ func test_console_key_and_escape_are_consumed() -> void:
 	console._input(key)
 	assert_false(console.is_open())
 	console.close()
+
+
+func test_print_line_shows_brackets_as_text() -> void:
+	var console := _make_console()
+	console.print_line("find: [boss] at 1 2 3")
+	assert_string_contains(console.log_text(), "find: [boss] at 1 2 3")
+
+
+func test_print_markup_renders_tags() -> void:
+	var console := _make_console()
+	console.print_markup(ConsoleMarkup.color("red text", ConsoleMarkup.COLOR_ERROR))
+	assert_string_contains(console.log_text(), "red text")
+	assert_false(console.log_text().contains("[color"))

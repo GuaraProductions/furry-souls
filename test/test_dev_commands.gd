@@ -4,27 +4,45 @@ extends GutBaseTest
 
 const DEV_TOOLS_SCENE: String = "uid://bdevt00ls1scn"
 const COMMANDS_NODE: NodePath = ^"Commands"
+const RECORDER_NODE: NodePath = ^"IssueRecorder"
+## The `bug` test reaches the real IssueRecorder: keep its reports out of res://reports.
+const ISSUES_DIR: String = "user://test_dev_commands_issues"
 
 var _commands: DevCommands
 var _printed: PackedStringArray = PackedStringArray()
+var _rich: PackedStringArray = PackedStringArray()
 var _notes: PackedStringArray = PackedStringArray()
 var _listed: int = 0
 
 
 func before_each() -> void:
 	var tools: DevTools = (load(DEV_TOOLS_SCENE) as PackedScene).instantiate() as DevTools
+	(tools.get_node(RECORDER_NODE) as IssueRecorder).output_dir = ISSUES_DIR
 	add_child_autofree(tools)
 	_commands = tools.get_node(COMMANDS_NODE) as DevCommands
 	_printed = PackedStringArray()
+	_rich = PackedStringArray()
 	_notes = PackedStringArray()
 	_listed = 0
 	_commands.printed.connect(func(text: String) -> void: _printed.append(text))
+	_commands.printed_rich.connect(func(bbcode: String) -> void: _rich.append(bbcode))
 	_commands.issue_requested.connect(func(note: String) -> void: _notes.append(note))
 	_commands.issues_listed.connect(func() -> void: _listed += 1)
 
 
 func after_each() -> void:
 	GameLogger.reset_levels()
+	_clean_issues()
+
+
+func _clean_issues() -> void:
+	if not DirAccess.dir_exists_absolute(ISSUES_DIR):
+		return
+	for folder: String in DirAccess.get_directories_at(ISSUES_DIR):
+		var path: String = ISSUES_DIR.path_join(folder)
+		for file: String in DirAccess.get_files_at(path):
+			DirAccess.remove_absolute(path.path_join(file))
+		DirAccess.remove_absolute(path)
 
 
 func test_unknown_command_is_reported() -> void:
@@ -39,9 +57,12 @@ func test_level_commands_refuse_without_a_level() -> void:
 
 func test_help_explains_one_command() -> void:
 	_commands.execute("help goto")
-	assert_eq(_printed[0], _commands.usage_of("goto"))
+	assert_eq(_rich, PackedStringArray([_commands.help_table(PackedStringArray(["goto"]))]))
+	assert_string_contains(_rich[0], "goto")
+	assert_string_contains(_rich[0], "teleport")
+	assert_false(_rich[0].contains("heal"))
 	_commands.execute("help nothing")
-	assert_string_contains(_printed[1], "no command")
+	assert_string_contains(_printed[0], "no command")
 
 
 func test_bug_sends_the_raw_note() -> void:
@@ -94,9 +115,19 @@ func test_usage_aligns_the_descriptions() -> void:
 	assert_eq(_commands.usage_of("nothing"), "")
 
 
-func test_help_lists_every_command() -> void:
+func test_help_prints_one_table_with_every_command() -> void:
 	_commands.execute("help")
-	assert_eq(_printed.size(), _commands.command_names().size())
+	assert_eq(_printed.size(), 0)
+	assert_eq(_rich.size(), 1)
+	assert_string_contains(_rich[0], "[table=%d]" % DevCommands.HELP_HEADER.size())
+	for command: String in _commands.command_names():
+		assert_string_contains(_rich[0], "]%s[" % command)
+
+
+func test_help_table_escapes_brackets_in_the_help_text() -> void:
+	## "[cmd]" in the help of `help` must show as text, not as a tag.
+	var table: String = _commands.help_table(PackedStringArray(["help"]))
+	assert_string_contains(table, "[lb]cmd]")
 
 
 func test_committed_cfg_scripts_use_only_known_commands() -> void:
