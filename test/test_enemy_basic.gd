@@ -205,6 +205,26 @@ func test_kill_makes_the_enemy_die_once() -> void:
 	assert_signal_emit_count(_enemy, "died", 1)
 
 
+func test_dead_enemy_stops_physics() -> void:
+	_attack.damage = 100.0
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.DEAD)
+	assert_false(_enemy.is_physics_processing())
+
+
+func test_kill_hides_the_enemy() -> void:
+	_enemy.kill()
+	assert_false(_enemy.visible)
+	assert_false(_enemy.is_physics_processing())
+
+
+func test_reset_after_kill_shows_enemy_and_restarts_physics() -> void:
+	_enemy.kill()
+	_area.request_reset()
+	assert_true(_enemy.visible)
+	assert_true(_enemy.is_physics_processing())
+
+
 func test_idle_ignores_target_outside_influence() -> void:
 	_enemy.influence_radius = 4.0
 	_target.global_position = Vector3(5.0, 0.0, 0.0)

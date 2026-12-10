@@ -145,15 +145,19 @@ func move_forward(speed: float, _delta: float) -> void:
 
 
 ## Kills the enemy at once (fell off the map). Does nothing when already dead.
+## The body is out of the map, so it is hidden until the area reset.
 func kill() -> void:
 	if _dead or stats == null:
 		return
 	_health.take_damage(stats.health)
+	visible = false
 
 
-## Called by the Dead state.
+## Called by the Dead state. The enemy is not freed: the area reset brings it back.
+## Physics stops, because a body with no collision mask falls forever.
 func die() -> void:
 	_dead = true
+	set_physics_process(false)
 	_hitbox.deactivate()
 	_lock_on_point.remove_from_group(Groups.LOCKABLE)
 	collision_layer = 0
@@ -191,6 +195,8 @@ func _on_health_died() -> void:
 
 func _on_area_state_reset_requested() -> void:
 	_dead = false
+	visible = true
+	set_physics_process(true)
 	global_transform = _initial_transform
 	velocity = Vector3.ZERO
 	collision_layer = PhysicsLayers.ENEMY_BODY
