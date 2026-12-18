@@ -6,8 +6,6 @@
 script = ExtResource("1_atk")
 animation = &"boss_combo"
 damage = 22.0
-stagger_time = 0.4
 stamina_cost = 0.0
 move_distance = 1.2
 reach = 3
-min_reach = 0

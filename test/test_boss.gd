@@ -12,6 +12,7 @@ var _close: AttackData
 var _gap: AttackData
 var _p2_close: AttackData
 var _both_far: AttackData
+var _close_node: BossAttack
 var _hit_attack: AttackData
 
 
@@ -34,6 +35,7 @@ func _set_attacks(entries: Array[Array]) -> void:
 		node.data = entry[0]
 		node.phases = entry[1]
 		attack_state.add_child(node)
+	_close_node = attack_state.get_child(0) as BossAttack
 
 
 func before_each() -> void:
@@ -91,17 +93,17 @@ func _go(state: StringName) -> void:
 
 func test_choose_attack_close_range_picks_only_close_attack() -> void:
 	for i: int in 10:
-		assert_eq(_boss.choose_attack(2.0), _close)
+		assert_eq(_boss.choose_attack(2.0).data, _close)
 
 
 func test_choose_attack_mid_range_picks_only_gap_closer() -> void:
 	for i: int in 10:
-		assert_eq(_boss.choose_attack(6.0), _gap)
+		assert_eq(_boss.choose_attack(6.0).data, _gap)
 
 
 func test_choose_attack_picks_from_the_current_phase() -> void:
 	_boss.phase = 2
-	assert_eq(_boss.choose_attack(2.0), _p2_close)
+	assert_eq(_boss.choose_attack(2.0).data, _p2_close)
 	assert_null(_boss.choose_attack(6.0))
 
 
@@ -113,16 +115,16 @@ func test_choose_attack_returns_null_when_nothing_is_in_range() -> void:
 func test_choose_attack_uses_both_when_both_are_in_range() -> void:
 	_close.reach = 9.0
 	_close.min_reach = 4.0
-	var seen: Dictionary[AttackData, bool] = {}
+	var seen: Dictionary[BossAttack, bool] = {}
 	for i: int in 40:
 		seen[_boss.choose_attack(6.0)] = true
 	assert_eq(seen.size(), 2)
 
 
 func test_attack_in_both_phases_is_chosen_in_both() -> void:
-	assert_eq(_boss.choose_attack(18.5), _both_far)
+	assert_eq(_boss.choose_attack(18.5).data, _both_far)
 	_boss.phase = 2
-	assert_eq(_boss.choose_attack(18.5), _both_far)
+	assert_eq(_boss.choose_attack(18.5).data, _both_far)
 
 
 func test_recover_time_comes_from_the_recover_state() -> void:
@@ -181,11 +183,28 @@ func test_aoe_events_drive_the_aoe_hitbox() -> void:
 	assert_false(aoe.is_active())
 
 
+func test_aoe_with_shake_radius_emits_impact_landed() -> void:
+	var attack: AttackData = AttackData.new()
+	attack.camera_shake = 0.8
+	attack.shake_radius = 15.0
+	watch_signals(_boss)
+	_boss.activate_aoe(attack)
+	assert_signal_emitted_with_parameters(_boss, "impact_landed", [_boss.global_position, attack])
+
+
+func test_aoe_without_shake_radius_emits_no_impact() -> void:
+	var attack: AttackData = AttackData.new()
+	attack.camera_shake = 0.8
+	watch_signals(_boss)
+	_boss.activate_aoe(attack)
+	assert_signal_not_emitted(_boss, "impact_landed")
+
+
 func test_single_hit_does_not_change_state() -> void:
 	_go(BossStates.CHASE)
 	_hit()
 	assert_eq(_state(), BossStates.CHASE)
-	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close})
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
 	_hit()
 	assert_eq(_state(), BossStates.ATTACK)
 	_go(BossStates.RECOVER)
@@ -290,12 +309,15 @@ func test_reset_after_victory_does_nothing() -> void:
 	assert_true(_encounter.is_defeated())
 
 
-func _start_leap() -> AttackData:
+func _start_leap() -> BossLeapAttack:
 	var leap: AttackData = _make_attack(AnimNames.BOSS_LEAP, 10.0, 4.0)
 	leap.leap_height = 3.0
+	var leap_node: BossLeapAttack = BossLeapAttack.new()
+	leap_node.data = leap
+	add_child_autofree(leap_node)
 	_target.global_position = Vector3(0.0, 0.0, -8.0)
-	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: leap})
-	return leap
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: leap_node})
+	return leap_node
 
 
 func test_leap_takes_off_toward_the_target_and_stops_on_impact() -> void:
@@ -314,7 +336,7 @@ func test_leap_takes_off_toward_the_target_and_stops_on_impact() -> void:
 
 
 func test_takeoff_does_nothing_for_an_attack_that_is_not_a_leap() -> void:
-	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close})
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
 	_boss.get_events().takeoff()
 	assert_eq(_boss.velocity.y, 0.0)
 
@@ -332,7 +354,7 @@ func test_attack_ids_are_the_names_of_the_boss_attack_children() -> void:
 func test_find_attack_returns_the_data_of_the_named_child() -> void:
 	_name_first_attack("Smash")
 	var state: BossAttackState = _boss.get_node("StateMachine/Attack")
-	assert_eq(state.find_attack("Smash"), _close)
+	assert_eq(state.find_attack("Smash").data, _close)
 	assert_null(state.find_attack("Missing"))
 
 

@@ -2,6 +2,7 @@ class_name DevBossCommands
 extends RefCounted
 ## Console command `boss`: start the encounter, jump to phase 2, set health, force an attack.
 
+#region Constants & Signals
 ## Subcommands of `boss`. The typed name is the key in lower case.
 enum Sub { START, PHASE, HP, ATTACK }
 
@@ -9,8 +10,10 @@ const USAGE: String = "boss: usage: boss start | phase 2 | hp <n> | attack <id>"
 const PHASE_TWO: String = "2"
 ## Health below the phase 2 threshold, so rounding cannot leave the boss in phase 1.
 const PHASE_MARGIN: float = 1.0
+#endregion
 
 
+#region Static Helpers
 ## Every subcommand name, in enum order (Tab words).
 static func subcommand_names() -> PackedStringArray:
 	var names: PackedStringArray = PackedStringArray()
@@ -94,3 +97,4 @@ static func fight_error(boss: Boss) -> String:
 
 static func status_name(boss: Boss) -> String:
 	return String(BossEncounter.Status.keys()[boss.encounter.status]).to_lower()
+#endregion

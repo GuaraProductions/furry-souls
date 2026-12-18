@@ -4,6 +4,7 @@ extends RefCounted
 ## every group is empty when its source is null, so a report can be written from
 ## a half-loaded game.
 
+#region Constants & Signals
 const MAX_SLUG: int = 40
 const EMPTY_SLUG: String = "note"
 const ID_DIGITS: int = 4
@@ -39,8 +40,10 @@ const KEY_PHASE: String = "phase"
 const KEY_POSTURE: String = "posture"
 const KEY_ENCOUNTER: String = "encounter"
 const KEY_NAME: String = "name"
+#endregion
 
 
+#region Static Helpers
 static func slug(note: String) -> String:
 	## Lower-case letters and digits; other runs become one dash.
 	var out: String = ""
@@ -139,3 +142,4 @@ static func build(context: Dictionary) -> Dictionary:
 		KEY_LOG: context.get(KEY_LOG, PackedStringArray()),
 		KEY_SCREENSHOT: context.get(KEY_SCREENSHOT),
 	}
+#endregion

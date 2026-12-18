@@ -31,6 +31,8 @@ const KNOCKDOWN: StringName = &"knockdown"
 # Basic enemy only.
 const ENEMY_ATTACK_A: StringName = &"enemy_attack_a"
 const ENEMY_ATTACK_B: StringName = &"enemy_attack_b"
+const ENEMY_ATTACK_COMBO: StringName = &"enemy_attack_combo"
+const ENEMY_ATTACK_LUNGE: StringName = &"enemy_attack_lunge"
 
 # Boss only. Phase 1.
 const BOSS_OVERHEAD: StringName = &"boss_overhead"
@@ -52,6 +54,7 @@ const PLAYER_ANIMATIONS: Array[StringName] = [
 
 const ENEMY_BASIC_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, HIT, DEATH, ENEMY_ATTACK_A, ENEMY_ATTACK_B,
+	ENEMY_ATTACK_COMBO, ENEMY_ATTACK_LUNGE,
 ]
 
 const BOSS_ANIMATIONS: Array[StringName] = [

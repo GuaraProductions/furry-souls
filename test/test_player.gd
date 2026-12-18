@@ -329,6 +329,30 @@ func test_hit_with_camera_shake_shakes_the_camera() -> void:
 	assert_true(_player.camera.is_processing())
 
 
+func test_hit_by_area_shake_attack_does_not_add_a_hit_shake() -> void:
+	var attack: AttackData = _attack(15.0)
+	attack.camera_shake = 0.8
+	attack.shake_radius = 15.0
+	_player.hurtbox.receive_hit(attack, _attacker)
+	assert_false(_player.camera.is_processing())
+
+
+func test_feel_impact_near_shakes_the_camera() -> void:
+	var attack: AttackData = _attack(15.0)
+	attack.camera_shake = 0.8
+	attack.shake_radius = 15.0
+	_player.feel_impact(_player.global_position + Vector3(5.0, 0.0, 0.0), attack)
+	assert_true(_player.camera.is_processing())
+
+
+func test_feel_impact_far_does_not_shake() -> void:
+	var attack: AttackData = _attack(15.0)
+	attack.camera_shake = 0.8
+	attack.shake_radius = 15.0
+	_player.feel_impact(_player.global_position + Vector3(30.0, 0.0, 0.0), attack)
+	assert_false(_player.camera.is_processing())
+
+
 func test_hit_without_camera_shake_does_not_shake() -> void:
 	_hit(15.0)
 	assert_false(_player.camera.is_processing())

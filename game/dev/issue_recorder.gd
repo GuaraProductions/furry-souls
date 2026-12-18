@@ -3,6 +3,7 @@ extends Node
 ## Writes one bug report (note, state, screenshot, log) under `reports/issues`.
 ## The `bug` console command asks Main to call `record`; an agent fixes the issue later.
 
+#region Constants & Signals
 const REPORTS_DIR: String = "res://reports/issues"
 const FALLBACK_DIR: String = "user://issues"
 const REPORT_FILE: String = "issue.json"
@@ -13,16 +14,24 @@ const EDITOR_FEATURE: String = "editor"
 const LOG_LINES: int = 50
 const NOTE_PREVIEW: int = 60
 const JSON_INDENT: String = "\t"
+#endregion
 
+#region Exports
 @export var output_dir: String = ""
+#endregion
 
+#region State
 var _level: Node = null
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
+#endregion
 
 
+#region Public API
 func bind(level: Node) -> void:
 	_level = level
 
@@ -76,8 +85,10 @@ func list() -> PackedStringArray:
 			])
 	lines.insert(0, "bugs: %d recorded in %s" % [lines.size(), root])
 	return lines
+#endregion
 
 
+#region Helpers
 func _context(
 		id: int, note: String, console_lines: PackedStringArray, screenshot: Variant,
 ) -> Dictionary:
@@ -114,3 +125,4 @@ func _write_gdignore(root: String) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.close()
+#endregion

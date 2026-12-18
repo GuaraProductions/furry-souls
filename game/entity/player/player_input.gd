@@ -3,6 +3,7 @@ extends RefCounted
 ## Input state of the player: held keys, dodge timing and the input buffer.
 ## The Player feeds it with events and time. The states read it.
 
+#region State
 var buffer: InputBuffer = InputBuffer.new()
 var dodge_down: bool = false
 var dodge_time: float = 0.0
@@ -11,14 +12,18 @@ var _controls: PlayerControls
 var _sprint_hold_time: float
 var _buffer_window: float
 var _block_held: bool = false
+#endregion
 
 
+#region Lifecycle
 func _init(controls: PlayerControls, sprint_hold_time: float, buffer_window: float) -> void:
 	_controls = controls
 	_sprint_hold_time = sprint_hold_time
 	_buffer_window = buffer_window
+#endregion
 
 
+#region Public API
 func tick(delta: float) -> void:
 	if dodge_down:
 		dodge_time += delta
@@ -89,7 +94,10 @@ func reset() -> void:
 	dodge_time = 0.0
 	_block_held = false
 	buffer.clear()
+#endregion
 
 
+#region Helpers
 func _now() -> float:
 	return Time.get_ticks_msec() * 0.001
+#endregion

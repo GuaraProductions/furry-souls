@@ -45,3 +45,27 @@ func test_available_needs_phase_and_range() -> void:
 func test_available_is_false_without_data() -> void:
 	_attack.data = null
 	assert_false(_attack.is_available(1, 3.0))
+
+
+func test_gap_closer_turns_during_windup_then_moves_forward() -> void:
+	var boss: Boss = double(Boss).new()
+	var target: Node3D = Node3D.new()
+	add_child_autofree(target)
+	target.global_position = Vector3(0.0, 0.0, -6.0)
+	stub(boss, "model_animation_length").to_return(1.0)
+	stub(boss, "get_target").to_return(target)
+	stub(boss, "distance_to_target").to_return(6.0)
+	var gap: BossGapCloserAttack = BossGapCloserAttack.new()
+	gap.data = AttackData.new()
+	gap.data.animation = AnimNames.BOSS_DASH
+	gap.data.move_distance = 4.0
+	gap.turn_time = 0.4
+	gap.stop_distance = 1.5
+	add_child_autofree(gap)
+	gap.begin(boss)
+	gap.physics_update(boss, 0.2)
+	assert_called(boss, "turn_toward")
+	assert_not_called(boss, "move_forward")
+	gap.physics_update(boss, 0.3)
+	assert_called(boss, "move_forward")
+	boss.free()

@@ -6,6 +6,7 @@ extends Node
 ## `DevPlayerCommands`, `DevWorldCommands` and `DevBossCommands`; this node owns the
 ## dispatch, `help`, `exec` scripts, the `log` state and the `bug` requests.
 
+#region Constants & Signals
 ## A plain answer line; the console escapes it.
 signal printed(text: String)
 ## BBCode from `ConsoleMarkup` (the `help` table).
@@ -40,18 +41,24 @@ const LOG_TAIL: String = "tail"
 const ISSUE_USAGE: String = "bug: usage: bug <note>"
 const NO_LEVEL: String = "%s: no level (start the game first)"
 const SPACE: String = " "
+#endregion
 
+#region Exports
 ## The one list of commands: name -> "<arguments> - <description>".
 ## To add a command, add an entry here and a `_cmd_<name>` method.
 @export var command_help: Dictionary[String, String] = {}
+#endregion
 
+#region State
 var _level: AreaPrincipal = null
 ## Log categories the console shows (set with `log`).
 var _shown: Array[StringName] = []
 var _frozen: bool = false
 var _exec_depth: int = 0
+#endregion
 
 
+#region Static Helpers
 static func raw_tail(line: String) -> String:
 	## The text after the command word, as typed; only its edges are stripped.
 	var text: String = line.strip_edges(true, false)
@@ -85,8 +92,10 @@ static func read_cfg(cfg_name: String) -> PackedStringArray:
 				lines.append(line)
 		return lines
 	return lines
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	for command: String in missing_handlers():
@@ -95,8 +104,10 @@ func _ready() -> void:
 		push_warning("DevCommands: %s%s is not a DevCommandId." % [HANDLER_PREFIX, command])
 	for command: String in help_mismatches():
 		push_warning("DevCommands: '%s' is in DevCommandId or command_help, not both." % command)
+#endregion
 
 
+#region Public API
 ## Every command name, sorted.
 func command_names() -> PackedStringArray:
 	var names: PackedStringArray = PackedStringArray(command_help.keys())
@@ -219,8 +230,10 @@ func execute(line: String) -> void:
 	var lines: PackedStringArray = call(HANDLER_PREFIX + command, ConsoleCommandParser.arguments(line))
 	for text: String in lines:
 		printed.emit(text)
+#endregion
 
 
+#region Helpers
 ## `clear` (the console handles it), `bug` and `bugs`.
 func _run_built_in(id: DevCommandId.Id, line: String) -> void:
 	if id == DevCommandId.Id.CLEAR:
@@ -360,3 +373,4 @@ func _cmd_sethp(arguments: PackedStringArray) -> PackedStringArray:
 
 func _cmd_setstamina(arguments: PackedStringArray) -> PackedStringArray:
 	return DevPlayerCommands.setstamina(_player(), arguments)
+#endregion

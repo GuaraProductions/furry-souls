@@ -12,7 +12,7 @@ func physics_update(delta: float) -> void:
 	if target == null:
 		return
 	boss.turn_toward(target.global_position, delta)
-	var attack: AttackData = boss.choose_attack(boss.distance_to_target())
+	var attack: BossAttack = boss.choose_attack(boss.distance_to_target())
 	if attack != null:
 		request(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
 		return

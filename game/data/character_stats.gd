@@ -3,6 +3,7 @@ extends Resource
 ## Values of one character. The maximums are exported. The current state is not exported.
 ## Each character has its own .tres file. Two characters on the same .tres share the state.
 
+#region Exports
 @export_group("Health")
 @export_range(1.0, 1000.0, 1.0) var max_health: float = 100.0
 
@@ -24,7 +25,9 @@ extends Resource
 @export_range(0.0, 20.0, 0.1) var sprint_speed: float = 6.5
 @export_range(0.0, 20.0, 0.1) var heal_walk_speed: float = 1.2
 @export_range(0.0, 10.0, 0.1) var roll_distance: float = 3.5
+#endregion
 
+#region State
 ## Current health. HealthComponent writes it. The setter clamps and emits `changed`.
 var health: float = 0.0:
 	set(value):
@@ -42,8 +45,10 @@ var flask_charges: int = 0:
 	set(value):
 		flask_charges = clampi(value, 0, flask_max)
 		emit_changed()
+#endregion
 
 
+#region Public API
 ## Sets health and flask charges to the maximum.
 func reset_health() -> void:
 	health = max_health
@@ -57,3 +62,4 @@ func reset_stamina() -> void:
 
 func is_dead() -> bool:
 	return health <= 0.0
+#endregion

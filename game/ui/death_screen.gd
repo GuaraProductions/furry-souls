@@ -2,13 +2,16 @@ class_name DeathScreen
 extends CanvasLayer
 ## "VOCÊ MORREU" screen. Plays the DeathSequence with visuals. No input skips it.
 
+#region Constants & Signals
 ## Emitted when the respawn phase starts. The owner resets the area here.
 signal reset_point_reached
 ## Emitted when the screen is done and hidden again.
 signal sequence_finished
 
 const GRAYSCALE_PARAM: StringName = &"amount"
+#endregion
 
+#region Exports
 @export_group("Times (seconds)")
 @export_range(0.0, 10.0, 0.1) var dying_time: float = 2.0
 @export_range(0.0, 10.0, 0.1) var grayscale_time: float = 1.0
@@ -16,15 +19,19 @@ const GRAYSCALE_PARAM: StringName = &"amount"
 @export_range(0.0, 10.0, 0.1) var hold_time: float = 3.0
 @export_range(0.0, 10.0, 0.1) var fade_out_time: float = 1.0
 @export_range(0.0, 10.0, 0.1) var respawn_time: float = 1.0
+#endregion
 
+#region State
 var _sequence: DeathSequence = DeathSequence.new()
 
 @onready var _grayscale: ColorRect = %Grayscale
 @onready var _band: Control = %Band
 @onready var _title: Label = %Title
 @onready var _fade: ColorRect = %Fade
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	_sequence.phase_changed.connect(_on_sequence_phase_changed)
 	_sequence.reset_point_reached.connect(_on_sequence_reset_point_reached)
@@ -37,8 +44,10 @@ func _process(delta: float) -> void:
 	_sequence.advance(delta)
 	if _sequence.is_running():
 		_apply_visuals()
+#endregion
 
 
+#region Public API
 ## Starts the sequence from the beginning.
 func start() -> void:
 	_sequence.set_duration(DeathSequence.Phase.DYING, dying_time)
@@ -55,8 +64,10 @@ func start() -> void:
 
 func is_playing() -> bool:
 	return _sequence.is_running()
+#endregion
 
 
+#region Helpers
 func _apply_visuals() -> void:
 	var progress: float = _sequence.phase_progress()
 	match _sequence.phase:
@@ -94,8 +105,10 @@ func _hide_all() -> void:
 	_band.modulate.a = 0.0
 	_title.modulate.a = 0.0
 	_fade.color.a = 0.0
+#endregion
 
 
+#region Signal Handlers
 func _on_sequence_phase_changed(phase: DeathSequence.Phase) -> void:
 	if phase == DeathSequence.Phase.RESPAWN:
 		# The black layer covers the screen here, so the colored effects go away.
@@ -114,3 +127,4 @@ func _on_sequence_sequence_finished() -> void:
 	visible = false
 	set_process(false)
 	sequence_finished.emit()
+#endregion

@@ -36,6 +36,17 @@ func test_lock_turns_toward_target() -> void:
 	assert_eq(_cam.yaw, before)
 
 
+func test_shake_at_inside_radius_shakes_less_with_distance() -> void:
+	_cam.shake_at(Vector3(5.0, 0.0, 0.0), 1.0, 10.0)
+	assert_true(_cam.is_processing())
+	assert_almost_eq(_cam._shake.trauma, 0.5, 0.0001)
+
+
+func test_shake_at_outside_radius_does_not_shake() -> void:
+	_cam.shake_at(Vector3(11.0, 0.0, 0.0), 1.0, 10.0)
+	assert_false(_cam.is_processing())
+
+
 func test_shake_runs_until_it_decays_then_restores_the_offset() -> void:
 	var camera: Camera3D = _cam.get_camera()
 	_cam.shake(1.0)

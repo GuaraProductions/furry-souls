@@ -3,6 +3,7 @@ extends Resource
 ## Names of the InputMap actions. Consumers receive this resource with @export
 ## and never write an action name as a literal string.
 
+#region Exports
 @export_group("Movement")
 @export var move_forward: StringName = &"move_forward"
 @export var move_back: StringName = &"move_back"
@@ -32,8 +33,10 @@ extends Resource
 @export var quit_debug: StringName = &"quit_debug"
 ## Backquote (physical key left of 1). Opens the developer console.
 @export var dev_console: StringName = &"dev_console"
+#endregion
 
 
+#region Public API
 ## Returns every action name in this resource.
 func all_actions() -> Array[StringName]:
 	return [
@@ -50,3 +53,4 @@ func missing_actions() -> Array[StringName]:
 		if not InputMap.has_action(action):
 			missing.append(action)
 	return missing
+#endregion

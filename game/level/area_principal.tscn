@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" uid="uid://bxgqkkryaqyqx" path="res://game/entity/player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://d3gui7ssa02pr" path="res://game/entity/enemy_basic/enemy_basic.tscn" id="6_enemy"]
 [ext_resource type="Resource" uid="uid://lcsjw5wvtibs" path="res://game/data/enemy_basic/enemy_basic_02_stats.tres" id="8_es2"]
-[ext_resource type="PackedScene" path="res://game/system/checkpoint/kill_zone.tscn" id="9_kz"]
+[ext_resource type="PackedScene" uid="uid://d1k70qm4w8n2r" path="res://game/system/checkpoint/kill_zone.tscn" id="9_kz"]
 [ext_resource type="Resource" uid="uid://b2bnc0unt3r4m" path="res://game/data/boss/boss_encounter.tres" id="13_enc"]
-[ext_resource type="PackedScene" uid="uid://fogg4t3m2k1ab" path="res://game/entity/fog_gate/fog_gate.tscn" id="14_fog"]
-[ext_resource type="PackedScene" uid="uid://bsbs6k3m9q2vz" path="res://game/entity/boss/boss.tscn" id="15_boss"]
+[ext_resource type="PackedScene" uid="uid://bs1ljr6eid5ij" path="res://game/entity/fog_gate/fog_gate.tscn" id="14_fog"]
+[ext_resource type="PackedScene" uid="uid://bsbs6k3naq2v0" path="res://game/entity/boss/boss.tscn" id="15_boss"]
 [ext_resource type="PackedScene" uid="uid://bvictory7scr1" path="res://game/ui/victory_screen.tscn" id="16_vic"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
@@ -35,11 +35,14 @@ albedo_color = Color(0.55, 0.5, 0.42, 1)
 [sub_resource type="StandardMaterial3D" id="Mat_arena"]
 albedo_color = Color(0.4, 0.34, 0.36, 1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_psdw4"]
+size = Vector3(4, 3, 1.2766602)
+
 [node name="AreaPrincipal" type="Node3D" unique_id=1387207387]
 script = ExtResource("1_lvl")
-encounter = ExtResource("13_enc")
 area_state = ExtResource("3_as")
 controls = ExtResource("4_ctl")
+encounter = ExtResource("13_enc")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1272267807]
 environment = SubResource("Env_1")
@@ -87,10 +90,10 @@ size = Vector3(14, 10, 14)
 material = SubResource("Mat_zone")
 
 [node name="portao" type="CSGBox3D" parent="Zones" unique_id=87210270]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5.5, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.713257, 5.5, 12)
 use_collision = true
 collision_mask = 0
-size = Vector3(4, 13, 4)
+size = Vector3(4.5734863, 13, 4)
 material = SubResource("Mat_zone")
 
 [node name="rampa1" type="CSGPolygon3D" parent="Zones" unique_id=264614136]
@@ -134,24 +137,24 @@ height = 13.0
 sides = 48
 material = SubResource("Mat_arena")
 
-[node name="arena_wall" type="CSGCombiner3D" parent="Zones"]
+[node name="arena_wall" type="CSGCombiner3D" parent="Zones" unique_id=1650929538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 13.5, 12)
 use_collision = true
 collision_mask = 0
 
-[node name="Ring" type="CSGCylinder3D" parent="Zones/arena_wall"]
+[node name="Ring" type="CSGCylinder3D" parent="Zones/arena_wall" unique_id=1343555012]
 radius = 9.4
 height = 3.0
 sides = 48
 material = SubResource("Mat_arena")
 
-[node name="Inside" type="CSGCylinder3D" parent="Zones/arena_wall"]
+[node name="Inside" type="CSGCylinder3D" parent="Zones/arena_wall" unique_id=92100700]
 operation = 2
 radius = 9.0
 height = 3.2
 sides = 48
 
-[node name="GateOpening" type="CSGBox3D" parent="Zones/arena_wall"]
+[node name="GateOpening" type="CSGBox3D" parent="Zones/arena_wall" unique_id=193256839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 0)
 operation = 2
 size = Vector3(1.5, 3.2, 4)
@@ -163,13 +166,13 @@ size = Vector3(104, 2, 80)
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=693699851]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.1, 32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.44064, 12.575228, 11.099133)
 script = ExtResource("2_rp")
 area_state = ExtResource("3_as")
 
 [node name="Player" parent="." unique_id=231413918 instance=ExtResource("5_player")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.1, 32)
+transform = Transform3D(1, 3.9799368e-05, 6.795113e-05, -3.9799368e-05, 1, -5.758856e-05, -6.795113e-05, 5.758856e-05, 1, 11, 0.1, 32)
 
 [node name="EnemyB1" parent="." unique_id=1204570372 instance=ExtResource("6_enemy")]
 unique_name_in_owner = true
@@ -192,17 +195,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 12, 12)
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 12, 12)
 
-[node name="FogGate" parent="." instance=ExtResource("14_fog")]
+[node name="FogGate" parent="." unique_id=1633325963 instance=ExtResource("14_fog")]
 unique_name_in_owner = true
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.2, 12, 12)
 encounter = ExtResource("13_enc")
 area_state = ExtResource("3_as")
 
-[node name="Boss" parent="." instance=ExtResource("15_boss")]
+[node name="Shape" parent="FogGate/Wall" parent_id_path=PackedInt32Array(1633325963, 1656218833) index="0" unique_id=2093004967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.4383297)
+shape = SubResource("BoxShape3D_psdw4")
+
+[node name="Boss" parent="." unique_id=459390763 instance=ExtResource("15_boss")]
 unique_name_in_owner = true
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 12, 12)
-encounter = ExtResource("13_enc")
-area_state = ExtResource("3_as")
 
-[node name="VictoryScreen" parent="." instance=ExtResource("16_vic")]
+[node name="VictoryScreen" parent="." unique_id=569101385 instance=ExtResource("16_vic")]
 unique_name_in_owner = true
+
+[editable path="FogGate"]

@@ -7,6 +7,7 @@ extends CanvasLayer
 ## line and prints the answer back with `print_line`. While typing, the words
 ## the last token can become are listed under the input line.
 
+#region Constants & Signals
 signal command_submitted(line: String)
 signal open_changed(open: bool)
 
@@ -22,13 +23,17 @@ const PROMPT: String = "] "
 const MAX_SUGGESTIONS: int = 10
 const NO_SELECTION: int = -1
 const HEADLESS_DISPLAY: String = "headless"
+#endregion
 
+#region Exports
 @export_group("Console")
 ## Provides the console key ("dev_console").
 @export var controls: PlayerControls
 ## A shipped export has no console unless this is set.
 @export var enabled_in_release: bool = false
+#endregion
 
+#region State
 @onready var _panel: Control = %Panel
 @onready var _log: RichTextLabel = %Log
 @onready var _line: LineEdit = %Input
@@ -52,8 +57,10 @@ var _words: Dictionary[String, PackedStringArray] = {}
 var _suggestions: PackedStringArray = PackedStringArray()
 var _selected: int = NO_SELECTION
 var _frame_on_open: Image = null
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	if controls == null:
@@ -68,6 +75,27 @@ func _ready() -> void:
 	_line.text_changed.connect(_on_input_text_changed)
 
 
+func _input(event: InputEvent) -> void:
+	if not _enabled:
+		return
+	if controls != null and event.is_action_pressed(controls.dev_console):
+		if _open:
+			close()
+		else:
+			open()
+		get_viewport().set_input_as_handled()
+		return
+	if not _open:
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed:
+		return
+	if _handle_key(key):
+		get_viewport().set_input_as_handled()
+#endregion
+
+
+#region Public API
 func set_enabled(enabled: bool) -> void:
 	## A disabled console ignores its key (another host owns the console).
 	if not enabled:
@@ -107,13 +135,6 @@ func line_text() -> String:
 func frame_on_open() -> Image:
 	## The frame the player saw before the console covered it; null headless.
 	return _frame_on_open
-
-
-func _capture_frame() -> Image:
-	if DisplayServer.get_name() == HEADLESS_DISPLAY:
-		return null
-	var texture := get_viewport().get_texture()
-	return null if texture == null else texture.get_image()
 
 
 func open() -> void:
@@ -190,23 +211,31 @@ func complete_or_cycle(backwards: bool = false) -> void:
 	_draw_suggestions()
 
 
-func _input(event: InputEvent) -> void:
-	if not _enabled:
+func submit(text: String) -> void:
+	## Runs a typed line: echo, history, then `clear` or `command_submitted`.
+	set_line("")
+	_history_index = -1
+	var line := text.strip_edges()
+	if line.is_empty():
 		return
-	if controls != null and event.is_action_pressed(controls.dev_console):
-		if _open:
-			close()
-		else:
-			open()
-		get_viewport().set_input_as_handled()
+	print_markup(ConsoleMarkup.echo(PROMPT + line))
+	if _history.is_empty() or _history[-1] != line:
+		_history.append(line)
+		if _history.size() > HISTORY_LIMIT:
+			_history.remove_at(0)
+	if DevCommandId.parse(ConsoleCommandParser.command_name(line)) == DevCommandId.Id.CLEAR:
+		_log.clear()
 		return
-	if not _open:
-		return
-	var key := event as InputEventKey
-	if key == null or not key.pressed:
-		return
-	if _handle_key(key):
-		get_viewport().set_input_as_handled()
+	command_submitted.emit(line)
+#endregion
+
+
+#region Helpers
+func _capture_frame() -> Image:
+	if DisplayServer.get_name() == HEADLESS_DISPLAY:
+		return null
+	var texture := get_viewport().get_texture()
+	return null if texture == null else texture.get_image()
 
 
 func _handle_key(key: InputEventKey) -> bool:
@@ -229,15 +258,6 @@ func _browse_history(step: int) -> void:
 		return
 	_history_index = clampi(_history_index + step, -1, _history.size() - 1)
 	set_line("" if _history_index < 0 else _history[_history.size() - 1 - _history_index])
-
-
-func _on_input_text_changed(text: String) -> void:
-	## A typed key starts a new list (Tab cycling ends).
-	_selected = NO_SELECTION
-	_suggestions = PackedStringArray()
-	if not text.strip_edges().is_empty():
-		_suggestions = ConsoleCompleter.candidates(text, _commands, _words)
-	_draw_suggestions()
 
 
 func _draw_suggestions() -> void:
@@ -269,25 +289,19 @@ func _row(index: int) -> String:
 	if index == _selected:
 		return ConsoleMarkup.color("> " + word, ConsoleMarkup.COLOR_SELECTED)
 	return "  " + word
+#endregion
+
+
+#region Signal Handlers
+func _on_input_text_changed(text: String) -> void:
+	## A typed key starts a new list (Tab cycling ends).
+	_selected = NO_SELECTION
+	_suggestions = PackedStringArray()
+	if not text.strip_edges().is_empty():
+		_suggestions = ConsoleCompleter.candidates(text, _commands, _words)
+	_draw_suggestions()
 
 
 func _on_input_text_submitted(text: String) -> void:
 	submit(text)
-
-
-func submit(text: String) -> void:
-	## Runs a typed line: echo, history, then `clear` or `command_submitted`.
-	set_line("")
-	_history_index = -1
-	var line := text.strip_edges()
-	if line.is_empty():
-		return
-	print_markup(ConsoleMarkup.echo(PROMPT + line))
-	if _history.is_empty() or _history[-1] != line:
-		_history.append(line)
-		if _history.size() > HISTORY_LIMIT:
-			_history.remove_at(0)
-	if DevCommandId.parse(ConsoleCommandParser.command_name(line)) == DevCommandId.Id.CLEAR:
-		_log.clear()
-		return
-	command_submitted.emit(line)
+#endregion

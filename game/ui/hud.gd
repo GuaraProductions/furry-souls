@@ -4,9 +4,12 @@ extends Control
 ## In-game HUD: health, stamina, flask and the lock-on marker.
 ## Reads `player_stats` and listens to `changed`. Processes only while it animates.
 
+#region Constants & Signals
 const BAR_COLOR_FLASK_FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 const BAR_COLOR_FLASK_EMPTY: Color = Color(1.0, 1.0, 1.0, 0.3)
+#endregion
 
+#region Exports
 @export var player_stats: CharacterStats
 
 @export_group("Bars")
@@ -21,7 +24,9 @@ const BAR_COLOR_FLASK_EMPTY: Color = Color(1.0, 1.0, 1.0, 0.3)
 @export_range(0.0, 3.0, 0.05) var loss_hold_time: float = 0.6
 ## Points per second the yellow chunk shrinks.
 @export_range(1.0, 1000.0, 1.0) var loss_shrink_rate: float = 120.0
+#endregion
 
+#region State
 var _loss_value: float = 0.0
 var _loss_hold_left: float = 0.0
 var _last_health: float = 0.0
@@ -44,8 +49,10 @@ var _boss_last_health: float = 0.0
 @onready var _boss_name: Label = %BossName
 @onready var _boss_loss: TextureProgressBar = %BossLoss
 @onready var _boss_fill: TextureProgressBar = %BossFill
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	_lock_marker.visible = false
 	_boss_bar.visible = false
@@ -75,8 +82,10 @@ func _process(delta: float) -> void:
 	if _lock_target != null:
 		_update_lock_marker()
 	_update_processing()
+#endregion
 
 
+#region Public API
 ## Shows a dot over the target. `null` hides the dot.
 func set_lock_target(target: Node3D) -> void:
 	_lock_target = target
@@ -101,8 +110,10 @@ func bind_boss(encounter: BossEncounter, stats: CharacterStats) -> void:
 	encounter.reset_done.connect(_on_encounter_ended)
 	if encounter.is_active():
 		_show_boss_bar()
+#endregion
 
 
+#region Helpers
 func _unbind_boss() -> void:
 	if _encounter != null:
 		_encounter.started.disconnect(_on_encounter_started)
@@ -188,8 +199,10 @@ func _update_lock_marker() -> void:
 func _update_processing() -> void:
 	var boss_losing: bool = _boss_bar.visible and _boss_loss_value > _boss_health_value()
 	set_process(_lock_target != null or _loss_value > _health_value() or boss_losing)
+#endregion
 
 
+#region Signal Handlers
 func _on_player_stats_changed() -> void:
 	var health: float = player_stats.health
 	if health < _last_health:
@@ -221,3 +234,4 @@ func _on_boss_stats_changed() -> void:
 	_boss_last_health = health
 	_update_boss_bar()
 	_update_processing()
+#endregion

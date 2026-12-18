@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_attack")
 animation = &"attack_sprint_heavy"
-damage = 34.0
+damage = 30.0
 stagger_time = 0.9
 stamina_cost = 32.0
 move_distance = 3.5

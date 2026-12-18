@@ -4,6 +4,7 @@ extends RefCounted
 ## BBCode for the developer console. Plain text (command answers, log entries,
 ## names) goes through `escape`, so a `[` never reads as a tag.
 
+#region Constants & Signals
 const COLOR_ACCENT: String = "#7ac7ff"
 const COLOR_ARGUMENT: String = "#c9a7ff"
 const COLOR_SELECTED: String = "#ffd27a"
@@ -21,8 +22,10 @@ const CELL_PADDING: String = "4,1,24,1"
 ## A command answer starts with "<word>: "; the word is highlighted.
 const PREFIX_SEPARATOR: String = ": "
 const SPACE: String = " "
+#endregion
 
 
+#region Static Helpers
 static func escape(text: String) -> String:
 	return text.replace("[", "[lb]")
 
@@ -62,3 +65,4 @@ static func table(header: PackedStringArray, rows: Array[PackedStringArray]) -> 
 		for cell: String in row:
 			cells.append("[cell bg=%s padding=%s]%s[/cell]" % [ROW_BG, CELL_PADDING, cell])
 	return "[table=%d]%s[/table]" % [header.size(), "".join(cells)]
+#endregion

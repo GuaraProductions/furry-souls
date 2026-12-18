@@ -1,6 +1,14 @@
-[gd_scene format=3 uid="uid://fogg4t3m2k1ab"]
+[gd_scene format=3 uid="uid://bs1ljr6eid5ij"]
 
-[ext_resource type="Script" path="res://game/entity/fog_gate/fog_gate.gd" id="1_gate"]
+[ext_resource type="Script" uid="uid://ccqw0em8a8bt4" path="res://game/entity/fog_gate/fog_gate.gd" id="1_gate"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_fog"]
+size = Vector2(4, 3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fog"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_prompt"]
 size = Vector3(4, 2, 2)
@@ -8,51 +16,41 @@ size = Vector3(4, 2, 2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
 size = Vector3(4, 3, 0.4)
 
-[sub_resource type="QuadMesh" id="QuadMesh_fog"]
-size = Vector2(4, 3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fog"]
-transparency = 1
-albedo_color = Color(1, 1, 1, 0.45)
-cull_mode = 2
-
-[node name="FogGate" type="Node3D"]
+[node name="FogGate" type="Node3D" unique_id=105192985]
 script = ExtResource("1_gate")
 
-[node name="Fog" type="MeshInstance3D" parent="."]
+[node name="Fog" type="MeshInstance3D" parent="." unique_id=1943449095]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 mesh = SubResource("QuadMesh_fog")
 surface_material_override/0 = SubResource("StandardMaterial3D_fog")
 
-[node name="Prompt" type="Label3D" parent="Fog"]
+[node name="Prompt" type="Label3D" parent="Fog" unique_id=1904383478]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
 billboard = 1
 text = "[E] Atravessar"
 
-[node name="PromptArea" type="Area3D" parent="."]
+[node name="PromptArea" type="Area3D" parent="." unique_id=471219870]
 unique_name_in_owner = true
 collision_layer = 0
 collision_mask = 2
 
-[node name="Shape" type="CollisionShape3D" parent="PromptArea"]
+[node name="Shape" type="CollisionShape3D" parent="PromptArea" unique_id=219872440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
 shape = SubResource("BoxShape3D_prompt")
 
-[node name="Wall" type="StaticBody3D" parent="."]
-unique_name_in_owner = true
-collision_layer = 0
-collision_mask = 0
+[node name="Wall" type="StaticBody3D" parent="." unique_id=1656218833]
 
-[node name="Shape" type="CollisionShape3D" parent="Wall"]
+[node name="Shape" type="CollisionShape3D" parent="Wall" unique_id=2093004967]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("BoxShape3D_wall")
 
-[node name="EntryPoint" type="Marker3D" parent="."]
+[node name="EntryPoint" type="Marker3D" parent="." unique_id=633008336]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
 
-[node name="ExitPoint" type="Marker3D" parent="."]
+[node name="ExitPoint" type="Marker3D" parent="." unique_id=351979531]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)

@@ -11,6 +11,7 @@ class Completion:
 	var matches: PackedStringArray = PackedStringArray()
 
 
+#region Static Helpers
 static func candidates(
 	line: String,
 	commands: PackedStringArray,
@@ -79,3 +80,4 @@ static func _common_prefix(words: PackedStringArray, fallback: String) -> String
 			length += 1
 		common = common.substr(0, length)
 	return common if common.length() >= fallback.length() else fallback
+#endregion

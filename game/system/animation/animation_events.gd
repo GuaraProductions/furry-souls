@@ -5,6 +5,7 @@ extends Node
 ## The entity connects to the signals. Put this node in the model scene and
 ## name it %AnimationEvents.
 
+#region Constants & Signals
 signal hitbox_enabled
 signal hitbox_disabled
 signal iframes_started
@@ -27,8 +28,10 @@ const METHOD_ACTION_END: StringName = &"action_end"
 const METHOD_AOE_ON: StringName = &"aoe_on"
 const METHOD_AOE_OFF: StringName = &"aoe_off"
 const METHOD_TAKEOFF: StringName = &"takeoff"
+#endregion
 
 
+#region Public API
 func hitbox_on() -> void:
 	hitbox_enabled.emit()
 
@@ -63,3 +66,4 @@ func aoe_off() -> void:
 
 func takeoff() -> void:
 	took_off.emit()
+#endregion

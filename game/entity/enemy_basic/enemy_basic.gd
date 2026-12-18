@@ -2,10 +2,13 @@ class_name EnemyBasic
 extends CharacterBody3D
 ## Basic melee enemy. Chases the player, picks an attack by distance, recovers.
 
+#region Constants & Signals
 signal died
 
 const GRAVITY: float = 20.0
+#endregion
 
+#region Exports
 @export var stats: CharacterStats
 @export var area_state: AreaState
 @export var target: Node3D
@@ -17,7 +20,9 @@ const GRAVITY: float = 20.0
 @export_range(0.5, 20.0, 0.1) var turn_speed: float = 6.0
 ## 0 = random seed. Any other value makes the attack choice deterministic (tests).
 @export var rng_seed: int = 0
+#endregion
 
+#region State
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _initial_transform: Transform3D
 var _dead: bool = false
@@ -29,8 +34,10 @@ var _dead: bool = false
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
 @onready var _attack_state: EnemyAttackState = %Attack
+#endregion
 
 
+#region Lifecycle
 func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	# @onready vars are not set yet in _enter_tree, so use %Name here.
@@ -67,8 +74,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	_state_machine.physics_update(delta)
 	move_and_slide()
+#endregion
 
 
+#region Public API
 func get_target() -> Node3D:
 	if target == null or not is_instance_valid(target):
 		target = get_tree().get_first_node_in_group(Groups.PLAYER) as Node3D
@@ -124,6 +133,11 @@ func can_engage_target() -> bool:
 	return distance_to_target() <= detect_range and is_target_in_influence()
 
 
+## A random attack that reaches `distance`. Null if none does.
+func choose_attack(distance: float) -> EnemyAttack:
+	return _attack_state.choose_attack(distance, _rng)
+
+
 ## The longest reach among the attacks (EnemyAttack children of the Attack state).
 func max_reach() -> float:
 	return _attack_state.max_reach()
@@ -167,6 +181,13 @@ func die() -> void:
 	died.emit()
 
 
+func heal(amount: float) -> void:
+	if _health:
+		_health.heal(amount)
+#endregion
+
+
+#region Helpers
 func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -176,8 +197,10 @@ func _warn_null_exports() -> void:
 		push_warning("EnemyBasic '%s': stats is null." % name)
 	if area_state == null:
 		push_warning("EnemyBasic '%s': area_state is null." % name)
+#endregion
 
 
+#region Signal Handlers
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _dead:
 		return
@@ -205,8 +228,4 @@ func _on_area_state_reset_requested() -> void:
 	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
 		_lock_on_point.add_to_group(Groups.LOCKABLE)
 	_state_machine.transition_to(EnemyBasicStates.IDLE)
-
-
-func heal(amount: float) -> void:
-	if _health:
-		_health.heal(amount)
+#endregion

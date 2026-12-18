@@ -4,6 +4,7 @@ extends RefCounted
 ## Console commands on the level: teleport, find, kill, spawn, rest, time and log.
 ## Level nodes are found by type, because the level does not expose its children.
 
+#region Constants & Signals
 const ENEMY_SCENE_UID: String = "uid://d3gui7ssa02pr"
 const STATE_MACHINE_NAME: String = "StateMachine"
 const ALL: String = "all"
@@ -20,8 +21,10 @@ const LIFT: float = 0.3
 const MIN_TIME_SCALE: float = 0.05
 const MAX_TIME_SCALE: float = 4.0
 const DEFAULT_TAIL: int = 20
+#endregion
 
 
+#region Static Helpers
 static func is_target(node: Node) -> bool:
 	## A level node `goto`, `find` and `kill` can name.
 	return node is Marker3D or node is EnemyBasic or node is Boss or node is FogGate
@@ -226,8 +229,10 @@ static func rest(area_state: AreaState) -> PackedStringArray:
 static func timescale(arguments: PackedStringArray) -> PackedStringArray:
 	if arguments.is_empty():
 		return PackedStringArray(["timescale: %.2f" % Engine.time_scale])
+#endregion
 	if arguments.size() != 1 or not arguments[0].is_valid_float():
 		return PackedStringArray(["timescale: usage: timescale <%.2f to %.0f>" % [
 			MIN_TIME_SCALE, MAX_TIME_SCALE]])
 	Engine.time_scale = clamp_time_scale(arguments[0].to_float())
 	return PackedStringArray(["timescale: %.2f" % Engine.time_scale])
+#endregion

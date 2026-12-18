@@ -7,19 +7,26 @@ extends Node
 ## sees lines that start with "func ", so a static function after a normal
 ## function counts as part of that function.
 
+#region Constants & Signals
 signal target_changed(target: Node3D)
+#endregion
 
+#region Exports
 @export_group("Range")
 @export_range(1.0, 100.0, 0.5) var max_range: float = 15.0
 @export_range(1.0, 100.0, 0.5) var break_range: float = 20.0
+#endregion
 
+#region State
 var target: Node3D
 
 # A freed target compares equal to null, so `target == null` cannot tell
 # "no target" from "freed target". This flag can.
 var _has_target: bool = false
+#endregion
 
 
+#region Static Helpers
 ## Picks the candidate with the smallest angle to the camera forward vector.
 static func choose_target(cam_pos: Vector3, cam_forward: Vector3, candidates: Array[Node3D], max_range: float) -> Node3D:
 	var best: Node3D = null
@@ -69,8 +76,10 @@ static func next_target(current: Node3D, pos: Vector3, fwd: Vector3, nodes: Arra
 
 static func _signed_angle(to_point: Vector3, forward: Vector3, right: Vector3) -> float:
 	return atan2(to_point.dot(right), to_point.dot(forward))
+#endregion
 
 
+#region Public API
 ## Locks the best target in front of the camera, or releases the current one.
 func toggle(cam_pos: Vector3, cam_forward: Vector3) -> void:
 	if _has_target:
@@ -92,8 +101,10 @@ func update(owner_pos: Vector3) -> void:
 		return
 	if not _is_target_usable(owner_pos):
 		_set_target(null)
+#endregion
 
 
+#region Helpers
 func _is_target_usable(owner_pos: Vector3) -> bool:
 	if not is_instance_valid(target):
 		return false
@@ -120,3 +131,4 @@ func _set_target(new_target: Node3D) -> void:
 	target = new_target if has_new else null
 	_has_target = has_new
 	target_changed.emit(target)
+#endregion

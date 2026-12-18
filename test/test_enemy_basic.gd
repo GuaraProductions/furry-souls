@@ -78,22 +78,24 @@ func _attack_state() -> EnemyAttackState:
 	return _enemy.get_node("%Attack")
 
 
-func test_choose_attack_close_picks_a_or_b() -> void:
+func test_choose_attack_close_picks_all_close_attacks() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var seen: Dictionary[AttackData, bool] = {}
-	for i: int in 40:
-		var chosen: AttackData = _attack_state().choose_attack(1.0, rng)
+	var seen: Dictionary[EnemyAttack, bool] = {}
+	for i: int in 60:
+		var chosen: EnemyAttack = _attack_state().choose_attack(1.0, rng)
 		assert_not_null(chosen)
 		seen[chosen] = true
-	assert_eq(seen.size(), 2)
+	assert_eq(seen.size(), 3)
 
 
-func test_choose_attack_mid_picks_only_b() -> void:
+func test_choose_attack_lunge_range_picks_only_lunge() -> void:
 	var rng := RandomNumberGenerator.new()
 	for i: int in 20:
-		var chosen: AttackData = _attack_state().choose_attack(2.2, rng)
-		assert_eq(chosen.animation, AnimNames.ENEMY_ATTACK_B)
+		var chosen: EnemyAttack = _attack_state().choose_attack(3.5, rng)
+		assert_not_null(chosen)
+		assert_eq(chosen.data.animation, AnimNames.ENEMY_ATTACK_LUNGE)
+		assert_true(chosen is EnemyGapCloserAttack)
 
 
 func test_choose_attack_far_is_null() -> void:

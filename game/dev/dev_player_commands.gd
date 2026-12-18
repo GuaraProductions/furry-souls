@@ -2,13 +2,16 @@ class_name DevPlayerCommands
 extends RefCounted
 ## Console commands that act on the player. Parsing is static and testable.
 
+#region Constants & Signals
 const SETPOS_USAGE: String = "setpos: usage: setpos x y z [yaw]"
 const MIN_COORDINATES: int = 3
 const MAX_COORDINATES: int = 4
 const YAW_INDEX: int = 3
 const SETPOS_FORMAT: String = "setpos %.2f %.2f %.2f %.1f"
+#endregion
 
 
+#region Static Helpers
 static func parse_coordinates(arguments: PackedStringArray) -> PackedFloat64Array:
 	## The numbers of `setpos x y z [yaw]`; empty when the arguments are not valid.
 	var values: PackedFloat64Array = PackedFloat64Array()
@@ -75,3 +78,4 @@ static func setstamina(player: Player, arguments: PackedStringArray) -> PackedSt
 		return PackedStringArray(["setstamina: usage: setstamina <0 to %d>" % int(player.stats.max_stamina)])
 	player.stats.stamina = value
 	return PackedStringArray(["setstamina: %d" % int(value)])
+#endregion

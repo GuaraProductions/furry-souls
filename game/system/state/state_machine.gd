@@ -3,14 +3,21 @@ extends Node
 ## Holds State children. The owner calls `physics_update` and `handle_input` (calls down).
 ## The machine does not process by itself.
 
+#region Constants & Signals
 signal state_changed(from: StringName, to: StringName)
+#endregion
 
+#region Exports
 @export var initial_state: State
+#endregion
 
+#region State
 var current: State
 var _states: Dictionary[StringName, State] = {}
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
@@ -29,8 +36,10 @@ func _ready() -> void:
 			return
 	current = initial_state
 	current.enter({})
+#endregion
 
 
+#region Public API
 func transition_to(to: StringName, msg: Dictionary = {}) -> void:
 	if not _states.has(to):
 		push_warning("StateMachine '%s': no state '%s'." % [name, to])
@@ -62,7 +71,10 @@ func current_name() -> StringName:
 
 func has_state(state_name: StringName) -> bool:
 	return _states.has(state_name)
+#endregion
 
 
+#region Signal Handlers
 func _on_state_transition_requested(to: StringName, msg: Dictionary) -> void:
 	transition_to(to, msg)
+#endregion

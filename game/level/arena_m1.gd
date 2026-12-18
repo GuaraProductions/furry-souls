@@ -4,16 +4,21 @@ extends Node3D
 ## Flow: player died -> HUD hides, death screen starts -> at 8 s the area resets
 ## (AreaState) -> at 9 s the HUD comes back.
 
+#region Exports
 @export var area_state: AreaState
 @export var controls: PlayerControls
+#endregion
 
+#region State
 @onready var _player: Player = %Player
 @onready var _spawn: RespawnPoint = %PlayerSpawn
 
 var _hud: Hud
 var _death_screen: DeathScreen
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	if area_state == null or controls == null:
@@ -26,17 +31,6 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## The parent (Main) calls this after it adds the level to the tree.
-func bind_ui(hud: Hud, death_screen: DeathScreen) -> void:
-	if hud == null or death_screen == null:
-		push_warning("ArenaM1: hud or death_screen is null.")
-		return
-	_hud = hud
-	_death_screen = death_screen
-	_death_screen.reset_point_reached.connect(_on_death_screen_reset_point_reached)
-	_death_screen.sequence_finished.connect(_on_death_screen_sequence_finished)
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if controls == null:
 		return
@@ -47,8 +41,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+#endregion
 
 
+#region Public API
+## The parent (Main) calls this after it adds the level to the tree.
+func bind_ui(hud: Hud, death_screen: DeathScreen) -> void:
+	if hud == null or death_screen == null:
+		push_warning("ArenaM1: hud or death_screen is null.")
+		return
+	_hud = hud
+	_death_screen = death_screen
+	_death_screen.reset_point_reached.connect(_on_death_screen_reset_point_reached)
+	_death_screen.sequence_finished.connect(_on_death_screen_sequence_finished)
+#endregion
+
+
+#region Signal Handlers
 func _on_player_died() -> void:
 	if _hud == null or _death_screen == null:
 		return
@@ -68,3 +77,4 @@ func _on_death_screen_reset_point_reached() -> void:
 
 func _on_death_screen_sequence_finished() -> void:
 	_hud.visible = true
+#endregion

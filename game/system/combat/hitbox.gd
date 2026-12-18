@@ -3,15 +3,22 @@ extends Area3D
 ## Area that deals hits. Collision layer is 0; the owner scene sets the mask.
 ## One hit per Hurtbox for each activation.
 
+#region Constants & Signals
 signal hit_landed(hurtbox: Hurtbox)
+#endregion
 
+#region Exports
 @export var attacker: Node3D
+#endregion
 
+#region State
 var _attack: AttackData
 var _active: bool = false
 var _already_hit: Array[Hurtbox] = []
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	collision_layer = 0
 	monitorable = false
@@ -19,8 +26,10 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	if attacker == null:
 		push_warning("Hitbox '%s': attacker is not set." % name)
+#endregion
 
 
+#region Public API
 func activate(attack: AttackData) -> void:
 	_attack = attack
 	_already_hit.clear()
@@ -54,9 +63,12 @@ func try_hit(hurtbox: Hurtbox) -> bool:
 	hurtbox.receive_hit(_attack, attacker)
 	hit_landed.emit(hurtbox)
 	return true
+#endregion
 
 
+#region Signal Handlers
 func _on_area_entered(area: Area3D) -> void:
 	var hurtbox: Hurtbox = area as Hurtbox
 	if hurtbox != null:
 		try_hit(hurtbox)
+#endregion

@@ -1,14 +1,19 @@
 class_name EnemyAttackState
 extends EnemyState
-## Turns toward the target only during the wind-up (before hitbox_enabled).
-## The attacks are the EnemyAttack children of this node.
+## Orchestrates one basic enemy attack. The attacks are the EnemyAttack children of
+## this node, each owning its movement and hitbox behavior.
 
+#region Constants & Signals
+const MSG_ATTACK: StringName = &"attack"
+#endregion
+
+#region State
 var _attacks: Array[EnemyAttack] = []
-var _attack: AttackData
-var _swinging: bool = false
-var _swing_speed: float = 0.0
+var _current: EnemyAttack
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	for child: Node in get_children():
 		if child is EnemyAttack:
@@ -17,17 +22,52 @@ func _ready() -> void:
 		push_warning("EnemyAttackState '%s': no EnemyAttack children." % name)
 
 
+func enter(msg: Dictionary) -> void:
+	_current = msg.get(MSG_ATTACK, null) as EnemyAttack
+	if _current == null:
+		_current = choose_attack(enemy.distance_to_target(), enemy.get_rng())
+	if _current == null or _current.data == null:
+		_current = null
+		request(EnemyBasicStates.CHASE)
+		return
+	var events: AnimationEvents = enemy.get_events()
+	events.hitbox_enabled.connect(_on_events_hitbox_enabled)
+	events.hitbox_disabled.connect(_on_events_hitbox_disabled)
+	events.action_ended.connect(_on_events_action_ended)
+	_current.begin(enemy)
+
+
+func exit() -> void:
+	var events: AnimationEvents = enemy.get_events()
+	_disconnect(events.hitbox_enabled, _on_events_hitbox_enabled)
+	_disconnect(events.hitbox_disabled, _on_events_hitbox_disabled)
+	_disconnect(events.action_ended, _on_events_action_ended)
+	if _current != null:
+		_current.end(enemy)
+	else:
+		enemy.deactivate_hitbox()
+	_current = null
+
+
+func physics_update(delta: float) -> void:
+	if _current == null:
+		return
+	_current.physics_update(enemy, delta)
+#endregion
+
+
+#region Public API
 ## Random attack among the ones that reach `distance`. Null if none reach it.
 ## Reservoir sampling: one pass, no array allocation.
-func choose_attack(distance: float, rng: RandomNumberGenerator) -> AttackData:
-	var chosen: AttackData = null
+func choose_attack(distance: float, rng: RandomNumberGenerator) -> EnemyAttack:
+	var chosen: EnemyAttack = null
 	var count: int = 0
 	for attack: EnemyAttack in _attacks:
 		if not attack.is_available(distance):
 			continue
 		count += 1
 		if rng.randi_range(1, count) == 1:
-			chosen = attack.data
+			chosen = attack
 	return chosen
 
 
@@ -37,55 +77,27 @@ func max_reach() -> float:
 	for attack: EnemyAttack in _attacks:
 		best = maxf(best, attack.reach())
 	return best
+#endregion
 
 
-func enter(_msg: Dictionary) -> void:
-	_swinging = false
-	_attack = choose_attack(enemy.distance_to_target(), enemy.get_rng())
-	if _attack == null:
-		request(EnemyBasicStates.CHASE)
-		return
-	var events: AnimationEvents = enemy.get_events()
-	events.hitbox_enabled.connect(_on_events_hitbox_enabled)
-	events.hitbox_disabled.connect(_on_events_hitbox_disabled)
-	events.action_ended.connect(_on_events_action_ended)
-	enemy.play_anim(_attack.animation)
-	var length: float = enemy.model_animation_length(_attack.animation)
-	_swing_speed = _attack.move_distance / length if length > 0.0 else 0.0
-
-
-func exit() -> void:
-	var events: AnimationEvents = enemy.get_events()
-	_disconnect(events.hitbox_enabled, _on_events_hitbox_enabled)
-	_disconnect(events.hitbox_disabled, _on_events_hitbox_disabled)
-	_disconnect(events.action_ended, _on_events_action_ended)
-	enemy.deactivate_hitbox()
-	_attack = null
-
-
-func physics_update(delta: float) -> void:
-	if _attack == null:
-		return
-	var target: Node3D = enemy.get_target()
-	if not _swinging and target != null:
-		enemy.turn_toward(target.global_position, delta)
-	if _swinging:
-		enemy.move_forward(_swing_speed, delta)
-
-
+#region Helpers
 func _disconnect(sig: Signal, handler: Callable) -> void:
 	if sig.is_connected(handler):
 		sig.disconnect(handler)
+#endregion
 
 
+#region Signal Handlers
 func _on_events_hitbox_enabled() -> void:
-	_swinging = true
-	enemy.activate_hitbox(_attack)
+	if _current != null:
+		_current.on_hitbox_enabled(enemy)
 
 
 func _on_events_hitbox_disabled() -> void:
-	enemy.deactivate_hitbox()
+	if _current != null:
+		_current.on_hitbox_disabled(enemy)
 
 
 func _on_events_action_ended() -> void:
 	request(EnemyBasicStates.RECOVER)
+#endregion

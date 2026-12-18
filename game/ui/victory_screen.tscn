@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bvictory7scr1"]
 
-[ext_resource type="Script" path="res://game/ui/victory_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b8n0ryvdradf6" path="res://game/ui/victory_screen.gd" id="1_script"]
 
 [sub_resource type="Gradient" id="Gradient_band"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
@@ -8,19 +8,22 @@ colors = PackedColorArray(0.03, 0.04, 0.05, 0, 0.03, 0.04, 0.05, 0.85, 0.03, 0.0
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_band"]
 gradient = SubResource("Gradient_band")
-fill_from = Vector2(0, 0)
 fill_to = Vector2(0, 1)
 
 [sub_resource type="SystemFont" id="SystemFont_serif"]
 font_names = PackedStringArray("Cormorant Garamond", "Georgia", "Times New Roman")
 font_weight = 600
+subpixel_positioning = 0
 
-[node name="VictoryScreen" type="CanvasLayer"]
+[sub_resource type="LabelSettings" id="LabelSettings_wyy3f"]
+font_size = 96
+font_color = Color(0.9254902, 0.63529414, 0, 1)
+
+[node name="VictoryScreen" type="CanvasLayer" unique_id=225534472]
 layer = 50
-visible = false
 script = ExtResource("1_script")
 
-[node name="Band" type="TextureRect" parent="."]
+[node name="Band" type="TextureRect" parent="." unique_id=156690334]
 unique_name_in_owner = true
 anchors_preset = 14
 anchor_top = 0.5
@@ -34,7 +37,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_band")
 expand_mode = 1
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1608943307]
 unique_name_in_owner = true
 anchors_preset = 14
 anchor_top = 0.5
@@ -44,10 +47,10 @@ offset_top = -70.0
 offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.85098, 0.643137, 0.254902, 1)
 theme_override_fonts/font = SubResource("SystemFont_serif")
 theme_override_font_sizes/font_size = 120
 text = "INIMIGO DERROTADO"
+label_settings = SubResource("LabelSettings_wyy3f")
 horizontal_alignment = 1
 vertical_alignment = 1

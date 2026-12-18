@@ -31,6 +31,24 @@ func test_offset_stays_inside_max_offset() -> void:
 		assert_lte(absf(offset.y), _shake.max_offset)
 
 
+func test_offset_moves_smoothly_between_frames() -> void:
+	_shake.decay = 0.1
+	_shake.add(1.0)
+	var previous: Vector2 = _shake.tick(0.001, _rng)
+	for i: int in 60:
+		var offset: Vector2 = _shake.tick(0.001, _rng)
+		assert_lt(offset.distance_to(previous), _shake.max_offset * 0.25)
+		previous = offset
+
+
+func test_falloff_is_full_at_center_and_zero_at_radius() -> void:
+	assert_eq(CameraShake.falloff(0.0, 10.0), 1.0)
+	assert_almost_eq(CameraShake.falloff(5.0, 10.0), 0.5, 0.0001)
+	assert_eq(CameraShake.falloff(10.0, 10.0), 0.0)
+	assert_eq(CameraShake.falloff(20.0, 10.0), 0.0)
+	assert_eq(CameraShake.falloff(0.0, 0.0), 0.0)
+
+
 func test_shake_decays_to_zero() -> void:
 	_shake.add(1.0)
 	assert_true(_shake.is_active())

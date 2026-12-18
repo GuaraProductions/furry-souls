@@ -4,13 +4,16 @@ extends Node
 ##
 ## It does not call push_warning or push_error: the engine tap would log the line twice.
 
+#region Constants & Signals
 signal entry_logged(entry: LogEntry)
 
 const BUFFER_SIZE: int = 200
 const LOG_DIR: String = "user://logs"
 const LOG_FILE: String = "game.log"
 const KEEP_FILES: int = 5
+#endregion
 
+#region State
 var write_file: bool = true
 
 var _buffer: Array[LogEntry] = []
@@ -18,8 +21,10 @@ var _levels: Dictionary[StringName, int] = {}
 var _file: FileAccess = null
 var _file_tried: bool = false
 var _tap: EngineLogTap = null
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	set_physics_process(false)
@@ -33,8 +38,10 @@ func _exit_tree() -> void:
 		OS.remove_logger(_tap)
 		_tap = null
 	_file = null
+#endregion
 
 
+#region Public API
 func debug(category: StringName, text: String) -> void:
 	log_line(LogEntry.Level.DEBUG, category, text)
 
@@ -98,8 +105,10 @@ func clear() -> void:
 
 func log_file_path() -> String:
 	return "%s/%s" % [LOG_DIR, LOG_FILE]
+#endregion
 
 
+#region Helpers
 func _drain_engine_log() -> void:
 	if _tap == null:
 		return
@@ -146,3 +155,4 @@ func _rotate_files() -> void:
 
 func _rotated_name(stem: String, ext: String, index: int) -> String:
 	return "%s.%d.%s" % [stem, index, ext]
+#endregion

@@ -14,7 +14,8 @@ func physics_update(delta: float) -> void:
 		request(EnemyBasicStates.RETURN)
 		return
 	enemy.turn_toward(target.global_position, delta)
-	if enemy.distance_to_target() <= enemy.max_reach():
-		request(EnemyBasicStates.ATTACK)
+	var attack: EnemyAttack = enemy.choose_attack(enemy.distance_to_target())
+	if attack != null:
+		request(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: attack})
 		return
 	enemy.move_forward(enemy.stats.jog_speed, delta)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dha5ge7u53e5h"]
+[gd_scene load_steps=17 format=3 uid="uid://dha5ge7u53e5h"]
 
 [ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" uid="uid://ba5k1isq6cvp8" path="res://assets/quaternius/ubc/base/Superhero_Female_FullBody.gltf" id="2_gltf"]
@@ -9,6 +9,8 @@
 [ext_resource type="Animation" uid="uid://cqcducaj3fi2a" path="res://game/entity/models/animations/death.res" id="anim_death"]
 [ext_resource type="Animation" uid="uid://c7654lycvtt2r" path="res://game/entity/models/animations/enemy_attack_a.res" id="anim_enemy_attack_a"]
 [ext_resource type="Animation" uid="uid://c2p66jkvferuq" path="res://game/entity/models/animations/enemy_attack_b.res" id="anim_enemy_attack_b"]
+[ext_resource type="Animation" uid="uid://bka1vinlvp5de" path="res://game/entity/models/animations/enemy_attack_combo.res" id="anim_enemy_attack_combo"]
+[ext_resource type="Animation" uid="uid://d13heom2fv6o6" path="res://game/entity/models/animations/enemy_attack_lunge.res" id="anim_enemy_attack_lunge"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
 _data = {
@@ -17,7 +19,9 @@ _data = {
 &"hit": ExtResource("anim_hit"),
 &"death": ExtResource("anim_death"),
 &"enemy_attack_a": ExtResource("anim_enemy_attack_a"),
-&"enemy_attack_b": ExtResource("anim_enemy_attack_b")
+&"enemy_attack_b": ExtResource("anim_enemy_attack_b"),
+&"enemy_attack_combo": ExtResource("anim_enemy_attack_combo"),
+&"enemy_attack_lunge": ExtResource("anim_enemy_attack_lunge")
 }
 
 [sub_resource type="BoxMesh" id="BoxMesh_sword"]

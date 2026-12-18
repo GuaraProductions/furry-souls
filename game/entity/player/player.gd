@@ -2,13 +2,16 @@ class_name Player
 extends CharacterBody3D
 ## The player: wires the components and gives the states shared helpers.
 
+#region Constants & Signals
 signal died
 signal lock_target_changed(target: Node3D)
 ## Emitted when a fog crossing ends (see `start_traverse`).
 signal traverse_finished
 
 const GUARD_REGEN_MULTIPLIER: float = 0.5
+#endregion
 
+#region Exports
 @export var stats: CharacterStats
 @export var controls: PlayerControls
 @export var area_state: AreaState
@@ -19,7 +22,9 @@ const GUARD_REGEN_MULTIPLIER: float = 0.5
 @export_range(0.0, 1.0, 0.05) var buffer_window: float = 0.3
 ## Dodge held longer than this is a sprint. Shorter is a roll.
 @export_range(0.1, 1.0, 0.05) var sprint_hold_time: float = 0.25
+#endregion
 
+#region State
 var input_state: PlayerInput
 var lock_target: Node3D
 var chain_step: int = 0
@@ -41,8 +46,10 @@ var _launch_speed: float = 0.0
 @onready var lock_on: LockOnComponent = %LockOn
 @onready var camera: ThirdPersonCamera = %Camera
 @onready var state_machine: StateMachine = %StateMachine
+#endregion
 
 
+#region Lifecycle
 func _ready() -> void:
 	set_process(false)
 	add_to_group(Groups.PLAYER)
@@ -81,8 +88,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	input_state.track(event)
 	_handle_lock_on(event)
 	state_machine.handle_input(event)
+#endregion
 
 
+#region Public API
 ## Starts the action of an input action (or the sprint). False if it cannot start.
 func try_action(action: StringName) -> bool:
 	if not stamina.can_act():
@@ -142,6 +151,14 @@ func kill() -> void:
 	health.take_damage(stats.health)
 
 
+## An impact (a boss stomp) hit the floor at `origin`. The camera shakes less
+## with distance, and not at all outside the attack's shake radius.
+func feel_impact(origin: Vector3, attack: AttackData) -> void:
+	if attack == null or _current_is(PlayerStates.DEAD):
+		return
+	camera.shake_at(origin, attack.camera_shake, attack.shake_radius)
+
+
 ## Raw move keys, y is negative when forward is pressed.
 func move_input() -> Vector2:
 	return Input.get_vector(controls.move_left, controls.move_right, controls.move_forward, controls.move_back)
@@ -185,6 +202,12 @@ func set_guard(active: bool) -> void:
 	stamina.regen_multiplier = GUARD_REGEN_MULTIPLIER if active else 1.0
 
 
+func has_lock() -> bool:
+	return is_instance_valid(lock_target)
+#endregion
+
+
+#region Helpers
 func _handle_lock_on(event: InputEvent) -> void:
 	var view: Transform3D = camera.get_camera().global_transform
 	if event.is_action_pressed(controls.lock_on):
@@ -214,14 +237,12 @@ func _check_exports() -> bool:
 	return not exported.values().has(null) and model.get_weapon_socket() != null
 
 
-func has_lock() -> bool:
-	return is_instance_valid(lock_target)
-
-
 func _current_is(state_id: StringName) -> bool:
 	return state_machine.current_name() == state_id
+#endregion
 
 
+#region Signal Handlers
 func _on_lock_on_target_changed(target: Node3D) -> void:
 	lock_target = target
 	camera.set_lock_target(target)
@@ -231,7 +252,8 @@ func _on_lock_on_target_changed(target: Node3D) -> void:
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
-	if attack.camera_shake > 0.0:
+	# An attack with a shake radius already shook the camera on impact (feel_impact).
+	if attack.camera_shake > 0.0 and attack.shake_radius <= 0.0:
 		camera.shake(attack.camera_shake)
 	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
 	if _current_is(PlayerStates.DEAD):
@@ -260,3 +282,4 @@ func _on_area_state_reset_requested() -> void:
 	hurtbox.invulnerable = false
 	if lock_target != null:
 		lock_on.toggle(global_position, -global_basis.z)
+#endregion

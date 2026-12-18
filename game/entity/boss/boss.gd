@@ -5,8 +5,15 @@ extends CharacterBody3D
 ## Two-phase boss. Waits for the encounter to start, chases, picks an attack by
 ## phase and distance. A single hit never interrupts it. A broken posture does.
 
+#region Constants & Signals
 const GRAVITY: float = 20.0
 
+## An AoE with a shake radius hit the floor at `origin`. The level passes it on
+## to the player, so the camera shakes even without a hit.
+signal impact_landed(origin: Vector3, attack: AttackData)
+#endregion
+
+#region Exports
 @export var stats: CharacterStats
 @export var moveset: BossMoveset
 @export var encounter: BossEncounter
@@ -17,9 +24,11 @@ const GRAVITY: float = 20.0
 @export_range(0.5, 20.0, 0.1) var turn_speed: float = 3.0
 ## 0 = random seed. Any other value makes the attack choice deterministic (tests).
 @export var rng_seed: int = 0
+#endregion
 
+#region State
 ## 1 or 2. Phase 2 starts once, when the health ratio reaches the moveset threshold.
-var phase: int = 1
+var phase: int = 2
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _initial_transform: Transform3D
@@ -36,8 +45,10 @@ var _gravity: float = GRAVITY
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
 @onready var _attack_state: BossAttackState = %Attack
+#endregion
 
 
+#region Lifecycle
 func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	# @onready vars are not set yet in _enter_tree, so use %Name here.
@@ -87,11 +98,13 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	_posture.tick(delta)
 	move_and_slide()
+#endregion
 
 
+#region Public API
 ## A random attack of the current phase that reaches `distance`. Null if none does.
 ## The attacks are the BossAttack children of the Attack state.
-func choose_attack(distance: float) -> AttackData:
+func choose_attack(distance: float) -> BossAttack:
 	return _attack_state.choose_attack(phase, distance, _rng)
 
 
@@ -102,7 +115,7 @@ func attack_ids() -> PackedStringArray:
 
 ## Starts the attack `id` now, from any state. False when the boss is dead or has no such attack.
 func force_attack(id: StringName) -> bool:
-	var attack: AttackData = _attack_state.find_attack(String(id))
+	var attack: BossAttack = _attack_state.find_attack(String(id))
 	if _dead or attack == null:
 		return false
 	_state_machine.transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
@@ -154,6 +167,8 @@ func deactivate_hitbox() -> void:
 
 func activate_aoe(attack: AttackData) -> void:
 	_aoe_hitbox.activate(attack)
+	if attack != null and attack.shake_radius > 0.0:
+		impact_landed.emit(global_position, attack)
 
 
 func deactivate_aoe() -> void:
@@ -228,8 +243,10 @@ func die() -> void:
 	velocity = Vector3.ZERO
 	if encounter != null:
 		encounter.defeat()
+#endregion
 
 
+#region Helpers
 func _warn_null_exports() -> void:
 	if stats == null:
 		push_warning("Boss '%s': stats is null." % name)
@@ -243,8 +260,10 @@ func _warn_null_exports() -> void:
 
 func _is_state(state: StringName) -> bool:
 	return _state_machine.current_name() == state
+#endregion
 
 
+#region Signal Handlers
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _dead:
 		return
@@ -291,3 +310,4 @@ func _on_area_state_reset_requested() -> void:
 	_state_machine.transition_to(BossStates.IDLE)
 	if encounter != null:
 		encounter.reset()
+#endregion

@@ -111,6 +111,18 @@ const MAPPING: Dictionary = {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": 0.8,
 		"length": 1.8, "hit": true, "windup": 1.0, "swing_scale": 1.0,
 	},
+	AnimNames.ENEMY_ATTACK_COMBO: {
+		"parts": [
+			["ual2", "Sword_Regular_A"],
+			["ual2", "Sword_Regular_B"],
+			["ual2", "Sword_Regular_B_Rec"],
+		],
+		"length": 1.9, "hit": true, "hits": 2, "windup": 0.55, "swing_scale": 1.0,
+	},
+	AnimNames.ENEMY_ATTACK_LUNGE: {
+		"parts": [["ual2", "Sword_Dash"]],
+		"length": 1.4, "hit": true, "windup": 0.6, "swing_scale": 1.0,
+	},
 	# Boss. IDLE, JOG and DEATH are shared with the clips above.
 	AnimNames.BOSS_OVERHEAD: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END,

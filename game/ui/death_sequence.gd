@@ -3,6 +3,7 @@ extends RefCounted
 ## Pure timing logic of the death screen. No node, no screen. The owner calls `advance(delta)`.
 ## No input skips the sequence.
 
+#region Constants & Signals
 ## Tolerance for float sums such as 1.9 + 0.1.
 const EPSILON: float = 0.0001
 
@@ -14,7 +15,9 @@ signal phase_changed(phase: Phase)
 signal reset_point_reached
 ## Emitted once, when DONE starts (9 s with the default times).
 signal sequence_finished
+#endregion
 
+#region State
 ## Duration in seconds of each phase, in `Phase` order. DONE has no duration.
 var durations: Dictionary[Phase, float] = {
 	Phase.DYING: 2.0,
@@ -28,8 +31,10 @@ var durations: Dictionary[Phase, float] = {
 var phase: Phase = Phase.DONE
 var _phase_time: float = 0.0
 var _running: bool = false
+#endregion
 
 
+#region Public API
 ## Starts (or restarts) the sequence at DYING.
 func start() -> void:
 	_running = true
@@ -77,8 +82,10 @@ func phase_progress() -> float:
 	if length <= 0.0:
 		return 1.0
 	return clampf(_phase_time / length, 0.0, 1.0)
+#endregion
 
 
+#region Helpers
 func _enter_phase(new_phase: Phase) -> void:
 	phase = new_phase
 	phase_changed.emit(new_phase)
@@ -87,3 +94,4 @@ func _enter_phase(new_phase: Phase) -> void:
 	elif new_phase == Phase.DONE:
 		_running = false
 		sequence_finished.emit()
+#endregion
