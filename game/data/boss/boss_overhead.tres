@@ -8,5 +8,5 @@ animation = &"boss_overhead"
 damage = 35.0
 stagger_time = 0.6
 stamina_cost = 0.0
-move_distance = 0.8
+move_distance = 1.7
 reach = 3.2

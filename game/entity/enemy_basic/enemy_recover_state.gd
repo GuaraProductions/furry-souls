@@ -12,8 +12,8 @@ var _follow_left: float = 0.0
 
 func enter(_msg: Dictionary) -> void:
 	_left = recover_time
-	enemy.move_forward(0.0, 0.0)
-	_follow_left = enemy.model_time_left()
+	enemy.stop()
+	_follow_left = enemy.get_model().time_left()
 	if _follow_left <= 0.0:
 		enemy.play_anim(AnimNames.IDLE, CharacterModel.SETTLE_BLEND)
 

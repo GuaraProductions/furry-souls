@@ -2,14 +2,21 @@ class_name EnemyAttack
 extends Node
 ## One attack of the basic enemy. Put it as a child of the Attack state.
 ## Base behavior is a melee swing (or multi-hit combo driven by animation events):
-## turns toward the target during wind-up, then advances while swinging.
+## stands and turns toward the target during wind-up, then steps forward with the swing.
 
 #region Exports
 @export var data: AttackData
+## Stops moving forward when this close to the target.
+@export_range(0.0, 5.0, 0.1) var stop_distance: float = 1.1
+## The step starts this many seconds before the first hit of the swing. Before it, the feet stay in place.
+@export_range(0.0, 1.0, 0.05) var step_lead: float = 0.3
 #endregion
 
 #region State
-var _swinging: bool = false
+var _elapsed: float = 0.0
+var _turn_end: float = 0.0
+var _step_start: float = 0.0
+var _step_end: float = 0.0
 var _speed: float = 0.0
 #endregion
 
@@ -33,18 +40,26 @@ func reach() -> float:
 
 
 func begin(enemy: EnemyBasic) -> void:
-	_swinging = false
+	_elapsed = 0.0
+	enemy.stop()
 	enemy.play_anim(data.animation)
-	var length: float = enemy.model_action_length(data.animation)
-	_speed = data.move_distance / length if length > 0.0 else 0.0
+	var window: Vector2 = enemy.get_model().swing_window(data.animation)
+	_step_end = window.y
+	_plan(window.x)
+	var duration: float = _step_end - _step_start
+	_speed = data.move_distance / duration if duration > 0.0 else 0.0
 
 
 func physics_update(enemy: EnemyBasic, delta: float) -> void:
+	_elapsed += delta
 	var target: Node3D = enemy.get_target()
-	if not _swinging and target != null:
+	if _elapsed < _turn_end and target != null:
 		enemy.turn_toward(target.global_position, delta)
-	if _swinging:
+	var stepping: bool = _elapsed >= _step_start and _elapsed < _step_end
+	if stepping and enemy.distance_to_target() > stop_distance:
 		enemy.move_forward(_speed, delta)
+	else:
+		enemy.stop()
 
 
 func end(enemy: EnemyBasic) -> void:
@@ -52,10 +67,17 @@ func end(enemy: EnemyBasic) -> void:
 
 
 func on_hitbox_enabled(enemy: EnemyBasic) -> void:
-	_swinging = true
 	enemy.activate_hitbox(data)
 
 
 func on_hitbox_disabled(enemy: EnemyBasic) -> void:
 	enemy.deactivate_hitbox()
+#endregion
+
+
+#region Helpers
+## Sets when the turn ends and the step starts. `hit_time` is the first hitbox_on.
+func _plan(hit_time: float) -> void:
+	_turn_end = hit_time
+	_step_start = maxf(hit_time - step_lead, 0.0)
 #endregion

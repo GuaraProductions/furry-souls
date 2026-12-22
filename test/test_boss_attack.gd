@@ -52,7 +52,7 @@ func test_gap_closer_turns_during_windup_then_moves_forward() -> void:
 	var target: Node3D = Node3D.new()
 	add_child_autofree(target)
 	target.global_position = Vector3(0.0, 0.0, -6.0)
-	stub(boss, "model_action_length").to_return(1.0)
+	stub(boss, "model_swing_window").to_return(Vector2(0.6, 0.8))
 	stub(boss, "get_target").to_return(target)
 	stub(boss, "distance_to_target").to_return(6.0)
 	var gap: BossGapCloserAttack = BossGapCloserAttack.new()

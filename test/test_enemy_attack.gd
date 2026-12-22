@@ -20,31 +20,40 @@ func test_enemy_attack_availability_and_reach() -> void:
 	assert_false(attack.is_available(2.5))
 
 
-func test_enemy_attack_turns_before_swing_and_moves_during_swing() -> void:
+func test_enemy_attack_stands_in_the_windup_and_steps_with_the_swing() -> void:
 	var enemy: EnemyBasic = double(EnemyBasic).new()
 	var target: Node3D = Node3D.new()
 	add_child_autofree(target)
-	stub(enemy, "model_action_length").to_return(1.0)
+	var model: CharacterModel = double(CharacterModel).new()
+	stub(model, "swing_window").to_return(Vector2(0.5, 0.7))
+	stub(enemy, "get_model").to_return(model)
 	stub(enemy, "get_target").to_return(target)
 	var attack: EnemyAttack = EnemyAttack.new()
 	attack.data = _make_data(AnimNames.ENEMY_ATTACK_A, 2.0)
 	add_child_autofree(attack)
+	stub(enemy, "distance_to_target").to_return(2.0)
+	attack.step_lead = 0.2
 	attack.begin(enemy)
-	attack.physics_update(enemy, 0.1)
+	attack.physics_update(enemy, 0.2)
 	assert_called(enemy, "turn_toward")
 	assert_not_called(enemy, "move_forward")
+	attack.physics_update(enemy, 0.15)
+	assert_call_count(enemy, "move_forward", 1)
 	attack.on_hitbox_enabled(enemy)
 	assert_called(enemy, "activate_hitbox")
-	attack.physics_update(enemy, 0.1)
-	assert_called(enemy, "move_forward")
+	attack.physics_update(enemy, 0.4)
+	assert_call_count(enemy, "move_forward", 1)
 	enemy.free()
+	model.free()
 
 
 func test_enemy_gap_closer_turns_during_turn_time_then_advances() -> void:
 	var enemy: EnemyBasic = double(EnemyBasic).new()
 	var target: Node3D = Node3D.new()
 	add_child_autofree(target)
-	stub(enemy, "model_action_length").to_return(1.0)
+	var model: CharacterModel = double(CharacterModel).new()
+	stub(model, "swing_window").to_return(Vector2(0.5, 0.7))
+	stub(enemy, "get_model").to_return(model)
 	stub(enemy, "get_target").to_return(target)
 	stub(enemy, "distance_to_target").to_return(3.5)
 	var gap: EnemyGapCloserAttack = EnemyGapCloserAttack.new()
@@ -59,3 +68,4 @@ func test_enemy_gap_closer_turns_during_turn_time_then_advances() -> void:
 	gap.physics_update(enemy, 0.3)
 	assert_called(enemy, "move_forward")
 	enemy.free()
+	model.free()

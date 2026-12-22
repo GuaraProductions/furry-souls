@@ -30,6 +30,7 @@ extends Resource
 
 @export_group("Movement")
 ## Meters the attacker moves forward during the attack (code-driven, no root motion).
+## Enemies and the boss move only with the swing: keep reach - stop_distance covered.
 @export_range(0.0, 10.0, 0.1) var move_distance: float = 0.5
 
 @export_group("Leap")

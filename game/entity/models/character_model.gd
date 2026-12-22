@@ -57,6 +57,14 @@ func action_length(anim: StringName) -> float:
 	return recovery if recovery >= 0.0 else animation_length(anim)
 
 
+## Time from the first hitbox_on (x) to the last hitbox_off (y), in seconds.
+## The whole action when the animation has no hitbox events.
+func swing_window(anim: StringName) -> Vector2:
+	var first: float = event_time(anim, AnimationEvents.METHOD_HITBOX_ON)
+	var last: float = _find_event(anim, AnimationEvents.METHOD_HITBOX_OFF, true)
+	return Vector2(first, last) if first >= 0.0 and last > first else Vector2(0.0, action_length(anim))
+
+
 ## Seconds left of the one-shot animation that plays now. 0.0 for a loop or when nothing plays.
 func time_left() -> float:
 	if not _animation_player.is_playing():
@@ -69,16 +77,7 @@ func time_left() -> float:
 
 ## Time in seconds of the first `method` event in `anim`. Returns -1.0 when there is none.
 func event_time(anim: StringName, method: StringName) -> float:
-	if not _animation_player.has_animation(anim):
-		return -1.0
-	var clip: Animation = _animation_player.get_animation(anim)
-	for track: int in clip.get_track_count():
-		if clip.track_get_type(track) != Animation.TYPE_METHOD:
-			continue
-		for key: int in clip.track_get_key_count(track):
-			if clip.method_track_get_name(track, key) == method:
-				return clip.track_get_key_time(track, key)
-	return -1.0
+	return _find_event(anim, method, false)
 
 
 ## Playback position in seconds of the current animation.
@@ -98,6 +97,23 @@ func get_weapon_socket() -> BoneAttachment3D:
 ## The BoneAttachment3D on the left hand. Null on models without a shield.
 func get_shield_socket() -> BoneAttachment3D:
 	return _shield_socket
+#endregion
+
+
+#region Helpers
+## Time in seconds of the first (or `last`) `method` event in `anim`. -1.0 when there is none.
+func _find_event(anim: StringName, method: StringName, last: bool) -> float:
+	if not _animation_player.has_animation(anim):
+		return -1.0
+	var found: float = -1.0
+	var clip: Animation = _animation_player.get_animation(anim)
+	for track: int in clip.get_track_count():
+		if clip.track_get_type(track) != Animation.TYPE_METHOD:
+			continue
+		for key: int in clip.track_get_key_count(track):
+			if clip.method_track_get_name(track, key) == method and (last or found < 0.0):
+				found = clip.track_get_key_time(track, key)
+	return found
 #endregion
 
 

@@ -113,6 +113,8 @@ data = ExtResource("22_atk_combo")
 [node name="Lunge" type="Node" parent="StateMachine/Attack" unique_id=1553937260]
 script = ExtResource("21_egap")
 data = ExtResource("23_atk_lunge")
+turn_time = 0.6
+stop_distance = 1.4
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=407041406]
 script = ExtResource("10_recover")

@@ -8,6 +8,6 @@ animation = &"boss_dash"
 damage = 30.0
 stagger_time = 0.5
 stamina_cost = 0.0
-move_distance = 6
+move_distance = 4.0
 reach = 9
 min_reach = 4

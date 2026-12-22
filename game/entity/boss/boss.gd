@@ -153,6 +153,11 @@ func model_action_length(anim: StringName) -> float:
 	return _model.action_length(anim)
 
 
+## Time of the first hitbox_on (x) and the last hitbox_off (y) of an attack.
+func model_swing_window(anim: StringName) -> Vector2:
+	return _model.swing_window(anim)
+
+
 ## Seconds left of the one-shot animation that plays now.
 func model_time_left() -> float:
 	return _model.time_left()

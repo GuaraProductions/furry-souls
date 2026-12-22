@@ -311,3 +311,26 @@ func test_chase_out_of_range_walks() -> void:
 	_machine().transition_to(EnemyBasicStates.CHASE)
 	_tick()
 	assert_eq(_playing(), String(AnimNames.JOG))
+
+
+func _flat_speed() -> float:
+	return Vector2(_enemy.velocity.x, _enemy.velocity.z).length()
+
+
+func test_attack_stops_the_chase_speed() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_enemy.move_forward(3.0, 0.1)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	assert_eq(_flat_speed(), 0.0)
+
+
+func test_hit_stops_the_chase_speed() -> void:
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_tick()
+	assert_gt(_flat_speed(), 0.0)
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.HIT)
+	assert_eq(_flat_speed(), 0.0)

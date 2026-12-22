@@ -47,6 +47,7 @@ script = ExtResource("20_g04tp")
 animation = &"boss_long_combo"
 damage = 25.0
 stamina_cost = 0.0
+move_distance = 1.7
 reach = 3.2
 
 [node name="Boss" type="CharacterBody3D" unique_id=418078865 groups=["enemy"]]
@@ -135,6 +136,7 @@ data = ExtResource("21_combo")
 [node name="Dash" type="Node" parent="StateMachine/Attack" unique_id=1441366500]
 script = ExtResource("26_bgap")
 data = ExtResource("22_dash")
+turn_time = 0.6
 
 [node name="Leap" type="Node" parent="StateMachine/Attack" unique_id=679361509]
 script = ExtResource("27_bleap")

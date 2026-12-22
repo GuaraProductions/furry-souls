@@ -96,14 +96,8 @@ func play_anim(anim: StringName, blend: float = CharacterModel.DEFAULT_BLEND) ->
 	_model.play(anim, blend)
 
 
-## Seconds from the start of an attack to its follow-through.
-func model_action_length(anim: StringName) -> float:
-	return _model.action_length(anim)
-
-
-## Seconds left of the one-shot animation that plays now.
-func model_time_left() -> float:
-	return _model.time_left()
+func get_model() -> CharacterModel:
+	return _model
 
 
 func activate_hitbox(attack: AttackData) -> void:
@@ -162,6 +156,12 @@ func move_forward(speed: float, _delta: float) -> void:
 	var forward: Vector3 = -global_transform.basis.z
 	velocity.x = forward.x * speed
 	velocity.z = forward.z * speed
+
+
+## Removes the horizontal speed.
+func stop() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 
 ## Kills the enemy at once (fell off the map). Does nothing when already dead.

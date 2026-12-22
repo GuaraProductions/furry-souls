@@ -423,3 +423,12 @@ func test_chase_out_of_range_walks() -> void:
 	_go(BossStates.CHASE)
 	_tick()
 	assert_eq(_playing(), String(AnimNames.JOG))
+
+
+func test_standing_states_stop_the_chase_speed() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(2.0, 0.0, 0.0)
+	for state: StringName in [BossStates.ATTACK, BossStates.POSTURE_BREAK, BossStates.PHASE_SHIFT]:
+		_boss.move_forward(3.0, 0.1)
+		_machine().transition_to(state, {BossAttackState.MSG_ATTACK: _close_node})
+		assert_eq(Vector2(_boss.velocity.x, _boss.velocity.z).length(), 0.0, String(state))

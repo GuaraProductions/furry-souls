@@ -8,5 +8,5 @@ animation = &"boss_hook"
 damage = 28.0
 stagger_time = 0.5
 stamina_cost = 0.0
-move_distance = 0.6
+move_distance = 1.3
 reach = 2.8
