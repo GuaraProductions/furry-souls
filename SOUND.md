@@ -1,6 +1,6 @@
 # SOUND.md — Audio Style Guide
 
-Brief: `docs/som/brief-sfx.md`.
+Brief (archived): [brief-sfx.md](https://github.com/GuaraProductions/furry-souls/blob/f2ecd8c6a46b17c2f768587566ce923f2f4d6145/docs/som/brief-sfx.md).
 
 ## Sonic Direction & References
 
