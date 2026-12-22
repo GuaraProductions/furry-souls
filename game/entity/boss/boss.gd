@@ -41,6 +41,7 @@ var _gravity: float = GRAVITY
 @onready var _posture: PostureComponent = %Posture
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _aoe_hitbox: Hitbox = %AoeHitbox
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
@@ -76,6 +77,7 @@ func _ready() -> void:
 		_hitbox.reparent(socket, false)
 		_hitbox.transform = local
 	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	_combat_feel.freeze_changed.connect(_model.set_frozen)
 	_health.died.connect(_on_health_died)
 	_posture.broken.connect(_on_posture_broken)
 	if stats != null:
@@ -93,6 +95,8 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _combat_feel.is_frozen():
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	_state_machine.physics_update(delta)

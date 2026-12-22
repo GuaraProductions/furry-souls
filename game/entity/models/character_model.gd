@@ -42,6 +42,11 @@ func play(anim: StringName, blend: float = DEFAULT_BLEND) -> void:
 		_animation_player.seek(0.0, true)
 
 
+## Holds the pose (true) or goes on (false). Used for the hit-stop.
+func set_frozen(frozen: bool) -> void:
+	_animation_player.speed_scale = 0.0 if frozen else 1.0
+
+
 ## Length in seconds of an animation. Returns 0.0 when it does not exist.
 func animation_length(anim: StringName) -> float:
 	if not _animation_player.has_animation(anim):

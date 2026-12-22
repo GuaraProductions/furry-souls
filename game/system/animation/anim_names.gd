@@ -41,7 +41,7 @@ const BOSS_DASH: StringName = &"boss_dash"
 # Boss only. Phase 2.
 const BOSS_LEAP: StringName = &"boss_leap"
 const BOSS_LONG_COMBO: StringName = &"boss_long_combo"
-const BOSS_HOOK: StringName = &"boss_hook"
+const BOSS_QUICK_SLASH: StringName = &"boss_quick_slash"
 # Boss only. Phase shift (invulnerable) and posture break (opening for the player).
 const BOSS_PHASE_SHIFT: StringName = &"boss_phase_shift"
 const BOSS_POSTURE_BREAK: StringName = &"boss_posture_break"
@@ -59,5 +59,5 @@ const ENEMY_BASIC_ANIMATIONS: Array[StringName] = [
 
 const BOSS_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, DEATH, BOSS_OVERHEAD, BOSS_COMBO, BOSS_DASH, BOSS_LEAP,
-	BOSS_LONG_COMBO, BOSS_HOOK, BOSS_PHASE_SHIFT, BOSS_POSTURE_BREAK,
+	BOSS_LONG_COMBO, BOSS_QUICK_SLASH, BOSS_PHASE_SHIFT, BOSS_POSTURE_BREAK,
 ]

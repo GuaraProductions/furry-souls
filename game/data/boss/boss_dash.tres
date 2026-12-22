@@ -11,3 +11,4 @@ stamina_cost = 0.0
 move_distance = 4.0
 reach = 9
 min_reach = 4
+hit_stop = 0.08

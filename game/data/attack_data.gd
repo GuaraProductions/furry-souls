@@ -18,12 +18,18 @@ extends Resource
 @export_group("On hit")
 ## True: a hit that is not blocked throws the target to the ground (no stagger).
 @export var knockdown: bool = false
-## Camera shake strength. 0 = no shake, 1 = maximum. With shake_radius 0, only
-## the target shakes, on a hit that is not blocked.
+## Seconds that both fighters freeze at contact, blocked or not. 0 = no freeze.
+@export_range(0.0, 0.3, 0.01) var hit_stop: float = 0.05
+## Camera shake strength. 0 = no shake, 1 = maximum. With shake_radius 0, the camera
+## shakes when the player gives this hit. A hit that the player takes shakes by its damage (CombatFeel).
 @export_range(0.0, 1.0, 0.05) var camera_shake: float = 0.0
 ## Meters. More than 0: the AoE impact shakes every camera inside this radius,
 ## hit or not. The shake is camera_shake at the center and 0 at the radius.
 @export_range(0.0, 50.0, 0.5) var shake_radius: float = 0.0
+
+@export_group("Sound")
+## Swing sound. Null = the default swing sound of the fighter (CombatFeel).
+@export var swing_sound: AudioStream
 
 @export_group("Cost")
 @export_range(0.0, 200.0, 1.0) var stamina_cost: float = 15.0

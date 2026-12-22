@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1_attack")
 animation = &"attack_light_1"
+hit_stop = 0.05
+camera_shake = 0.15

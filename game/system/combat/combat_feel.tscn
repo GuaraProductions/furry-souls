@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://ccombatfeel1a"]
+
+[ext_resource type="Script" uid="uid://dtntoqcloyh38" path="res://game/system/combat/combat_feel.gd" id="1_feel"]
+[ext_resource type="AudioStream" uid="uid://csndhitflesh1" path="res://game/data/audio/hit_flesh.tres" id="2_flesh"]
+
+[node name="CombatFeel" type="Node3D"]
+script = ExtResource("1_feel")
+hurt_sound = ExtResource("2_flesh")
+
+[node name="Swing" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+volume_db = -4.0
+max_polyphony = 2
+
+[node name="Impact" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+max_polyphony = 3

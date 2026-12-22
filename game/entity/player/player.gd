@@ -44,6 +44,7 @@ var _launch_speed: float = 0.0
 @onready var hitbox: Hitbox = %Hitbox
 @onready var aoe_hitbox: Hitbox = %AoeHitbox
 @onready var lock_on: LockOnComponent = %LockOn
+@onready var combat_feel: CombatFeel = %CombatFeel
 @onready var camera: ThirdPersonCamera = %Camera
 @onready var state_machine: StateMachine = %StateMachine
 #endregion
@@ -60,11 +61,16 @@ func _ready() -> void:
 	lock_on.target_changed.connect(_on_lock_on_target_changed)
 	hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	hurtbox.hit_blocked.connect(_on_hurtbox_hit_blocked)
+	combat_feel.freeze_changed.connect(model.set_frozen)
+	combat_feel.shake_requested.connect(camera.shake)
+	combat_feel.stats = stats
 	health.died.connect(_on_health_died)
 	area_state.reset_requested.connect(_on_area_state_reset_requested)
 
 
 func _physics_process(delta: float) -> void:
+	if combat_feel.is_frozen():
+		return
 	var vertical: float = 0.0 if is_on_floor() else velocity.y - _air_gravity * delta
 	if _launch_speed > 0.0:
 		vertical = _launch_speed
@@ -252,9 +258,6 @@ func _on_lock_on_target_changed(target: Node3D) -> void:
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
-	# An attack with a shake radius already shook the camera on impact (feel_impact).
-	if attack.camera_shake > 0.0 and attack.shake_radius <= 0.0:
-		camera.shake(attack.camera_shake)
 	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
 	if _current_is(PlayerStates.DEAD):
 		return

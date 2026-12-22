@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://bxgqkkryaqyqx"]
 
+[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
+[ext_resource type="AudioStream" uid="uid://csndswinglit1" path="res://game/data/audio/swing_light.tres" id="cf_swing"]
+[ext_resource type="AudioStream" uid="uid://csndblockshd1" path="res://game/data/audio/block_shield.tres" id="cf_block"]
 [ext_resource type="Script" uid="uid://ogd7weelb7sb" path="res://game/entity/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://4ch6dg6dsnrr" path="res://game/entity/models/player_model.tscn" id="2_model"]
 [ext_resource type="PackedScene" uid="uid://cd8o4b0vo71jf" path="res://game/system/camera/third_person_camera.tscn" id="3_camera"]
@@ -108,6 +111,14 @@ attacker = NodePath("..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AoeHitbox" unique_id=289316376]
 shape = SubResource("SphereShape3D_aoe")
+
+[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "area_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+unique_name_in_owner = true
+weapon_hitbox = NodePath("../Hitbox")
+area_hitbox = NodePath("../AoeHitbox")
+hurtbox = NodePath("../Hurtbox")
+default_swing = ExtResource("cf_swing")
+block_sound = ExtResource("cf_block")
 
 [node name="LockOn" type="Node" parent="." unique_id=333293788]
 unique_name_in_owner = true

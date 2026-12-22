@@ -45,7 +45,7 @@ func before_each() -> void:
 	_encounter = BossEncounter.new()
 	_close = _make_attack(AnimNames.BOSS_OVERHEAD, 3.0, 0.0)
 	_gap = _make_attack(AnimNames.BOSS_DASH, 9.0, 4.0)
-	_p2_close = _make_attack(AnimNames.BOSS_HOOK, 3.0, 0.0)
+	_p2_close = _make_attack(AnimNames.BOSS_QUICK_SLASH, 3.0, 0.0)
 	_both_far = _make_attack(AnimNames.BOSS_LEAP, 19.0, 18.0)
 	_moveset = BossMoveset.new()
 	_hit_attack = AttackData.new()

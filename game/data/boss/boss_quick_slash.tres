@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_atk")
-animation = &"boss_hook"
+animation = &"boss_quick_slash"
 damage = 28.0
 stagger_time = 0.5
 stamina_cost = 0.0
 move_distance = 1.3
 reach = 2.8
+hit_stop = 0.08

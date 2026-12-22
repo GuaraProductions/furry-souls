@@ -69,3 +69,18 @@ func test_deactivate_stops_hits() -> void:
 	_hitbox.activate(_attack)
 	_hitbox.deactivate()
 	assert_false(_hitbox.try_hit(_hurtbox))
+
+
+func test_dodged_hit_is_not_a_landed_hit() -> void:
+	_hurtbox.invulnerable = true
+	_hitbox.activate(_attack)
+	_hitbox.try_hit(_hurtbox)
+	assert_signal_not_emitted(_hitbox, "hit_landed")
+
+
+func test_blocked_hit_lands_as_blocked() -> void:
+	_attacker.global_position = Vector3(0.0, 0.0, -2.0)
+	_hurtbox.blocking = true
+	_hitbox.activate(_attack)
+	_hitbox.try_hit(_hurtbox)
+	assert_signal_emitted_with_parameters(_hitbox, "hit_landed", [_attack, true])

@@ -10,3 +10,4 @@ stagger_time = 0.4
 stamina_cost = 0.0
 move_distance = 0.7
 reach = 1.8
+hit_stop = 0.05

@@ -4,7 +4,10 @@ extends Area3D
 ## One hit per Hurtbox for each activation.
 
 #region Constants & Signals
-signal hit_landed(hurtbox: Hurtbox)
+## The hitbox starts to deal `attack`.
+signal activated(attack: AttackData)
+## A hit touched a target, blocked or not. A dodged hit (invulnerable target) does not count.
+signal hit_landed(attack: AttackData, blocked: bool)
 #endregion
 
 #region Exports
@@ -35,6 +38,8 @@ func activate(attack: AttackData) -> void:
 	_already_hit.clear()
 	_active = true
 	monitoring = true
+	if attack != null:
+		activated.emit(attack)
 	for area: Area3D in get_overlapping_areas():
 		var hurtbox: Hurtbox = area as Hurtbox
 		if hurtbox != null:
@@ -60,8 +65,10 @@ func try_hit(hurtbox: Hurtbox) -> bool:
 	if _already_hit.has(hurtbox):
 		return false
 	_already_hit.append(hurtbox)
-	hurtbox.receive_hit(_attack, attacker)
-	hit_landed.emit(hurtbox)
+	var attack: AttackData = _attack # The hit can end this activation.
+	var outcome: Hurtbox.Outcome = hurtbox.receive_hit(attack, attacker)
+	if outcome != Hurtbox.Outcome.IGNORED:
+		hit_landed.emit(attack, outcome == Hurtbox.Outcome.BLOCKED)
 	return true
 #endregion
 

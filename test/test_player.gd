@@ -322,11 +322,29 @@ func test_knockdown_hit_knocks_down_with_iframes_then_stands_up() -> void:
 	assert_false(_player.hurtbox.invulnerable)
 
 
-func test_hit_with_camera_shake_shakes_the_camera() -> void:
-	var attack: AttackData = _attack(15.0)
-	attack.camera_shake = 0.8
-	_player.hurtbox.receive_hit(attack, _attacker)
-	assert_true(_player.camera.is_processing())
+func _shake_after_hit(damage: float) -> float:
+	_stats.health = _stats.max_health
+	_player.camera._shake.trauma = 0.0
+	_hit(damage)
+	return _player.camera._shake.trauma
+
+
+func test_hit_shake_grows_with_the_damage() -> void:
+	var small: float = _shake_after_hit(10.0)
+	var large: float = _shake_after_hit(30.0)
+	assert_gt(small, 0.0)
+	assert_almost_eq(large, small * 3.0, 0.001)
+
+
+func test_hit_shake_has_a_limit() -> void:
+	_player.combat_feel.hit_shake_limit = 0.5
+	assert_eq(_shake_after_hit(95.0), 0.5)
+
+
+func test_blocked_hit_does_not_shake() -> void:
+	_player.hurtbox.blocking = true
+	_hit(30.0)
+	assert_false(_player.camera.is_processing())
 
 
 func test_hit_by_area_shake_attack_does_not_add_a_hit_shake() -> void:
@@ -350,11 +368,6 @@ func test_feel_impact_far_does_not_shake() -> void:
 	attack.camera_shake = 0.8
 	attack.shake_radius = 15.0
 	_player.feel_impact(_player.global_position + Vector3(30.0, 0.0, 0.0), attack)
-	assert_false(_player.camera.is_processing())
-
-
-func test_hit_without_camera_shake_does_not_shake() -> void:
-	_hit(15.0)
 	assert_false(_player.camera.is_processing())
 
 
@@ -398,3 +411,33 @@ func test_follow_through_without_input_ends_in_idle() -> void:
 	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
 	_events.action_end()
 	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_landed_strike_shakes_the_camera_and_freezes_both_fighters() -> void:
+	var enemy: Hurtbox = Hurtbox.new()
+	enemy.owner_body = _attacker
+	_attacker.add_child(enemy)
+	var attack: AttackData = _attack()
+	attack.hit_stop = 0.1
+	attack.camera_shake = 0.3
+	_player.hitbox.activate(attack)
+	assert_false(_player.combat_feel.is_frozen())
+	_player.hitbox.try_hit(enemy)
+	assert_true(_player.combat_feel.is_frozen())
+	assert_true(_player.camera.is_processing())
+
+
+func test_frozen_player_keeps_the_buffered_press() -> void:
+	_press(_controls.attack_light)
+	_press(_controls.attack_light)
+	_player.combat_feel.freeze(5.0)
+	for i: int in 10:
+		_player._physics_process(0.1)
+	_events.recovery_start()
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+
+
+func test_dodged_hit_does_not_freeze() -> void:
+	_player.hurtbox.invulnerable = true
+	_hit()
+	assert_false(_player.combat_feel.is_frozen())

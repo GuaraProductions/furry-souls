@@ -1,0 +1,11 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://csndblockshd1"]
+
+[ext_resource type="AudioStream" uid="uid://rnluqkql53f" path="res://assets/audio/sfx/combat/block_shield_01.ogg" id="1"]
+[ext_resource type="AudioStream" uid="uid://bii4fgmbdk4bw" path="res://assets/audio/sfx/combat/block_shield_02.ogg" id="2"]
+
+[resource]
+random_pitch = 1.1
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")

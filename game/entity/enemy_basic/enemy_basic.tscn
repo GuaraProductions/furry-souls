@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://d3gui7ssa02pr"]
 
+[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
+[ext_resource type="AudioStream" uid="uid://csndswingenm1" path="res://game/data/audio/swing_enemy.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://cqxaph2t4lhyv" path="res://game/entity/enemy_basic/enemy_basic.gd" id="1_enemy"]
 [ext_resource type="PackedScene" uid="uid://dha5ge7u53e5h" path="res://game/entity/models/enemy_basic_model.tscn" id="2_model"]
 [ext_resource type="Script" uid="uid://bm6ux0aseoc3x" path="res://game/system/stats/health_component.gd" id="3_health"]
@@ -73,6 +75,12 @@ script = ExtResource("5_hit")
 [node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=2082772243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)
 shape = SubResource("BoxShape3D_blade")
+
+[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+unique_name_in_owner = true
+weapon_hitbox = NodePath("../Hitbox")
+hurtbox = NodePath("../Hurtbox")
+default_swing = ExtResource("cf_swing")
 
 [node name="LockOnPoint" type="Marker3D" parent="." unique_id=2108378934 groups=["lockable"]]
 unique_name_in_owner = true

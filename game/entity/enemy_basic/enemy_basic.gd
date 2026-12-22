@@ -31,6 +31,7 @@ var _dead: bool = false
 @onready var _health: HealthComponent = %Health
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
 @onready var _attack_state: EnemyAttackState = %Attack
@@ -64,12 +65,15 @@ func _ready() -> void:
 		_hitbox.reparent(socket, false)
 		_hitbox.transform = local
 	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	_combat_feel.freeze_changed.connect(_model.set_frozen)
 	_health.died.connect(_on_health_died)
 	if area_state != null:
 		area_state.reset_requested.connect(_on_area_state_reset_requested)
 
 
 func _physics_process(delta: float) -> void:
+	if _combat_feel.is_frozen():
+		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	_state_machine.physics_update(delta)

@@ -1,0 +1,13 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://csndswinghvy1"]
+
+[ext_resource type="AudioStream" uid="uid://djqub3bj2nx30" path="res://assets/audio/sfx/combat/swing_heavy_01.ogg" id="1"]
+[ext_resource type="AudioStream" uid="uid://dluknh5h6s1os" path="res://assets/audio/sfx/combat/swing_heavy_02.ogg" id="2"]
+[ext_resource type="AudioStream" uid="uid://7cdthod7qut" path="res://assets/audio/sfx/combat/swing_heavy_03.ogg" id="3"]
+
+[resource]
+random_pitch = 1.15
+random_volume_offset_db = 2.0
+streams_count = 3
+stream_0/stream = ExtResource("1")
+stream_1/stream = ExtResource("2")
+stream_2/stream = ExtResource("3")

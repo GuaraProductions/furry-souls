@@ -11,7 +11,7 @@
 [ext_resource type="Animation" uid="uid://63l316bt473i" path="res://game/entity/models/animations/boss_dash.res" id="anim_boss_dash"]
 [ext_resource type="Animation" uid="uid://cetvb4acpfqkb" path="res://game/entity/models/animations/boss_leap.res" id="anim_boss_leap"]
 [ext_resource type="Animation" uid="uid://dp6jdt3jr7yj" path="res://game/entity/models/animations/boss_long_combo.res" id="anim_boss_long_combo"]
-[ext_resource type="Animation" uid="uid://7sd42k65ixgf" path="res://game/entity/models/animations/boss_hook.res" id="anim_boss_hook"]
+[ext_resource type="Animation" uid="uid://7sd42k65ixgf" path="res://game/entity/models/animations/boss_quick_slash.res" id="anim_boss_quick_slash"]
 [ext_resource type="Animation" uid="uid://dpy4mirsqpctv" path="res://game/entity/models/animations/boss_phase_shift.res" id="anim_boss_phase_shift"]
 [ext_resource type="Animation" uid="uid://cr4nafggi426i" path="res://game/entity/models/animations/boss_posture_break.res" id="anim_boss_posture_break"]
 
@@ -25,7 +25,7 @@ _data = {
 &"boss_dash": ExtResource("anim_boss_dash"),
 &"boss_leap": ExtResource("anim_boss_leap"),
 &"boss_long_combo": ExtResource("anim_boss_long_combo"),
-&"boss_hook": ExtResource("anim_boss_hook"),
+&"boss_quick_slash": ExtResource("anim_boss_quick_slash"),
 &"boss_phase_shift": ExtResource("anim_boss_phase_shift"),
 &"boss_posture_break": ExtResource("anim_boss_posture_break")
 }

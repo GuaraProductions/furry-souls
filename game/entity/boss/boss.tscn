@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bsbs6k3naq2v0"]
 
+[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
+[ext_resource type="AudioStream" uid="uid://csndswinghvy1" path="res://game/data/audio/swing_heavy.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://dn3wop5dx1rod" path="res://game/entity/boss/boss.gd" id="1_boss"]
 [ext_resource type="PackedScene" uid="uid://cjwxa5a2y1dp0" path="res://game/entity/models/boss_model.tscn" id="2_model"]
 [ext_resource type="Script" uid="uid://bm6ux0aseoc3x" path="res://game/system/stats/health_component.gd" id="3_health"]
@@ -24,7 +26,7 @@
 [ext_resource type="Resource" uid="uid://bscmb0q4n8w1r" path="res://game/data/boss/boss_combo.tres" id="21_combo"]
 [ext_resource type="Resource" uid="uid://bsdsh5uam3c6y" path="res://game/data/boss/boss_dash.tres" id="22_dash"]
 [ext_resource type="Resource" uid="uid://bslp4a8v2j7ne" path="res://game/data/boss/boss_leap.tres" id="23_leap"]
-[ext_resource type="Resource" uid="uid://bshk2f7y0r4pm" path="res://game/data/boss/boss_hook.tres" id="25_hook"]
+[ext_resource type="Resource" uid="uid://bshk2f7y0r4pm" path="res://game/data/boss/boss_quick_slash.tres" id="25_quick_slash"]
 [ext_resource type="Script" uid="uid://brmmkljynlfxa" path="res://game/entity/boss/boss_gap_closer_attack.gd" id="26_bgap"]
 [ext_resource type="Script" uid="uid://dycfqy6n2yxjl" path="res://game/entity/boss/boss_leap_attack.gd" id="27_bleap"]
 
@@ -49,6 +51,7 @@ damage = 25.0
 stamina_cost = 0.0
 move_distance = 1.7
 reach = 3.2
+hit_stop = 0.06
 
 [node name="Boss" type="CharacterBody3D" unique_id=418078865 groups=["enemy"]]
 collision_layer = 4
@@ -106,6 +109,13 @@ script = ExtResource("6_hit")
 [node name="Shape" type="CollisionShape3D" parent="AoeHitbox" unique_id=193915092]
 shape = SubResource("SphereShape3D_aoe")
 
+[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "area_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+unique_name_in_owner = true
+weapon_hitbox = NodePath("../Hitbox")
+area_hitbox = NodePath("../AoeHitbox")
+hurtbox = NodePath("../Hurtbox")
+default_swing = ExtResource("cf_swing")
+
 [node name="LockOnPoint" type="Marker3D" parent="." unique_id=1713414610 groups=["lockable"]]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -148,9 +158,9 @@ script = ExtResource("19_battack")
 data = SubResource("Resource_0wwep")
 phases = 2
 
-[node name="Hook" type="Node" parent="StateMachine/Attack" unique_id=325723976]
+[node name="QuickSlash" type="Node" parent="StateMachine/Attack" unique_id=325723976]
 script = ExtResource("19_battack")
-data = ExtResource("25_hook")
+data = ExtResource("25_quick_slash")
 phases = 2
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=529318393]

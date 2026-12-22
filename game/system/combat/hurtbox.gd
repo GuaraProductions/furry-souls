@@ -3,6 +3,8 @@ extends Area3D
 ## Area that receives hits. Decides between a received hit and a blocked hit.
 ## The front of the Hurtbox is its global -Z axis.
 
+enum Outcome { IGNORED, RECEIVED, BLOCKED }
+
 signal hit_received(attack: AttackData, attacker: Node3D)
 signal hit_blocked(attack: AttackData, attacker: Node3D)
 
@@ -20,13 +22,14 @@ func _ready() -> void:
 		push_warning("Hurtbox '%s': owner_body is not set." % name)
 
 
-func receive_hit(attack: AttackData, attacker: Node3D) -> void:
+func receive_hit(attack: AttackData, attacker: Node3D) -> Outcome:
 	if invulnerable:
-		return
+		return Outcome.IGNORED
 	if blocking and is_in_front(attacker.global_position):
 		hit_blocked.emit(attack, attacker)
-	else:
-		hit_received.emit(attack, attacker)
+		return Outcome.BLOCKED
+	hit_received.emit(attack, attacker)
+	return Outcome.RECEIVED
 
 
 ## True if the point is inside the block cone. Uses the horizontal angle only.

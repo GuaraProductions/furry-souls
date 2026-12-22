@@ -152,8 +152,8 @@ const MAPPING: Dictionary = {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "length": 3.4, "hit": true, "hits": LONG_COMBO_HITS,
 		"windup": 0.6, "swing_scale": 1.0,
 	},
-	AnimNames.BOSS_HOOK: {
-		"parts": [["ual2", "Melee_Hook"], ["ual2", "Melee_Hook_Rec"]],
+	AnimNames.BOSS_QUICK_SLASH: {
+		"parts": [["ual", "Sword_Attack"]],
 		"length": 1.0, "hit": true, "windup": 0.35, "swing_scale": 1.0,
 	},
 	AnimNames.BOSS_PHASE_SHIFT: {"parts": [["ual", "Spell_Simple_Enter"]], "length": 1.5},

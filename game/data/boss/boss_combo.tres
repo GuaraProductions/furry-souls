@@ -9,3 +9,4 @@ damage = 22.0
 stamina_cost = 0.0
 move_distance = 1.5
 reach = 3
+hit_stop = 0.06
