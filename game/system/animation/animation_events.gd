@@ -12,6 +12,8 @@ signal iframes_started
 signal iframes_ended
 signal heal_reached
 signal action_ended
+## The attack is over and the follow-through starts: the attacker can act again or is open.
+signal recovery_started
 ## Area attack (for example the impact of a leap). The entity turns its area hitbox on and off.
 signal aoe_enabled
 signal aoe_disabled
@@ -25,6 +27,7 @@ const METHOD_IFRAMES_ON: StringName = &"iframes_on"
 const METHOD_IFRAMES_OFF: StringName = &"iframes_off"
 const METHOD_HEAL_POINT: StringName = &"heal_point"
 const METHOD_ACTION_END: StringName = &"action_end"
+const METHOD_RECOVERY_START: StringName = &"recovery_start"
 const METHOD_AOE_ON: StringName = &"aoe_on"
 const METHOD_AOE_OFF: StringName = &"aoe_off"
 const METHOD_TAKEOFF: StringName = &"takeoff"
@@ -54,6 +57,10 @@ func heal_point() -> void:
 
 func action_end() -> void:
 	action_ended.emit()
+
+
+func recovery_start() -> void:
+	recovery_started.emit()
 
 
 func aoe_on() -> void:

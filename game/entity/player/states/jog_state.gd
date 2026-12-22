@@ -3,7 +3,7 @@ extends LocomotionState
 
 
 func enter(_msg: Dictionary) -> void:
-	_model.play(AnimNames.JOG)
+	_model.play(AnimNames.JOG, CharacterModel.SETTLE_BLEND)
 
 
 func physics_update(delta: float) -> void:

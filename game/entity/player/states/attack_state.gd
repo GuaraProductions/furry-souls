@@ -3,11 +3,19 @@ extends ActionState
 ## Orchestrates one player attack. The attacks are the PlayerAttack children of this node.
 ## Chain attacks play in child order and loop. The sprint attack plays when the
 ## attack starts from Sprint. Each PlayerAttack owns its movement and event behavior.
+## In the follow-through (after recovery_started) any action cancels the attack.
+
+#region Exports
+## Seconds of follow-through before walking cancels it. Actions cancel it at once.
+@export_range(0.0, 2.0, 0.05) var move_cancel_delay: float = 0.2
+#endregion
 
 #region State
 var _chain: Array[PlayerAttack] = []
 var _sprint_attack: PlayerAttack
 var _current: PlayerAttack
+var _recovering: bool = false
+var _recovery_time: float = 0.0
 #endregion
 
 
@@ -27,6 +35,8 @@ func _ready() -> void:
 
 func enter(msg: Dictionary) -> void:
 	super.enter(msg)
+	_recovering = false
+	_recovery_time = 0.0
 	_current = _select_attack(msg)
 	if _current == null or _current.data == null:
 		_current = null
@@ -36,6 +46,7 @@ func enter(msg: Dictionary) -> void:
 	player.snap_face(_facing())
 	_bind(_events.hitbox_enabled, _on_hitbox_enabled)
 	_bind(_events.hitbox_disabled, _on_hitbox_disabled)
+	_bind(_events.recovery_started, _on_recovery_started)
 	_bind(_events.took_off, _on_took_off)
 	_bind(_events.aoe_enabled, _on_aoe_enabled)
 	_bind(_events.aoe_disabled, _on_aoe_disabled)
@@ -57,7 +68,17 @@ func physics_update(delta: float) -> void:
 	super.physics_update(delta)
 	if _current == null:
 		return
+	if _recovering:
+		_update_recovery(delta)
+		return
 	_current.physics_update(player, delta)
+
+
+func handle_input(event: InputEvent) -> void:
+	if _recovering:
+		_start_pressed_action(event)
+	else:
+		super.handle_input(event)
 #endregion
 
 
@@ -69,6 +90,14 @@ func current_attack() -> AttackData:
 
 
 #region Helpers
+func _update_recovery(delta: float) -> void:
+	if _start_held_action():
+		return
+	_recovery_time += delta
+	if _recovery_time >= move_cancel_delay and not player.move_input().is_zero_approx():
+		request(PlayerStates.JOG)
+
+
 ## The sprint attack when the message asks for it, else the chain attack of the step.
 func _select_attack(msg: Dictionary) -> PlayerAttack:
 	if msg.get(PlayerStates.KEY_FROM_SPRINT, false) and _sprint_attack != null:
@@ -91,6 +120,13 @@ func _facing() -> Vector3:
 
 
 #region Signal Handlers
+func _on_recovery_started() -> void:
+	_recovering = true
+	var action: StringName = player.input_state.consume_buffer()
+	if action != &"":
+		player.try_action(action)
+
+
 func _on_hitbox_enabled() -> void:
 	if _current != null:
 		_current.on_hitbox_enabled(player)

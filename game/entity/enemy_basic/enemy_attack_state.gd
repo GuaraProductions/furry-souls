@@ -33,6 +33,7 @@ func enter(msg: Dictionary) -> void:
 	var events: AnimationEvents = enemy.get_events()
 	events.hitbox_enabled.connect(_on_events_hitbox_enabled)
 	events.hitbox_disabled.connect(_on_events_hitbox_disabled)
+	events.recovery_started.connect(_on_events_recovery_started)
 	events.action_ended.connect(_on_events_action_ended)
 	_current.begin(enemy)
 
@@ -41,6 +42,7 @@ func exit() -> void:
 	var events: AnimationEvents = enemy.get_events()
 	_disconnect(events.hitbox_enabled, _on_events_hitbox_enabled)
 	_disconnect(events.hitbox_disabled, _on_events_hitbox_disabled)
+	_disconnect(events.recovery_started, _on_events_recovery_started)
 	_disconnect(events.action_ended, _on_events_action_ended)
 	if _current != null:
 		_current.end(enemy)
@@ -98,6 +100,11 @@ func _on_events_hitbox_disabled() -> void:
 		_current.on_hitbox_disabled(enemy)
 
 
+func _on_events_recovery_started() -> void:
+	request(EnemyBasicStates.RECOVER)
+
+
+## Fallback for an animation without the recovery event.
 func _on_events_action_ended() -> void:
 	request(EnemyBasicStates.RECOVER)
 #endregion

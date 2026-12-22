@@ -33,6 +33,7 @@ func enter(msg: Dictionary) -> void:
 	events.hitbox_disabled.connect(_on_events_hitbox_disabled)
 	events.aoe_enabled.connect(_on_events_aoe_enabled)
 	events.aoe_disabled.connect(_on_events_aoe_disabled)
+	events.recovery_started.connect(_on_events_recovery_started)
 	events.action_ended.connect(_on_events_action_ended)
 	events.took_off.connect(_on_events_took_off)
 	_current.begin(boss)
@@ -44,6 +45,7 @@ func exit() -> void:
 	_disconnect(events.hitbox_disabled, _on_events_hitbox_disabled)
 	_disconnect(events.aoe_enabled, _on_events_aoe_enabled)
 	_disconnect(events.aoe_disabled, _on_events_aoe_disabled)
+	_disconnect(events.recovery_started, _on_events_recovery_started)
 	_disconnect(events.action_ended, _on_events_action_ended)
 	_disconnect(events.took_off, _on_events_took_off)
 	if _current != null:
@@ -125,6 +127,11 @@ func _on_events_aoe_disabled() -> void:
 		_current.on_aoe_disabled(boss)
 
 
+func _on_events_recovery_started() -> void:
+	request(BossStates.RECOVER)
+
+
+## Fallback for an animation without the recovery event.
 func _on_events_action_ended() -> void:
 	request(BossStates.RECOVER)
 #endregion

@@ -35,7 +35,7 @@ func reach() -> float:
 func begin(enemy: EnemyBasic) -> void:
 	_swinging = false
 	enemy.play_anim(data.animation)
-	var length: float = enemy.model_animation_length(data.animation)
+	var length: float = enemy.model_action_length(data.animation)
 	_speed = data.move_distance / length if length > 0.0 else 0.0
 
 

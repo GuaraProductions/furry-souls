@@ -46,7 +46,7 @@ func test_events_fire_and_animation_finishes() -> void:
 	watch_signals(_player)
 	_player.play(AnimNames.ATTACK_LIGHT_1, 0.0)
 	var step: float = 0.05
-	for i in 20:
+	for i in 40:
 		player.advance(step)
 	await wait_frames(2)  # method tracks call deferred
 	assert_signal_emitted(events, "hitbox_enabled")

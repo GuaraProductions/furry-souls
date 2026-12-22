@@ -356,3 +356,45 @@ func test_feel_impact_far_does_not_shake() -> void:
 func test_hit_without_camera_shake_does_not_shake() -> void:
 	_hit(15.0)
 	assert_false(_player.camera.is_processing())
+
+
+func test_recovery_runs_the_buffered_attack() -> void:
+	_press(_controls.attack_light)
+	_press(_controls.attack_light)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_1)
+	_events.recovery_start()
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+
+
+func test_press_in_the_follow_through_acts_at_once() -> void:
+	_press(_controls.attack_light)
+	_events.recovery_start()
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_press(_controls.attack_light)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+	_events.recovery_start()
+	_press(_controls.dodge_run)
+	_press(_controls.dodge_run, false)
+	assert_eq(_state(), PlayerStates.ROLL)
+
+
+func test_walking_cancels_the_follow_through_after_the_delay() -> void:
+	(_player.state_machine.get_node("LightAttack") as AttackState).move_cancel_delay = 0.2
+	Input.action_press(_controls.move_forward)
+	_press(_controls.attack_light)
+	_player.state_machine.physics_update(0.5)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_events.recovery_start()
+	_player.state_machine.physics_update(0.1)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_player.state_machine.physics_update(0.15)
+	assert_eq(_state(), PlayerStates.JOG)
+
+
+func test_follow_through_without_input_ends_in_idle() -> void:
+	_press(_controls.attack_light)
+	_events.recovery_start()
+	_player.state_machine.physics_update(0.3)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)

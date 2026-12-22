@@ -379,3 +379,47 @@ func test_kill_defeats_the_encounter() -> void:
 	_encounter.start()
 	_boss.kill()
 	assert_true(_encounter.is_defeated())
+
+
+func _playing() -> String:
+	return (_boss.get_node("%Model").get_node("%AnimationPlayer") as AnimationPlayer).current_animation
+
+
+func test_follow_through_plays_to_its_end_before_idle() -> void:
+	_boss.get_node("StateMachine/Recover").recover_time = 100.0
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
+	_boss.get_events().recovery_start()
+	assert_eq(_state(), BossStates.RECOVER)
+	assert_eq(_playing(), String(AnimNames.BOSS_OVERHEAD))
+	_tick(0.05)
+	assert_eq(_playing(), String(AnimNames.BOSS_OVERHEAD))
+	_tick(10.0)
+	assert_eq(_playing(), String(AnimNames.IDLE))
+	assert_eq(_state(), BossStates.RECOVER)
+
+
+func test_recover_lasts_until_the_follow_through_ends() -> void:
+	_boss.get_node("StateMachine/Recover").recover_time = 0.0
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
+	_boss.get_events().recovery_start()
+	_tick(0.05)
+	assert_eq(_state(), BossStates.RECOVER)
+	_tick(10.0)
+	assert_eq(_state(), BossStates.CHASE)
+
+
+func test_chase_in_range_attacks_without_starting_to_walk() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(2.0, 0.0, 0.0)
+	_go(BossStates.CHASE)
+	assert_ne(_playing(), String(AnimNames.JOG))
+	_tick()
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_chase_out_of_range_walks() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(30.0, 0.0, 0.0)
+	_go(BossStates.CHASE)
+	_tick()
+	assert_eq(_playing(), String(AnimNames.JOG))

@@ -144,12 +144,18 @@ func get_events() -> AnimationEvents:
 	return _model.get_events()
 
 
-func play_anim(anim: StringName) -> void:
-	_model.play(anim)
+func play_anim(anim: StringName, blend: float = CharacterModel.DEFAULT_BLEND) -> void:
+	_model.play(anim, blend)
 
 
-func model_animation_length(anim: StringName) -> float:
-	return _model.animation_length(anim)
+## Seconds from the start of an attack to its follow-through.
+func model_action_length(anim: StringName) -> float:
+	return _model.action_length(anim)
+
+
+## Seconds left of the one-shot animation that plays now.
+func model_time_left() -> float:
+	return _model.time_left()
 
 
 ## Time of the first `method` event in `anim`. -1.0 when there is none.

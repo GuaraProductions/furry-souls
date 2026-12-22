@@ -35,6 +35,9 @@ const SPEED_SPAN: int = 2  # samples on each side for the central difference
 const HIT_THRESHOLD_RATIO: float = 0.2  # of the peak speed
 const HIT_MIN_WINDOW: float = 0.12  # seconds in the final animation
 const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
+## Bone name parts left out of the pose gap report (the grip differs, and it is not visible).
+const FINGERS: Array[String] = ["thumb", "index", "middle", "ring", "pinky"]
+const SETTLE_STEPS: int = 12  # keys of the eased return to the idle pose
 const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
 
 ## Jump detection: the feet are off the ground when both balls are this far above
@@ -49,15 +52,18 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ## Mapping table. Keys per entry:
 ##   parts       [library, clip] pairs, joined in order
 ##   end         optional: cut the joined clip at this source time (seconds)
-##   length      target length in seconds (omit to keep the source length)
+##   length      target length in seconds (omit to keep the source length).
+##               With `hit`: the time of recovery_start. The follow-through comes after it
+##               and plays at source speed from the last hitbox_off.
+##   settle      seconds of an eased return to the idle pose, added after the last source pose
 ##   loop        true: loop mode linear, no action_end
 ##   hit         true: add hitbox_on/hitbox_off at the detected swing
 ##   hits        number of hit windows to detect (default 1 when `hit` is true)
 ##   aoe_part    index of the part whose start is the impact: adds aoe_on/aoe_off there
 ##   jump        {crouch, flight, recover} seconds. Finds the takeoff and the touchdown
 ##               from the foot heights. Holds the first pose for `crouch`, plays the
-##               push-off at source speed, fits the air time into `flight` and the rest
-##               into `recover`. Adds takeoff at the takeoff and aoe_on/aoe_off at the touchdown.
+##               push-off at source speed, fits the air time into `flight`. recovery_start is
+##               `recover` seconds after the touchdown; the landing plays at source speed. Adds takeoff at the takeoff and aoe_on/aoe_off at the touchdown.
 ##   windup      enemy: seconds before hitbox_on in the final animation
 ##   swing_scale enemy: time scale of the swing (hit window) part
 ##   events      fixed events {method: time in the final animation}
@@ -84,6 +90,7 @@ const MAPPING: Dictionary = {
 	# The overhead strike of Sword_Heavy_Combo (the same cut as BOSS_OVERHEAD).
 	AnimNames.ATTACK_HEAVY_2: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END, "length": 1.3, "hit": true,
+		"settle": 0.5,
 	},
 	AnimNames.ATTACK_SPRINT_LIGHT: {"parts": [["ual2", "Sword_Dash"]], "length": 1.0, "hit": true},
 	# Short crouch, leap, land. The player leaves the ground at takeoff and lands at aoe_on.
@@ -109,7 +116,7 @@ const MAPPING: Dictionary = {
 	},
 	AnimNames.ENEMY_ATTACK_B: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": 0.8,
-		"length": 1.8, "hit": true, "windup": 1.0, "swing_scale": 1.0,
+		"length": 1.8, "hit": true, "windup": 1.0, "swing_scale": 1.0, "settle": 0.5,
 	},
 	AnimNames.ENEMY_ATTACK_COMBO: {
 		"parts": [
@@ -126,7 +133,7 @@ const MAPPING: Dictionary = {
 	# Boss. IDLE, JOG and DEATH are shared with the clips above.
 	AnimNames.BOSS_OVERHEAD: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END,
-		"length": 1.8, "hit": true, "windup": 0.9, "swing_scale": 1.0,
+		"length": 1.8, "hit": true, "windup": 0.9, "swing_scale": 1.0, "settle": 0.6,
 	},
 	AnimNames.BOSS_COMBO: {
 		"parts": [["ual2", "Sword_Regular_Combo"]], "length": 2.4, "hit": true, "hits": 3,
@@ -230,8 +237,21 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 		crumbs = _jump_crumbs(raw, end_raw, cfg["jump"])
 	else:
 		crumbs.append(Vector2(end_raw, target))
+	var recovery: float = -1.0
+	if cfg.has("jump"):
+		recovery = crumbs[3].y + float(cfg["jump"]["recover"])
+		crumbs[4].y = maxf(crumbs[3].y + end_raw - crumbs[3].x, recovery)
+	elif not windows.is_empty():
+		recovery = target
+		_release_follow_through(crumbs, windows[windows.size() - 1].y, end_raw, recovery)
 	target = crumbs[crumbs.size() - 1].y
 	var out: Animation = _remap(raw, crumbs)
+	if recovery >= 0.0:
+		_report.append("  recovery=%.3f end=%.3f pose gap to idle=%.0f deg" % [
+				recovery, target, _pose_gap(raw, end_raw)])
+	if cfg.has("settle"):
+		_add_settle(out, cfg["settle"])
+		target = out.length
 	out.loop_mode = Animation.LOOP_LINEAR if is_loop else Animation.LOOP_NONE
 	var events: Array[Array] = []  # [method, time] pairs; a method can repeat
 	for window in windows:
@@ -246,6 +266,8 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 		events.append([AnimationEvents.METHOD_TAKEOFF, crumbs[2].y])
 		events.append([AnimationEvents.METHOD_AOE_ON, crumbs[3].y])
 		events.append([AnimationEvents.METHOD_AOE_OFF, crumbs[3].y + AOE_DURATION])
+	if recovery >= 0.0:
+		events.append([AnimationEvents.METHOD_RECOVERY_START, minf(recovery, target - 2.0 * END_EVENT_MARGIN)])
 	var fixed: Dictionary = cfg.get("events", {})
 	for method: StringName in fixed:
 		events.append([method, fixed[method]])
@@ -254,6 +276,53 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 	_add_event_track(out, events)
 	_report.append("%s length=%.3f events=%s" % [anim_name, out.length, _format_events(events)])
 	return _save(out, OUT_DIR + String(anim_name) + ".res")
+
+
+## Replaces the last crumb: from the last hitbox_off, the clip plays at source speed.
+## It is never shorter than the recovery time.
+func _release_follow_through(crumbs: Array[Vector2], off_raw: float, end_raw: float, recovery: float) -> void:
+	var off: float = _map_time(crumbs, off_raw)
+	crumbs.pop_back()
+	if crumbs[crumbs.size() - 1].x < off_raw - 0.0001:
+		crumbs.append(Vector2(off_raw, off))
+	crumbs.append(Vector2(end_raw, maxf(off + end_raw - off_raw, recovery)))
+
+
+## Largest bone angle (degrees) between the pose of `raw` at `time` and the idle pose.
+func _pose_gap(raw: Animation, time: float) -> float:
+	var idle: Animation = _join(MAPPING[AnimNames.IDLE]["parts"])
+	var widest: float = 0.0
+	for ti in raw.get_track_count():
+		if raw.track_get_type(ti) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone: String = String(raw.track_get_path(ti)).get_slice(":", 1)
+		if FINGERS.any(func(part: String) -> bool: return bone.contains(part)):
+			continue
+		var other: int = idle.find_track(raw.track_get_path(ti), Animation.TYPE_ROTATION_3D)
+		if other != -1:
+			var from: Quaternion = raw.rotation_track_interpolate(ti, time)
+			widest = maxf(widest, from.angle_to(idle.rotation_track_interpolate(other, 0.0)))
+	return rad_to_deg(widest)
+
+
+## Adds an eased move from the last pose to the first pose of the idle animation.
+func _add_settle(out: Animation, seconds: float) -> void:
+	var idle: Animation = _join(MAPPING[AnimNames.IDLE]["parts"])
+	var start: float = out.length
+	out.length = start + seconds
+	for ti in out.get_track_count():
+		var source: NodePath = NodePath(String(out.track_get_path(ti)).trim_prefix(MODEL_NODE + "/"))
+		var other: int = idle.find_track(source, out.track_get_type(ti))
+		if other == -1:
+			continue
+		# Variant: Vector3 or Quaternion, by track type.
+		var from: Variant = _sample(out, ti, start)
+		var to: Variant = _sample(idle, other, 0.0)
+		for step in range(1, SETTLE_STEPS + 1):
+			var part: float = float(step) / SETTLE_STEPS
+			var eased: float = smoothstep(0.0, 1.0, part)
+			var value: Variant = from.slerp(to, eased) if from is Quaternion else from.lerp(to, eased)
+			_insert_key(out, ti, start + seconds * part, value)
 
 
 func _format_events(events: Array[Array]) -> String:

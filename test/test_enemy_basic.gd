@@ -142,7 +142,7 @@ func test_attack_to_recover_to_chase() -> void:
 	_events().action_end()
 	assert_eq(_state(), EnemyBasicStates.RECOVER)
 	assert_false(_enemy.get_node("%Hitbox").is_active())
-	_tick(1.0)
+	_tick(5.0)
 	assert_eq(_state(), EnemyBasicStates.CHASE)
 
 
@@ -261,3 +261,53 @@ func test_return_to_chase_when_target_comes_back() -> void:
 	_target.global_position = Vector3(6.0, 0.0, 0.0)
 	_tick()
 	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func _playing() -> String:
+	return (_enemy.get_node("%Model").get_node("%AnimationPlayer") as AnimationPlayer).current_animation
+
+
+func test_follow_through_plays_to_its_end_before_idle() -> void:
+	_enemy.get_node("StateMachine/Recover").recover_time = 100.0
+	_machine().transition_to(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: _enemy.get_node("StateMachine/Attack/AttackA")})
+	_enemy.get_events().recovery_start()
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+	assert_eq(_playing(), String(AnimNames.ENEMY_ATTACK_A))
+	_tick(0.05)
+	assert_eq(_playing(), String(AnimNames.ENEMY_ATTACK_A))
+	_tick(10.0)
+	assert_eq(_playing(), String(AnimNames.IDLE))
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+
+
+func test_recover_lasts_until_the_follow_through_ends() -> void:
+	_enemy.get_node("StateMachine/Recover").recover_time = 0.0
+	_machine().transition_to(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: _enemy.get_node("StateMachine/Attack/AttackA")})
+	_enemy.get_events().recovery_start()
+	_tick(0.05)
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+	_tick(10.0)
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_hit_in_the_follow_through_staggers() -> void:
+	_machine().transition_to(EnemyBasicStates.ATTACK,
+			{EnemyAttackState.MSG_ATTACK: _enemy.get_node("StateMachine/Attack/AttackA")})
+	_events().recovery_start()
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.HIT)
+
+
+func test_chase_in_range_attacks_without_starting_to_walk() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	assert_ne(_playing(), String(AnimNames.JOG))
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+
+
+func test_chase_out_of_range_walks() -> void:
+	_target.global_position = Vector3(5.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_tick()
+	assert_eq(_playing(), String(AnimNames.JOG))

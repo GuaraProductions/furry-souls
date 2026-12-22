@@ -9,6 +9,8 @@ extends Node3D
 signal animation_finished(anim: StringName)
 
 const DEFAULT_BLEND: float = 0.1
+## Softer blend for the way out of an action (to idle or to walking).
+const SETTLE_BLEND: float = 0.25
 #endregion
 
 #region State
@@ -46,6 +48,23 @@ func animation_length(anim: StringName) -> float:
 		push_warning("CharacterModel: missing animation '%s'" % anim)
 		return 0.0
 	return _animation_player.get_animation(anim).length
+
+
+## Seconds from the start of an attack to its follow-through (recovery_start).
+## The full length when the animation has no such event.
+func action_length(anim: StringName) -> float:
+	var recovery: float = event_time(anim, AnimationEvents.METHOD_RECOVERY_START)
+	return recovery if recovery >= 0.0 else animation_length(anim)
+
+
+## Seconds left of the one-shot animation that plays now. 0.0 for a loop or when nothing plays.
+func time_left() -> float:
+	if not _animation_player.is_playing():
+		return 0.0
+	var clip: Animation = _animation_player.get_animation(_animation_player.current_animation)
+	if clip == null or clip.loop_mode != Animation.LOOP_NONE:
+		return 0.0
+	return maxf(clip.length - _animation_player.current_animation_position, 0.0)
 
 
 ## Time in seconds of the first `method` event in `anim`. Returns -1.0 when there is none.
