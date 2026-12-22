@@ -410,3 +410,51 @@ func test_crowded_enemy_chooses_the_shove_once() -> void:
 func test_crowded_enemy_uses_other_attacks_out_of_shove_range() -> void:
 	_enemy.get_node("%CrowdTimer").tick(1.0, 60.0)
 	assert_false(_enemy.choose_attack(3.5).when_crowded)
+
+
+func _break_guard(player: Player) -> void:
+	player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+
+
+func test_broken_guard_in_reach_is_punished_at_once() -> void:
+	_break_guard(_player_target(Vector3(1.5, 0.0, 0.0)))
+	_machine().transition_to(EnemyBasicStates.RECOVER)
+	_enemy._physics_process(0.1)
+	assert_eq(_state(), EnemyBasicStates.RECOVER, "The blade finishes its cut first.")
+	_enemy._physics_process(0.15)
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+
+
+func test_broken_guard_out_of_reach_is_not_punished() -> void:
+	_break_guard(_player_target(Vector3(6.0, 0.0, 0.0)))
+	_machine().transition_to(EnemyBasicStates.RECOVER)
+	_enemy._physics_process(0.3)
+	assert_eq(_state(), EnemyBasicStates.RECOVER)
+
+
+func test_staggered_enemy_does_not_punish() -> void:
+	_break_guard(_player_target(Vector3(1.5, 0.0, 0.0)))
+	_machine().transition_to(EnemyBasicStates.HIT)
+	_enemy._physics_process(0.3)
+	assert_eq(_state(), EnemyBasicStates.HIT)
+
+
+func test_punish_uses_another_attack_than_the_last_one_and_must_land_in_time() -> void:
+	var first: EnemyAttack = _attack_state().choose_punish(1.5, 1.0)
+	_machine().transition_to(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: first})
+	var second: EnemyAttack = _attack_state().choose_punish(1.5, 1.0)
+	assert_not_null(second)
+	assert_ne(second, first)
+	assert_null(_attack_state().choose_punish(1.5, 0.1))
+
+
+func test_waits_for_a_player_on_the_ground_to_stand_up() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	player.state_machine.transition_to(PlayerStates.KNOCKDOWN)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), EnemyBasicStates.CHASE)
+	assert_eq(_enemy.velocity, Vector3.ZERO)
+	player.state_machine.transition_to(PlayerStates.IDLE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), EnemyBasicStates.ATTACK)

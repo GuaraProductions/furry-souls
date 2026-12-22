@@ -468,3 +468,22 @@ func test_block_uses_the_block_cost_of_the_attack() -> void:
 	_player.hurtbox.receive_hit(shove, _attacker)
 	assert_eq(_stats.stamina, _stats.max_stamina - 35.0)
 	assert_eq(_stats.health, _stats.max_health)
+
+
+func test_hit_through_a_broken_guard_launches_away_from_the_attacker() -> void:
+	_player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+	_hit(15.0)
+	assert_eq(_state(), PlayerStates.KNOCKDOWN)
+	assert_true(_player.hurtbox.invulnerable)
+	assert_gt(_player._launch_speed, 0.0)
+	_player.state_machine.physics_update(0.016)
+	assert_gt(_player.velocity.z, 0.0, "The attacker is at -Z.")
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_eq(_player._air_gravity, _player._gravity)
+
+
+func test_lethal_hit_through_a_broken_guard_kills() -> void:
+	_player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+	_hit(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)

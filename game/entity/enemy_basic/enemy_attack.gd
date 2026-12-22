@@ -9,6 +9,8 @@ extends Node
 ## True: only used when the target stays glued for too long (CrowdTimer). It then goes before
 ## the other attacks.
 @export var when_crowded: bool = false
+## True: can also start at once when the guard of the player breaks (GuardPunisher).
+@export var punishes_guard_break: bool = false
 ## Seconds of the blend into the attack. Longer = a softer start of the warning.
 @export_range(0.0, 1.0, 0.05) var blend_time: float = CharacterModel.DEFAULT_BLEND
 ## Stops moving forward when this close to the target.

@@ -43,6 +43,7 @@ var _gravity: float = GRAVITY
 @onready var _hitbox: Hitbox = %Hitbox
 @onready var _body_hitbox: Hitbox = %BodyHitbox
 @onready var _crowd: CrowdTimer = %CrowdTimer
+@onready var _punisher: GuardPunisher = %GuardPunisher
 @onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _audio: ActorAudio = %ActorAudio
 @onready var _aoe_hitbox: Hitbox = %AoeHitbox
@@ -105,7 +106,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	_crowd.tick(distance_to_target(), delta)
+	var down: bool = PlayerStates.is_in(get_target(), PlayerStates.KNOCKDOWN)
+	_crowd.tick(INF if down else distance_to_target(), delta)
+	_punisher.tick(get_target(), delta)
+	if _punisher.is_open():
+		_try_punish()
 	_state_machine.physics_update(delta)
 	_posture.tick(delta)
 	move_and_slide()
@@ -181,6 +186,11 @@ func model_swing_window(anim: StringName) -> Vector2:
 ## Seconds left of the one-shot animation that plays now.
 func model_time_left() -> float:
 	return _model.time_left()
+
+
+## Playback position in seconds of the current animation.
+func model_position() -> float:
+	return _model.current_position()
 
 
 ## Time of the first `method` event in `anim`. -1.0 when there is none.
@@ -280,6 +290,20 @@ func die() -> void:
 
 
 #region Helpers
+## Strikes a player with a broken guard, when an attack is fast enough.
+func _try_punish() -> void:
+	var state: StringName = _state_machine.current_name()
+	if not state in [BossStates.CHASE, BossStates.ATTACK, BossStates.RECOVER]:
+		return
+	if state == BossStates.ATTACK and not _attack_state.is_swing_over():
+		return
+	var attack: BossAttack = _attack_state.choose_punish(distance_to_target(), _punisher.time_left())
+	if attack == null:
+		return
+	_punisher.use()
+	_state_machine.transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
+
+
 func _warn_null_exports() -> void:
 	if stats == null:
 		push_warning("Boss '%s': stats is null." % name)

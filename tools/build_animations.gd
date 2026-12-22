@@ -61,6 +61,7 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ##   settle      seconds of an eased return to the idle pose, added after the last source pose
 ##   steps       true: add footstep when each foot comes down to the ground
 ##   fall        true: add body_fall when the pelvis reaches the ground
+##   air         seconds from the start to body_fall
 ##   loop        true: loop mode linear, no action_end
 ##   hit         true: add hitbox_on/hitbox_off at the detected swing
 ##   hits        number of hit windows to detect (default 1 when `hit` is true)
@@ -105,7 +106,7 @@ const MAPPING: Dictionary = {
 	},
 	AnimNames.BLOCK: {"parts": [["ual2", "Idle_Shield"]], "loop": true},
 	AnimNames.BLOCK_HIT: {"parts": [["ual2", "Sword_Block"]], "length": 0.5},
-	AnimNames.GUARD_BREAK: {"parts": [["ual2", "Idle_Shield_Break"]], "length": 1.0},
+	AnimNames.GUARD_BREAK: {"parts": [["ual2", "Idle_Shield_Break"]], "length": 1.4},
 	AnimNames.DRINK: {
 		"parts": [["ual2", "Consume"]], "length": 1.4,
 		"events": {AnimationEvents.METHOD_HEAL_POINT: 0.8},
@@ -113,6 +114,10 @@ const MAPPING: Dictionary = {
 	AnimNames.HIT: {"parts": [["ual", "Hit_Chest"]], "length": 0.4},
 	# Thrown back to the ground, then stands up.
 	AnimNames.KNOCKDOWN: {"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.2, "fall": true},
+	# The same clip with more time in the air: the state lifts the body meanwhile.
+	AnimNames.LAUNCHED: {
+		"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.5, "fall": true, "air": 0.5,
+	},
 	# DEATH also gets action_end (the package brief asks for it on every one-shot).
 	AnimNames.DEATH: {"parts": [["ual", "Death01"]], "fall": true},
 	AnimNames.ENEMY_ATTACK_A: {
@@ -245,6 +250,8 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 			var swing: float = (windows[0].y - windows[0].x) * swing_scale
 			crumbs.append(Vector2(windows[0].x, cfg["windup"]))
 			crumbs.append(Vector2(windows[0].y, cfg["windup"] + swing))
+	if cfg.has("air"):
+		crumbs.append(Vector2(_find_fall(raw, end_raw), cfg["air"]))
 	if cfg.has("jump"):
 		crumbs = _jump_crumbs(raw, end_raw, cfg["jump"])
 	else:

@@ -10,6 +10,7 @@ const MSG_ATTACK: StringName = &"attack"
 #region State
 var _attacks: Array[BossAttack] = []
 var _current: BossAttack
+var _last: BossAttack
 #endregion
 
 
@@ -36,6 +37,7 @@ func enter(msg: Dictionary) -> void:
 	events.recovery_started.connect(_on_events_recovery_started)
 	events.action_ended.connect(_on_events_action_ended)
 	events.took_off.connect(_on_events_took_off)
+	_last = _current
 	_current.begin(boss)
 
 
@@ -86,6 +88,27 @@ func find_attack(id: String) -> BossAttack:
 		if String(attack.name) == id:
 			return attack
 	return null
+
+
+## The attack for a broken guard: reaches `distance` and lands within `time_left` seconds.
+## The fastest one wins, but not the one that plays now: a clip cannot blend with itself.
+## Null if none is fast enough.
+func choose_punish(distance: float, time_left: float) -> BossAttack:
+	var best: BossAttack = null
+	var best_time: float = time_left
+	for attack: BossAttack in _attacks:
+		if not attack.punishes_guard_break or attack == _last or not attack.data.in_range(distance):
+			continue
+		var hit_time: float = boss.model_swing_window(attack.data.animation).x
+		if hit_time < best_time:
+			best = attack
+			best_time = hit_time
+	return best
+
+
+## False while the attack still has strikes to give.
+func is_swing_over() -> bool:
+	return _current == null or boss.model_position() >= boss.model_swing_window(_current.data.animation).y
 #endregion
 
 

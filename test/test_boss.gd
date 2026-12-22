@@ -476,3 +476,27 @@ func test_crowded_boss_chooses_the_shove_once() -> void:
 	_boss.get_node("%CrowdTimer").tick(1.0, 60.0)
 	assert_eq(_boss.choose_attack(2.0), _close_node)
 	assert_null(_boss.choose_attack(2.0))
+
+
+func test_broken_guard_in_reach_is_punished_at_once() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_close_node.data = _p2_close
+	_close_node.punishes_guard_break = true
+	_encounter.start()
+	_machine().transition_to(BossStates.RECOVER)
+	player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+	_boss._physics_process(0.25)
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_waits_for_a_player_on_the_ground_to_stand_up() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	_encounter.start()
+	player.state_machine.transition_to(PlayerStates.KNOCKDOWN)
+	_machine().transition_to(BossStates.CHASE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.CHASE)
+	assert_eq(_boss.velocity, Vector3.ZERO)
+	player.state_machine.transition_to(PlayerStates.IDLE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.ATTACK)

@@ -33,6 +33,7 @@ var _dead: bool = false
 @onready var _hitbox: Hitbox = %Hitbox
 @onready var _body_hitbox: Hitbox = %BodyHitbox
 @onready var _crowd: CrowdTimer = %CrowdTimer
+@onready var _punisher: GuardPunisher = %GuardPunisher
 @onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _audio: ActorAudio = %ActorAudio
 @onready var _lock_on_point: Marker3D = %LockOnPoint
@@ -82,7 +83,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	_crowd.tick(distance_to_target(), delta)
+	var down: bool = PlayerStates.is_in(get_target(), PlayerStates.KNOCKDOWN)
+	_crowd.tick(INF if down else distance_to_target(), delta)
+	_punisher.tick(get_target(), delta)
+	if _punisher.is_open():
+		_try_punish()
 	_state_machine.physics_update(delta)
 	move_and_slide()
 #endregion
@@ -212,6 +217,20 @@ func heal(amount: float) -> void:
 
 
 #region Helpers
+## Strikes a player with a broken guard, when an attack is fast enough.
+func _try_punish() -> void:
+	var state: StringName = _state_machine.current_name()
+	if not state in [EnemyBasicStates.CHASE, EnemyBasicStates.ATTACK, EnemyBasicStates.RECOVER]:
+		return
+	if state == EnemyBasicStates.ATTACK and not _attack_state.is_swing_over():
+		return
+	var attack: EnemyAttack = _attack_state.choose_punish(distance_to_target(), _punisher.time_left())
+	if attack == null:
+		return
+	_punisher.use()
+	_state_machine.transition_to(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: attack})
+
+
 func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 

@@ -10,6 +10,7 @@ const MSG_ATTACK: StringName = &"attack"
 #region State
 var _attacks: Array[EnemyAttack] = []
 var _current: EnemyAttack
+var _last: EnemyAttack
 #endregion
 
 
@@ -35,6 +36,7 @@ func enter(msg: Dictionary) -> void:
 	events.hitbox_disabled.connect(_on_events_hitbox_disabled)
 	events.recovery_started.connect(_on_events_recovery_started)
 	events.action_ended.connect(_on_events_action_ended)
+	_last = _current
 	_current.begin(enemy)
 
 
@@ -72,6 +74,27 @@ func max_reach() -> float:
 	for attack: EnemyAttack in _attacks:
 		best = maxf(best, attack.reach())
 	return best
+
+
+## The attack for a broken guard: reaches `distance` and lands within `time_left` seconds.
+## The fastest one wins, but not the one that plays now: a clip cannot blend with itself.
+## Null if none is fast enough.
+func choose_punish(distance: float, time_left: float) -> EnemyAttack:
+	var best: EnemyAttack = null
+	var best_time: float = time_left
+	for attack: EnemyAttack in _attacks:
+		if not attack.punishes_guard_break or attack == _last or not attack.data.in_range(distance):
+			continue
+		var hit_time: float = enemy.get_model().swing_window(attack.data.animation).x
+		if hit_time < best_time:
+			best = attack
+			best_time = hit_time
+	return best
+
+
+## False while the attack still has strikes to give.
+func is_swing_over() -> bool:
+	return _current == null or enemy.get_model().current_position() >= enemy.get_model().swing_window(_current.data.animation).y
 #endregion
 
 

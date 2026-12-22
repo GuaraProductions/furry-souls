@@ -22,3 +22,10 @@ const KEY_STEP: StringName = &"step"
 ## True when the attack starts from Sprint (plays the sprint attack).
 const KEY_FROM_SPRINT: StringName = &"from_sprint"
 const KEY_ATTACK: StringName = &"attack"
+## The attacker of a hit through a broken guard. Null for any other hit.
+const KEY_LAUNCHER: StringName = &"launcher"
+
+
+## True when `target` is a player in the state `id`. For enemies that react to the player.
+static func is_in(target: Node3D, id: StringName) -> bool:
+	return target is Player and (target as Player).state_machine.current_name() == id

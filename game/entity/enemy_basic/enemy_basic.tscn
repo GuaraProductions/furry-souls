@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://d3gui7ssa02pr"]
 
+[ext_resource type="Script" uid="uid://dnq7cktn8ngoe" path="res://game/entity/components/guard_punisher.gd" id="gp_script"]
 [ext_resource type="Script" uid="uid://dhpxshydvjjf" path="res://game/system/combat/crowd_timer.gd" id="ct_script"]
 [ext_resource type="Resource" uid="uid://cshoveenemy1a" path="res://game/data/enemy_basic/attack_shove.tres" id="ct_shove"]
 [ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
@@ -105,6 +106,10 @@ script = ExtResource("5_hit")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.75)
 shape = SubResource("BoxShape3D_body")
 
+[node name="GuardPunisher" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("gp_script")
+
 [node name="CrowdTimer" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("ct_script")
@@ -150,6 +155,8 @@ script = ExtResource("9_attack")
 [node name="AttackA" type="Node" parent="StateMachine/Attack" unique_id=1887266966]
 script = ExtResource("18_eattack")
 data = ExtResource("19_atk_a")
+punishes_guard_break = true
+blend_time = 0.2
 
 [node name="AttackB" type="Node" parent="StateMachine/Attack" unique_id=1739001939]
 script = ExtResource("18_eattack")
@@ -158,12 +165,16 @@ data = ExtResource("20_atk_b")
 [node name="Combo" type="Node" parent="StateMachine/Attack" unique_id=1597769906]
 script = ExtResource("18_eattack")
 data = ExtResource("22_atk_combo")
+punishes_guard_break = true
+blend_time = 0.2
 
 [node name="Lunge" type="Node" parent="StateMachine/Attack" unique_id=1553937260]
 script = ExtResource("21_egap")
 data = ExtResource("23_atk_lunge")
 turn_time = 0.6
 stop_distance = 1.4
+punishes_guard_break = true
+blend_time = 0.2
 
 [node name="Shove" type="Node" parent="StateMachine/Attack"]
 script = ExtResource("18_eattack")

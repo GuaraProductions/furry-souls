@@ -264,14 +264,15 @@ func _on_lock_on_target_changed(target: Node3D) -> void:
 	lock_target_changed.emit(target)
 
 
-func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
+func _on_hurtbox_hit_received(attack: AttackData, attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
 	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
 	if _current_is(PlayerStates.DEAD):
 		return
-	var next: StringName = PlayerStates.KNOCKDOWN if attack.knockdown else PlayerStates.HIT
-	state_machine.transition_to(next, {PlayerStates.KEY_ATTACK: attack})
+	var launcher: Node3D = attacker if _current_is(PlayerStates.GUARD_BREAK) else null
+	var next: StringName = PlayerStates.KNOCKDOWN if attack.knockdown or launcher != null else PlayerStates.HIT
+	state_machine.transition_to(next, {PlayerStates.KEY_ATTACK: attack, PlayerStates.KEY_LAUNCHER: launcher})
 
 
 func _on_health_died() -> void:
