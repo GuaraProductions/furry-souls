@@ -40,6 +40,7 @@ Dark medieval souls-like, close to Dark Souls 3. The core value is **weight and 
 - Frequency slots: boss impacts and player death own the low end. Swings and blocks sit in the low-mids and mids. UI sits in the mids and highs, quiet.
 - Variation sets: 3 takes are generated for each sound. Swings, flesh impacts and shield blocks keep 2 takes for in-engine variation. Other sounds keep 1 take.
 - In-engine variation: every repeated sound plays through an `AudioStreamRandomizer` in `game/data/audio/` (random take, pitch and volume). Swings: pitch 1.15, volume 2 dB. Sounds with 1 take: pitch 1.2. Impacts: pitch 1.12, volume 1.5 dB. Shield: pitch 1.1, volume 1.5 dB. Metal changes less, because a large pitch change sounds fake.
+- Where to set a sound and its volume: `ActorAudio` in the fighter scene (states, footsteps, body fall), `CombatFeel` (swing, flesh, shield), `swing_sound` in the attack data, and the nodes `FogLoop`, `FogPass` and `Ambience`.
 
 ## Voice
 

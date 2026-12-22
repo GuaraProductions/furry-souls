@@ -1,5 +1,15 @@
 [gd_scene format=3 uid="uid://bsbs6k3naq2v0"]
 
+[ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
+[ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
+[ext_resource type="AudioStream" uid="uid://csndbosswnd1a" path="res://game/data/audio/boss_windup.tres" id="aa_0"]
+[ext_resource type="AudioStream" uid="uid://20nsh3frm3tr" path="res://assets/audio/sfx/boss/phase_shift_01.ogg" id="aa_1"]
+[ext_resource type="AudioStream" uid="uid://catigevjqk280" path="res://assets/audio/sfx/boss/posture_break_01.ogg" id="aa_2"]
+[ext_resource type="AudioStream" uid="uid://dxt2d1v1qwdce" path="res://assets/audio/sfx/boss/boss_defeated_01.ogg" id="aa_3"]
+[ext_resource type="AudioStream" uid="uid://csndstephvy1a" path="res://game/data/audio/step_heavy.tres" id="aa_4"]
+[ext_resource type="AudioStream" uid="uid://d4ddhif6vrvwp" path="res://assets/audio/sfx/boss/leap_jump_01.ogg" id="aa_5"]
+[ext_resource type="AudioStream" uid="uid://bkfuskvewmfcf" path="res://assets/audio/sfx/boss/land_01.ogg" id="aa_6"]
+[ext_resource type="AudioStream" uid="uid://b6vuet1hx5rmg" path="res://assets/audio/sfx/enemy/death_fall_01.ogg" id="aa_7"]
 [ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
 [ext_resource type="AudioStream" uid="uid://csndswinghvy1" path="res://game/data/audio/swing_heavy.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://dn3wop5dx1rod" path="res://game/entity/boss/boss.gd" id="1_boss"]
@@ -29,6 +39,46 @@
 [ext_resource type="Resource" uid="uid://bshk2f7y0r4pm" path="res://game/data/boss/boss_quick_slash.tres" id="25_quick_slash"]
 [ext_resource type="Script" uid="uid://brmmkljynlfxa" path="res://game/entity/boss/boss_gap_closer_attack.gd" id="26_bgap"]
 [ext_resource type="Script" uid="uid://dycfqy6n2yxjl" path="res://game/entity/boss/boss_leap_attack.gd" id="27_bleap"]
+
+[sub_resource type="Resource" id="Cue_state_Attack"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_0")
+volume_db = -7.0
+
+[sub_resource type="Resource" id="Cue_state_PhaseShift"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_1")
+volume_db = 2.0
+
+[sub_resource type="Resource" id="Cue_state_PostureBreak"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_2")
+volume_db = 2.0
+
+[sub_resource type="Resource" id="Cue_state_Dead"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_3")
+volume_db = 0.0
+
+[sub_resource type="Resource" id="Cue_event_footstep"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_4")
+volume_db = -3.0
+
+[sub_resource type="Resource" id="Cue_event_takeoff"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_5")
+volume_db = 0.0
+
+[sub_resource type="Resource" id="Cue_event_aoe_on"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_6")
+volume_db = 3.0
+
+[sub_resource type="Resource" id="Cue_event_body_fall"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_7")
+volume_db = 2.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.6
@@ -117,6 +167,21 @@ weapon_hitbox = NodePath("../Hitbox")
 area_hitbox = NodePath("../AoeHitbox")
 hurtbox = NodePath("../Hurtbox")
 default_swing = ExtResource("cf_swing")
+
+[node name="ActorAudio" parent="." instance=ExtResource("aa_scene")]
+unique_name_in_owner = true
+state_cues = Dictionary[StringName, ExtResource("aa_cue")]({
+&"Attack": SubResource("Cue_state_Attack"),
+&"PhaseShift": SubResource("Cue_state_PhaseShift"),
+&"PostureBreak": SubResource("Cue_state_PostureBreak"),
+&"Dead": SubResource("Cue_state_Dead")
+})
+event_cues = Dictionary[StringName, ExtResource("aa_cue")]({
+&"footstep": SubResource("Cue_event_footstep"),
+&"takeoff": SubResource("Cue_event_takeoff"),
+&"aoe_on": SubResource("Cue_event_aoe_on"),
+&"body_fall": SubResource("Cue_event_body_fall")
+})
 
 [node name="LockOnPoint" type="Marker3D" parent="." unique_id=1713414610 groups=["lockable"]]
 unique_name_in_owner = true

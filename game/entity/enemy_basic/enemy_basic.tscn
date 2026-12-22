@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://d3gui7ssa02pr"]
 
+[ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
+[ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
+[ext_resource type="AudioStream" uid="uid://csndstepstn1a" path="res://game/data/audio/step_stone.tres" id="aa_0"]
+[ext_resource type="AudioStream" uid="uid://b6vuet1hx5rmg" path="res://assets/audio/sfx/enemy/death_fall_01.ogg" id="aa_1"]
 [ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
 [ext_resource type="AudioStream" uid="uid://csndswingenm1" path="res://game/data/audio/swing_enemy.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://cqxaph2t4lhyv" path="res://game/entity/enemy_basic/enemy_basic.gd" id="1_enemy"]
@@ -24,6 +28,16 @@
 [ext_resource type="Script" uid="uid://oprxul2sbn5i" path="res://game/entity/enemy_basic/enemy_gap_closer_attack.gd" id="21_egap"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_combo.tres" id="22_atk_combo"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_lunge.tres" id="23_atk_lunge"]
+
+[sub_resource type="Resource" id="Cue_event_footstep"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_0")
+volume_db = -11.0
+
+[sub_resource type="Resource" id="Cue_event_body_fall"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_1")
+volume_db = 0.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -81,6 +95,13 @@ unique_name_in_owner = true
 weapon_hitbox = NodePath("../Hitbox")
 hurtbox = NodePath("../Hurtbox")
 default_swing = ExtResource("cf_swing")
+
+[node name="ActorAudio" parent="." instance=ExtResource("aa_scene")]
+unique_name_in_owner = true
+event_cues = Dictionary[StringName, ExtResource("aa_cue")]({
+&"footstep": SubResource("Cue_event_footstep"),
+&"body_fall": SubResource("Cue_event_body_fall")
+})
 
 [node name="LockOnPoint" type="Marker3D" parent="." unique_id=2108378934 groups=["lockable"]]
 unique_name_in_owner = true

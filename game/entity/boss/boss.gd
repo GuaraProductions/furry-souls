@@ -42,6 +42,7 @@ var _gravity: float = GRAVITY
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
 @onready var _combat_feel: CombatFeel = %CombatFeel
+@onready var _audio: ActorAudio = %ActorAudio
 @onready var _aoe_hitbox: Hitbox = %AoeHitbox
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
@@ -79,6 +80,7 @@ func _ready() -> void:
 	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	_combat_feel.freeze_changed.connect(_model.set_frozen)
 	_combat_feel.hurt.connect(_model.flash)
+	_audio.bind(_state_machine, _model.get_events())
 	_health.died.connect(_on_health_died)
 	_posture.broken.connect(_on_posture_broken)
 	if stats != null:

@@ -44,6 +44,9 @@ const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
 ## their height in the first frame.
 const FOOT_BONES: Array[StringName] = [&"ball_l", &"ball_r"]
 const GROUND_MARGIN: float = 0.04
+const STEP_LIFT: float = 0.12  # a foot that rises this far starts a new step
+const PELVIS_BONE: StringName = &"pelvis"
+const FALL_MARGIN: float = 0.08  # body_fall: the pelvis is this close to its lowest height
 
 ## Boss tuning measured from the source clips.
 const OVERHEAD_END: float = 0.9  # source seconds: the first strike of Sword_Heavy_Combo (0.40 s) plus recovery; the 2nd strike rises at 1.0 s
@@ -56,6 +59,8 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ##               With `hit`: the time of recovery_start. The follow-through comes after it
 ##               and plays at source speed from the last hitbox_off.
 ##   settle      seconds of an eased return to the idle pose, added after the last source pose
+##   steps       true: add footstep when each foot comes down to the ground
+##   fall        true: add body_fall when the pelvis reaches the ground
 ##   loop        true: loop mode linear, no action_end
 ##   hit         true: add hitbox_on/hitbox_off at the detected swing
 ##   hits        number of hit windows to detect (default 1 when `hit` is true)
@@ -71,8 +76,8 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ## Dictionary values are mixed types, so the table is untyped (Variant).
 const MAPPING: Dictionary = {
 	AnimNames.IDLE: {"parts": [["ual", "Sword_Idle"]], "loop": true},
-	AnimNames.JOG: {"parts": [["ual", "Jog_Fwd"]], "loop": true},
-	AnimNames.SPRINT: {"parts": [["ual", "Sprint"]], "loop": true},
+	AnimNames.JOG: {"parts": [["ual", "Jog_Fwd"]], "loop": true, "steps": true},
+	AnimNames.SPRINT: {"parts": [["ual", "Sprint"]], "loop": true, "steps": true},
 	AnimNames.ROLL: {
 		"parts": [["ual", "Roll"]], "length": 0.8,
 		"events": {AnimationEvents.METHOD_IFRAMES_ON: 0.10, AnimationEvents.METHOD_IFRAMES_OFF: 0.45},
@@ -107,9 +112,9 @@ const MAPPING: Dictionary = {
 	},
 	AnimNames.HIT: {"parts": [["ual", "Hit_Chest"]], "length": 0.4},
 	# Thrown back to the ground, then stands up.
-	AnimNames.KNOCKDOWN: {"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.2},
+	AnimNames.KNOCKDOWN: {"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.2, "fall": true},
 	# DEATH also gets action_end (the package brief asks for it on every one-shot).
-	AnimNames.DEATH: {"parts": [["ual", "Death01"]]},
+	AnimNames.DEATH: {"parts": [["ual", "Death01"]], "fall": true},
 	AnimNames.ENEMY_ATTACK_A: {
 		"parts": [["ual2", "Sword_Regular_A"], ["ual2", "Sword_Regular_A_Rec"]],
 		"length": 1.2, "hit": true, "windup": 0.5, "swing_scale": 1.0,
@@ -268,6 +273,11 @@ func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 		events.append([AnimationEvents.METHOD_AOE_OFF, crumbs[3].y + AOE_DURATION])
 	if recovery >= 0.0:
 		events.append([AnimationEvents.METHOD_RECOVERY_START, minf(recovery, target - 2.0 * END_EVENT_MARGIN)])
+	if cfg.get("steps", false):
+		for time: float in _find_steps(raw):
+			events.append([AnimationEvents.METHOD_FOOTSTEP, _map_time(crumbs, time)])
+	if cfg.get("fall", false):
+		events.append([AnimationEvents.METHOD_BODY_FALL, _map_time(crumbs, _find_fall(raw, end_raw))])
 	var fixed: Dictionary = cfg.get("events", {})
 	for method: StringName in fixed:
 		events.append([method, fixed[method]])
@@ -367,6 +377,48 @@ func _find_jump(raw: Animation, end_raw: float) -> Vector2:
 		t += SPEED_STEP
 	push_error("Jump not found: takeoff=%.3f" % takeoff)
 	return Vector2(maxf(takeoff, 0.0), end_raw)
+
+
+## Times at which each foot comes down to the ground in a walk or run loop.
+func _find_steps(raw: Animation) -> Array[float]:
+	var times: Array[float] = []
+	for bone_name: StringName in FOOT_BONES:
+		var bone: int = _skeleton.find_bone(bone_name)
+		var lowest: float = INF
+		var t: float = 0.0
+		while t < raw.length:
+			lowest = minf(lowest, _bone_origin(raw, t, bone).y)
+			t += SPEED_STEP
+		# Two rounds: the first one only finds out if the foot is up at the start of the loop.
+		# The foot must rise to STEP_LIFT before it can step again, so a rolling foot steps once.
+		var was_up: bool = false
+		for round_index: int in 2:
+			t = 0.0
+			while t < raw.length:
+				var height: float = _bone_origin(raw, t, bone).y - lowest
+				if height > STEP_LIFT:
+					was_up = true
+				elif was_up and height < GROUND_MARGIN:
+					was_up = false
+					if round_index == 1:
+						times.append(t)
+				t += SPEED_STEP
+	times.sort()
+	return times
+
+
+## Time at which the pelvis first comes near its lowest height.
+func _find_fall(raw: Animation, end_raw: float) -> float:
+	var bone: int = _skeleton.find_bone(PELVIS_BONE)
+	var lowest: float = INF
+	var t: float = 0.0
+	while t < end_raw:
+		lowest = minf(lowest, _bone_origin(raw, t, bone).y)
+		t += SPEED_STEP
+	t = 0.0
+	while t < end_raw and _bone_origin(raw, t, bone).y > lowest + FALL_MARGIN:
+		t += SPEED_STEP
+	return t
 
 
 ## Height of the lower foot ball in the skeleton space.

@@ -104,7 +104,8 @@ func freeze(seconds: float) -> void:
 func _play(player: AudioStreamPlayer3D, sound: AudioStream) -> void:
 	if sound == null:
 		return
-	player.stream = sound
+	if player.stream != sound: # A new stream cuts the sound that still plays.
+		player.stream = sound
 	player.play()
 #endregion
 

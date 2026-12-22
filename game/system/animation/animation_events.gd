@@ -1,3 +1,5 @@
+# One signal for each animation event is the purpose of this class.
+# gdlint:ignore-file:god-class-signals
 class_name AnimationEvents
 extends Node
 ## Target of the method tracks in the animations. The AnimationPlayer calls the
@@ -19,6 +21,8 @@ signal aoe_enabled
 signal aoe_disabled
 ## The feet leave the ground (for example the start of a leap).
 signal took_off
+## Every event, by its method name (METHOD_*). For listeners driven by data, like ActorAudio.
+signal fired(method: StringName)
 
 ## Method names that the method tracks may call. The animation test uses this list.
 const METHOD_HITBOX_ON: StringName = &"hitbox_on"
@@ -31,46 +35,68 @@ const METHOD_RECOVERY_START: StringName = &"recovery_start"
 const METHOD_AOE_ON: StringName = &"aoe_on"
 const METHOD_AOE_OFF: StringName = &"aoe_off"
 const METHOD_TAKEOFF: StringName = &"takeoff"
+const METHOD_FOOTSTEP: StringName = &"footstep"
+const METHOD_BODY_FALL: StringName = &"body_fall"
 #endregion
 
 
 #region Public API
 func hitbox_on() -> void:
 	hitbox_enabled.emit()
+	fired.emit(METHOD_HITBOX_ON)
 
 
 func hitbox_off() -> void:
 	hitbox_disabled.emit()
+	fired.emit(METHOD_HITBOX_OFF)
 
 
 func iframes_on() -> void:
 	iframes_started.emit()
+	fired.emit(METHOD_IFRAMES_ON)
 
 
 func iframes_off() -> void:
 	iframes_ended.emit()
+	fired.emit(METHOD_IFRAMES_OFF)
 
 
 func heal_point() -> void:
 	heal_reached.emit()
+	fired.emit(METHOD_HEAL_POINT)
 
 
 func action_end() -> void:
 	action_ended.emit()
+	fired.emit(METHOD_ACTION_END)
 
 
 func recovery_start() -> void:
 	recovery_started.emit()
+	fired.emit(METHOD_RECOVERY_START)
 
 
 func aoe_on() -> void:
 	aoe_enabled.emit()
+	fired.emit(METHOD_AOE_ON)
 
 
 func aoe_off() -> void:
 	aoe_disabled.emit()
+	fired.emit(METHOD_AOE_OFF)
 
 
 func takeoff() -> void:
 	took_off.emit()
+	fired.emit(METHOD_TAKEOFF)
+
+
+## A foot touches the ground.
+func footstep() -> void:
+	fired.emit(METHOD_FOOTSTEP)
+
+
+## The body hits the ground.
+func body_fall() -> void:
+	fired.emit(METHOD_BODY_FALL)
 #endregion

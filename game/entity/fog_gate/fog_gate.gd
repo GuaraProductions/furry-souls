@@ -18,6 +18,8 @@ signal prompt_changed(visible: bool)
 @onready var _wall: CollisionShape3D = %Shape
 @onready var _exit_point: Marker3D = %ExitPoint
 @onready var _prompt: Label3D = %Prompt
+@onready var _loop: AudioStreamPlayer3D = %FogLoop
+@onready var _pass: AudioStreamPlayer3D = %FogPass
 #endregion
 
 
@@ -51,6 +53,7 @@ func interact(player: Player) -> void:
 	_set_prompt(false)
 	_set_collidable(false)
 	player.traverse_finished.connect(_on_player_traverse_finished, CONNECT_ONE_SHOT)
+	_pass.play()
 	player.start_traverse(_exit_point.global_position)
 #endregion
 
@@ -88,6 +91,7 @@ func _on_player_traverse_finished() -> void:
 
 func _on_encounter_defeated() -> void:
 	_fog.visible = false
+	_loop.stop()
 	_set_collidable(false)
 	_prompt_area.set_deferred("monitoring", false)
 	_set_prompt(false)
@@ -97,5 +101,7 @@ func _on_area_state_reset_requested() -> void:
 	_set_collidable(not encounter.is_defeated())
 	if not encounter.is_defeated():
 		_fog.visible = true
+		if not _loop.playing:
+			_loop.play()
 		_prompt_area.set_deferred("monitoring", true)
 #endregion

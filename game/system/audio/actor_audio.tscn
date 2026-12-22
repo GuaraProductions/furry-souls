@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cactoraudio1a"]
+
+[ext_resource type="Script" uid="uid://3wc2hl1dbg7h" path="res://game/system/audio/actor_audio.gd" id="1_audio"]
+
+[sub_resource type="AudioStreamPolyphonic" id="Polyphonic"]
+polyphony = 12
+
+[node name="ActorAudio" type="AudioStreamPlayer3D"]
+stream = SubResource("Polyphonic")
+script = ExtResource("1_audio")

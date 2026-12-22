@@ -45,6 +45,7 @@ var _launch_speed: float = 0.0
 @onready var aoe_hitbox: Hitbox = %AoeHitbox
 @onready var lock_on: LockOnComponent = %LockOn
 @onready var combat_feel: CombatFeel = %CombatFeel
+@onready var _audio: ActorAudio = %ActorAudio
 @onready var camera: ThirdPersonCamera = %Camera
 @onready var state_machine: StateMachine = %StateMachine
 #endregion
@@ -65,6 +66,7 @@ func _ready() -> void:
 	combat_feel.hurt.connect(model.flash)
 	combat_feel.shake_requested.connect(camera.shake)
 	combat_feel.stats = stats
+	_audio.bind(state_machine, model.get_events())
 	health.died.connect(_on_health_died)
 	area_state.reset_requested.connect(_on_area_state_reset_requested)
 
