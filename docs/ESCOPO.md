@@ -32,7 +32,7 @@ Esquemática e elevação: `docs/mapas/principal/mapa-principal.html`.
 | Recurso | Frasco de cura | Cargas limitadas; animação longa; cargas voltam na fogueira |
 | Morte | Respawn simples | Volta à fogueira; vida, frascos e inimigos voltam. Sem moeda |
 | Mundo | Fogueira, névoa do chefe | Descansar na fogueira também reinicia a área |
-| Inimigos | Básico, duas variações de ataques | Ataques com aviso claro |
+| Inimigos | Básico, quatro variações de ataques (leve, pesado, combo 2 hits, investida) | Ataques com aviso claro |
 | Inimigos | Com escudo, duas variações de ataque | Bloqueia ataque leve; o ataque pesado quebra a guarda |
 | Chefe | 2 fases, três variações de ataques nas fases | A 2ª fase começa em 50 % da vida e muda os golpes |
 | HUD | Vida, estamina, frascos, barra do chefe, "você morreu" | |
