@@ -449,3 +449,24 @@ func test_waits_for_a_player_on_the_ground_to_stand_up() -> void:
 	player.state_machine.transition_to(PlayerStates.IDLE)
 	_machine().physics_update(0.1)
 	assert_eq(_state(), EnemyBasicStates.ATTACK)
+
+
+func test_enemy_keeps_its_damage_on_the_way_home() -> void:
+	_stats.health = 20.0
+	_enemy.global_position = Vector3(8.0, 0.0, 0.0)
+	_target.global_position = Vector3(50.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.RETURN)
+	for i: int in 10:
+		_machine().physics_update(0.1)
+	assert_eq(_state(), EnemyBasicStates.RETURN)
+	assert_eq(_stats.health, 20.0)
+
+
+func test_enemy_is_healed_when_it_gets_home() -> void:
+	_stats.health = 20.0
+	_target.global_position = Vector3(50.0, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.RETURN)
+	_enemy.global_position = _enemy.home_position()
+	_machine().physics_update(0.1)
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+	assert_eq(_stats.health, _stats.max_health)
