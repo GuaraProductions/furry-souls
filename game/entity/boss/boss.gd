@@ -28,7 +28,7 @@ signal impact_landed(origin: Vector3, attack: AttackData)
 
 #region State
 ## 1 or 2. Phase 2 starts once, when the health ratio reaches the moveset threshold.
-var phase: int = 2
+var phase: int = 1
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _initial_transform: Transform3D
