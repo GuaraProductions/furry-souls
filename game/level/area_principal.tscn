@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ctpln2dhjxqbx"]
 
+[ext_resource type="AudioStream" uid="uid://os638mg0cqit" path="res://assets/audio/sfx/world/area_ambience_loop.ogg" id="amb_loop"]
 [ext_resource type="Script" uid="uid://cvhjpr0pgcyxl" path="res://game/level/area_principal.gd" id="1_lvl"]
 [ext_resource type="Script" uid="uid://cx7ougij7kcvt" path="res://game/system/checkpoint/respawn_point.gd" id="2_rp"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="3_as"]
@@ -213,3 +214,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 12, 12)
 unique_name_in_owner = true
 
 [editable path="FogGate"]
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("amb_loop")
+autoplay = true

@@ -9,3 +9,5 @@ damage = 15.0
 stagger_time = 0.4
 stamina_cost = 15.0
 move_distance = 0.5
+hit_stop = 0.05
+camera_shake = 0.15

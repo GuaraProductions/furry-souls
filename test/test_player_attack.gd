@@ -10,7 +10,7 @@ func test_player_attack_moves_only_during_move_portion() -> void:
 	player.area_state = AreaState.new()
 	add_child_autofree(player)
 	var model: CharacterModel = double(CharacterModel).new()
-	stub(model, "animation_length").to_return(1.0)
+	stub(model, "action_length").to_return(1.0)
 	var attack: PlayerAttack = PlayerAttack.new()
 	attack.data = AttackData.new()
 	attack.data.animation = AnimNames.ATTACK_LIGHT_1
@@ -33,7 +33,7 @@ func test_player_leap_attack_launches_on_takeoff_and_lands_on_aoe() -> void:
 	player.aoe_hitbox = aoe
 	stub(player, "has_lock").to_return(false)
 	var model: CharacterModel = double(CharacterModel).new()
-	stub(model, "animation_length").to_return(1.5)
+	stub(model, "action_length").to_return(1.5)
 	stub(model, "event_time").when_passed(
 		AnimNames.ATTACK_SPRINT_HEAVY, AnimationEvents.METHOD_TAKEOFF
 	).to_return(0.25)

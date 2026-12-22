@@ -1,0 +1,9 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://csndswingenm1"]
+
+[ext_resource type="AudioStream" uid="uid://dsna87cote6wv" path="res://assets/audio/sfx/enemy/enemy_swing_01.ogg" id="1"]
+
+[resource]
+random_pitch = 1.2
+random_volume_offset_db = 2.0
+streams_count = 1
+stream_0/stream = ExtResource("1")

@@ -45,7 +45,7 @@ func before_each() -> void:
 	_encounter = BossEncounter.new()
 	_close = _make_attack(AnimNames.BOSS_OVERHEAD, 3.0, 0.0)
 	_gap = _make_attack(AnimNames.BOSS_DASH, 9.0, 4.0)
-	_p2_close = _make_attack(AnimNames.BOSS_HOOK, 3.0, 0.0)
+	_p2_close = _make_attack(AnimNames.BOSS_QUICK_SLASH, 3.0, 0.0)
 	_both_far = _make_attack(AnimNames.BOSS_LEAP, 19.0, 18.0)
 	_moveset = BossMoveset.new()
 	_hit_attack = AttackData.new()
@@ -379,3 +379,161 @@ func test_kill_defeats_the_encounter() -> void:
 	_encounter.start()
 	_boss.kill()
 	assert_true(_encounter.is_defeated())
+
+
+func _playing() -> String:
+	return (_boss.get_node("%Model").get_node("%AnimationPlayer") as AnimationPlayer).current_animation
+
+
+func test_follow_through_plays_to_its_end_before_idle() -> void:
+	_boss.get_node("StateMachine/Recover").recover_time = 100.0
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
+	_boss.get_events().recovery_start()
+	assert_eq(_state(), BossStates.RECOVER)
+	assert_eq(_playing(), String(AnimNames.BOSS_OVERHEAD))
+	_tick(0.05)
+	assert_eq(_playing(), String(AnimNames.BOSS_OVERHEAD))
+	_tick(10.0)
+	assert_eq(_playing(), String(AnimNames.IDLE))
+	assert_eq(_state(), BossStates.RECOVER)
+
+
+func test_recover_lasts_until_the_follow_through_ends() -> void:
+	_boss.get_node("StateMachine/Recover").recover_time = 0.0
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: _close_node})
+	_boss.get_events().recovery_start()
+	_tick(0.05)
+	assert_eq(_state(), BossStates.RECOVER)
+	_tick(10.0)
+	assert_eq(_state(), BossStates.CHASE)
+
+
+func test_chase_in_range_attacks_without_starting_to_walk() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(2.0, 0.0, 0.0)
+	_go(BossStates.CHASE)
+	assert_ne(_playing(), String(AnimNames.JOG))
+	_tick()
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_chase_out_of_range_walks() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(30.0, 0.0, 0.0)
+	_go(BossStates.CHASE)
+	_tick()
+	assert_eq(_playing(), String(AnimNames.JOG))
+
+
+func test_standing_states_stop_the_chase_speed() -> void:
+	_encounter.start()
+	_target.global_position = Vector3(2.0, 0.0, 0.0)
+	for state: StringName in [BossStates.ATTACK, BossStates.POSTURE_BREAK, BossStates.PHASE_SHIFT]:
+		_boss.move_forward(3.0, 0.1)
+		_machine().transition_to(state, {BossAttackState.MSG_ATTACK: _close_node})
+		assert_eq(Vector2(_boss.velocity.x, _boss.velocity.z).length(), 0.0, String(state))
+
+
+func _player_target(at: Vector3) -> Player:
+	var player: Player = (load("uid://bxgqkkryaqyqx") as PackedScene).instantiate() as Player
+	player.stats = CharacterStats.new()
+	player.area_state = _area
+	for path: String in ["%Stamina", "%Health"]:
+		var component: Node = player.get_node(path)
+		component.stats = player.stats
+		component.area_state = _area
+	add_child_autofree(player)
+	player.global_position = at
+	_boss.target = player
+	return player
+
+
+func test_boss_stands_still_when_the_player_is_dead() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_encounter.start()
+	_machine().transition_to(BossStates.CHASE)
+	_boss.move_forward(3.0, 0.1)
+	player.kill()
+	_machine().physics_update(0.1)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.IDLE)
+	assert_eq(_boss.velocity, Vector3.ZERO)
+
+
+func test_boss_fights_again_after_the_area_reset() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_encounter.start()
+	player.kill()
+	_area.request_reset()
+	_encounter.start()
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.CHASE)
+
+
+func test_crowded_boss_chooses_the_shove_once() -> void:
+	_close_node.when_crowded = true
+	assert_null(_boss.choose_attack(2.0))
+	_boss.get_node("%CrowdTimer").tick(1.0, 60.0)
+	assert_eq(_boss.choose_attack(2.0), _close_node)
+	assert_null(_boss.choose_attack(2.0))
+
+
+func test_broken_guard_in_reach_is_punished_at_once() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_close_node.data = _p2_close
+	_close_node.punishes_guard_break = true
+	_encounter.start()
+	_machine().transition_to(BossStates.RECOVER)
+	player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+	_boss._physics_process(0.25)
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_waits_for_a_player_on_the_ground_to_stand_up() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	_encounter.start()
+	player.state_machine.transition_to(PlayerStates.KNOCKDOWN)
+	_machine().transition_to(BossStates.CHASE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.CHASE)
+	assert_eq(_boss.velocity, Vector3.ZERO)
+	player.state_machine.transition_to(PlayerStates.IDLE)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_crowded_boss_alternates_its_answers() -> void:
+	var other: BossAttack = _boss.get_node("StateMachine/Attack").get_child(2) as BossAttack
+	for answer: BossAttack in [_close_node, other]:
+		answer.when_crowded = true
+		answer.phases = BossAttack.PHASE_1
+	var last: BossAttack = null
+	for i: int in 6:
+		_boss.get_node("%CrowdTimer").tick(1.0, 60.0)
+		var answer: BossAttack = _boss.choose_attack(2.0)
+		assert_not_null(answer)
+		assert_ne(answer, last)
+		last = answer
+
+
+func _begin_grab() -> BossGrabAttack:
+	var grab: BossGrabAttack = BossGrabAttack.new()
+	grab.data = _make_attack(AnimNames.BOSS_GRAB, 3.0, 0.0)
+	grab.slam = _make_attack(&"", 0.0, 0.0)
+	_boss.get_node("StateMachine/Attack").add_child(grab)
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: grab})
+	return grab
+
+
+func test_grab_throws_only_a_caught_player() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	_begin_grab()
+	_machine().physics_update(0.1)
+	var animations: AnimationPlayer = _boss.get_node("%Model/%AnimationPlayer")
+	assert_eq(animations.assigned_animation, AnimNames.BOSS_GRAB)
+	player.state_machine.transition_to(PlayerStates.GRABBED, {PlayerStates.KEY_ATTACKER: _boss})
+	_machine().physics_update(0.1)
+	assert_eq(animations.assigned_animation, AnimNames.BOSS_GRAB_THROW)
+	_boss.get_events().aoe_on()
+	assert_false(player.hurtbox.invulnerable, "The slam must reach the player.")
+	assert_true((_boss.get_node("%AoeHitbox") as Hitbox).is_active())

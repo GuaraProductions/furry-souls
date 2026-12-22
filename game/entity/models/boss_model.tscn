@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://cjwxa5a2y1dp0"]
+[gd_scene load_steps=23 format=3 uid="uid://cjwxa5a2y1dp0"]
 
 [ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" uid="uid://df2hxlrsf2db8" path="res://assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf" id="2_gltf"]
@@ -11,9 +11,12 @@
 [ext_resource type="Animation" uid="uid://63l316bt473i" path="res://game/entity/models/animations/boss_dash.res" id="anim_boss_dash"]
 [ext_resource type="Animation" uid="uid://cetvb4acpfqkb" path="res://game/entity/models/animations/boss_leap.res" id="anim_boss_leap"]
 [ext_resource type="Animation" uid="uid://dp6jdt3jr7yj" path="res://game/entity/models/animations/boss_long_combo.res" id="anim_boss_long_combo"]
-[ext_resource type="Animation" uid="uid://7sd42k65ixgf" path="res://game/entity/models/animations/boss_hook.res" id="anim_boss_hook"]
+[ext_resource type="Animation" uid="uid://7sd42k65ixgf" path="res://game/entity/models/animations/boss_quick_slash.res" id="anim_boss_quick_slash"]
 [ext_resource type="Animation" uid="uid://dpy4mirsqpctv" path="res://game/entity/models/animations/boss_phase_shift.res" id="anim_boss_phase_shift"]
 [ext_resource type="Animation" uid="uid://cr4nafggi426i" path="res://game/entity/models/animations/boss_posture_break.res" id="anim_boss_posture_break"]
+[ext_resource type="Animation" uid="uid://cr248nqbxq8gp" path="res://game/entity/models/animations/boss_shove.res" id="anim_boss_shove"]
+[ext_resource type="Animation" uid="uid://4x3q2qtg02ds" path="res://game/entity/models/animations/boss_grab.res" id="anim_boss_grab"]
+[ext_resource type="Animation" uid="uid://dkktcmmrsv3qy" path="res://game/entity/models/animations/boss_grab_throw.res" id="anim_boss_grab_throw"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
 _data = {
@@ -25,9 +28,12 @@ _data = {
 &"boss_dash": ExtResource("anim_boss_dash"),
 &"boss_leap": ExtResource("anim_boss_leap"),
 &"boss_long_combo": ExtResource("anim_boss_long_combo"),
-&"boss_hook": ExtResource("anim_boss_hook"),
+&"boss_quick_slash": ExtResource("anim_boss_quick_slash"),
 &"boss_phase_shift": ExtResource("anim_boss_phase_shift"),
-&"boss_posture_break": ExtResource("anim_boss_posture_break")
+&"boss_posture_break": ExtResource("anim_boss_posture_break"),
+&"boss_shove": ExtResource("anim_boss_shove"),
+&"boss_grab": ExtResource("anim_boss_grab"),
+&"boss_grab_throw": ExtResource("anim_boss_grab_throw")
 }
 
 [sub_resource type="BoxMesh" id="BoxMesh_sword"]

@@ -106,3 +106,11 @@ func test_reset_after_defeat_keeps_fog_hidden() -> void:
 	_area.request_reset()
 	assert_false(_fog().visible)
 	assert_false(_gate.is_wall_on())
+
+
+func test_fog_loop_stops_when_the_fog_goes_away() -> void:
+	var loop: AudioStreamPlayer3D = _gate.get_node("%FogLoop")
+	assert_true(loop.playing)
+	_encounter.start()
+	_encounter.defeat()
+	assert_false(loop.playing)

@@ -1,5 +1,14 @@
 [gd_scene format=3 uid="uid://d3gui7ssa02pr"]
 
+[ext_resource type="Script" uid="uid://dnq7cktn8ngoe" path="res://game/entity/components/guard_punisher.gd" id="gp_script"]
+[ext_resource type="Script" uid="uid://dhpxshydvjjf" path="res://game/system/combat/crowd_timer.gd" id="ct_script"]
+[ext_resource type="Resource" uid="uid://cshoveenemy1a" path="res://game/data/enemy_basic/attack_shove.tres" id="ct_shove"]
+[ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
+[ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
+[ext_resource type="AudioStream" uid="uid://csndstepstn1a" path="res://game/data/audio/step_stone.tres" id="aa_0"]
+[ext_resource type="AudioStream" uid="uid://b6vuet1hx5rmg" path="res://assets/audio/sfx/enemy/death_fall_01.ogg" id="aa_1"]
+[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
+[ext_resource type="AudioStream" uid="uid://csndswingenm1" path="res://game/data/audio/swing_enemy.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://cqxaph2t4lhyv" path="res://game/entity/enemy_basic/enemy_basic.gd" id="1_enemy"]
 [ext_resource type="PackedScene" uid="uid://dha5ge7u53e5h" path="res://game/entity/models/enemy_basic_model.tscn" id="2_model"]
 [ext_resource type="Script" uid="uid://bm6ux0aseoc3x" path="res://game/system/stats/health_component.gd" id="3_health"]
@@ -19,9 +28,20 @@
 [ext_resource type="Script" uid="uid://bcd4rkwdxfo2k" path="res://game/entity/enemy_basic/enemy_attack.gd" id="18_eattack"]
 [ext_resource type="Resource" uid="uid://bxuhehrnakidt" path="res://game/data/enemy_basic/attack_a.tres" id="19_atk_a"]
 [ext_resource type="Resource" uid="uid://gbmvh8wffa5h" path="res://game/data/enemy_basic/attack_b.tres" id="20_atk_b"]
-[ext_resource type="Script" uid="uid://oprxul2sbn5i" path="res://game/entity/enemy_basic/enemy_gap_closer_attack.gd" id="21_egap"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_combo.tres" id="22_atk_combo"]
-[ext_resource type="Resource" path="res://game/data/enemy_basic/attack_lunge.tres" id="23_atk_lunge"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.9, 1.2, 1.1)
+
+[sub_resource type="Resource" id="Cue_event_footstep"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_0")
+volume_db = -11.0
+
+[sub_resource type="Resource" id="Cue_event_body_fall"]
+script = ExtResource("aa_cue")
+stream = ExtResource("aa_1")
+volume_db = 0.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -74,6 +94,38 @@ script = ExtResource("5_hit")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)
 shape = SubResource("BoxShape3D_blade")
 
+[node name="BodyHitbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("5_hit")
+
+[node name="Shape" type="CollisionShape3D" parent="BodyHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.75)
+shape = SubResource("BoxShape3D_body")
+
+[node name="GuardPunisher" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("gp_script")
+
+[node name="CrowdTimer" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("ct_script")
+
+[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "body_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+unique_name_in_owner = true
+weapon_hitbox = NodePath("../Hitbox")
+body_hitbox = NodePath("../BodyHitbox")
+hurtbox = NodePath("../Hurtbox")
+default_swing = ExtResource("cf_swing")
+
+[node name="ActorAudio" parent="." instance=ExtResource("aa_scene")]
+unique_name_in_owner = true
+event_cues = Dictionary[StringName, ExtResource("aa_cue")]({
+&"footstep": SubResource("Cue_event_footstep"),
+&"body_fall": SubResource("Cue_event_body_fall")
+})
+
 [node name="LockOnPoint" type="Marker3D" parent="." unique_id=2108378934 groups=["lockable"]]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
@@ -101,6 +153,8 @@ script = ExtResource("9_attack")
 [node name="AttackA" type="Node" parent="StateMachine/Attack" unique_id=1887266966]
 script = ExtResource("18_eattack")
 data = ExtResource("19_atk_a")
+punishes_guard_break = true
+blend_time = 0.2
 
 [node name="AttackB" type="Node" parent="StateMachine/Attack" unique_id=1739001939]
 script = ExtResource("18_eattack")
@@ -109,10 +163,15 @@ data = ExtResource("20_atk_b")
 [node name="Combo" type="Node" parent="StateMachine/Attack" unique_id=1597769906]
 script = ExtResource("18_eattack")
 data = ExtResource("22_atk_combo")
+punishes_guard_break = true
+blend_time = 0.2
 
-[node name="Lunge" type="Node" parent="StateMachine/Attack" unique_id=1553937260]
-script = ExtResource("21_egap")
-data = ExtResource("23_atk_lunge")
+[node name="Shove" type="Node" parent="StateMachine/Attack"]
+script = ExtResource("18_eattack")
+data = ExtResource("ct_shove")
+when_crowded = true
+blend_time = 0.3
+stop_distance = 0.9
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=407041406]
 script = ExtResource("10_recover")

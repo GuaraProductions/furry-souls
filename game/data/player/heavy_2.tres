@@ -1,11 +1,16 @@
 [gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://c6mp3wotfsa3m"]
 
 [ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_attack"]
+[ext_resource type="AudioStream" uid="uid://csndswinghvy1" path="res://game/data/audio/swing_heavy.tres" id="2_swing"]
 
 [resource]
 script = ExtResource("1_attack")
 animation = &"attack_heavy_2"
 damage = 28.0
+interrupts = true
 stagger_time = 0.9
 stamina_cost = 30.0
 move_distance = 1.0
+hit_stop = 0.1
+camera_shake = 0.3
+swing_sound = ExtResource("2_swing")

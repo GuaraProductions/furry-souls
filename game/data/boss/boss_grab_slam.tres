@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://cgrabslam001a"]
+
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+damage = 35.0
+uses_body = true
+push_distance = 1.7
+hit_stop = 0.12
+camera_shake = 0.8
+shake_radius = 12.0
+stamina_cost = 0.0
+move_distance = 0.0

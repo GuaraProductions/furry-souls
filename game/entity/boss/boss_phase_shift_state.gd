@@ -7,8 +7,9 @@ var _left: float = 0.0
 
 func enter(_msg: Dictionary) -> void:
 	boss.set_invulnerable(true)
+	boss.stop()
 	boss.play_anim(AnimNames.BOSS_PHASE_SHIFT)
-	_left = boss.model_animation_length(AnimNames.BOSS_PHASE_SHIFT)
+	_left = boss.model_action_length(AnimNames.BOSS_PHASE_SHIFT)
 
 
 func exit() -> void:

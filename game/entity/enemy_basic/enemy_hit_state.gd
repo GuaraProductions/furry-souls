@@ -11,7 +11,8 @@ var _left: float = 0.0
 
 func enter(msg: Dictionary) -> void:
 	_left = msg.get(MSG_STAGGER, default_stagger_time)
-	enemy.play_anim(AnimNames.HIT)
+	enemy.stop()
+	enemy.get_model().play_for(AnimNames.HIT, _left)
 
 
 func physics_update(delta: float) -> void:

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://bsdsh5uam3c6y"]
 
 [ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
+[ext_resource type="AudioStream" uid="uid://csndbossdsh1a" path="res://game/data/audio/boss_dash.tres" id="2_swing"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -8,6 +9,8 @@ animation = &"boss_dash"
 damage = 30.0
 stagger_time = 0.5
 stamina_cost = 0.0
-move_distance = 6
+move_distance = 4.0
 reach = 9
 min_reach = 4
+hit_stop = 0.08
+swing_sound = ExtResource("2_swing")

@@ -9,7 +9,7 @@ extends Node
 @export var data: AttackData
 ## True: played when the attack starts from Sprint. It is not part of the chain.
 @export var from_sprint: bool = false
-## Part of the animation in which a ground attack moves forward.
+## Part of the attack (before the follow-through) in which a ground attack moves forward.
 @export_range(0.0, 1.0, 0.05) var move_portion: float = 0.5
 #endregion
 
@@ -29,7 +29,7 @@ func _ready() -> void:
 #region Public API
 func begin(_player: Player, model: CharacterModel) -> void:
 	_time = 0.0
-	_duration = model.animation_length(data.animation)
+	_duration = model.action_length(data.animation)
 
 
 func physics_update(player: Player, delta: float) -> void:

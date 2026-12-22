@@ -322,11 +322,29 @@ func test_knockdown_hit_knocks_down_with_iframes_then_stands_up() -> void:
 	assert_false(_player.hurtbox.invulnerable)
 
 
-func test_hit_with_camera_shake_shakes_the_camera() -> void:
-	var attack: AttackData = _attack(15.0)
-	attack.camera_shake = 0.8
-	_player.hurtbox.receive_hit(attack, _attacker)
-	assert_true(_player.camera.is_processing())
+func _shake_after_hit(damage: float) -> float:
+	_stats.health = _stats.max_health
+	_player.camera._shake.trauma = 0.0
+	_hit(damage)
+	return _player.camera._shake.trauma
+
+
+func test_hit_shake_grows_with_the_damage() -> void:
+	var small: float = _shake_after_hit(10.0)
+	var large: float = _shake_after_hit(30.0)
+	assert_gt(small, 0.0)
+	assert_almost_eq(large, small * 3.0, 0.001)
+
+
+func test_hit_shake_has_a_limit() -> void:
+	_player.combat_feel.hit_shake_limit = 0.5
+	assert_eq(_shake_after_hit(95.0), 0.5)
+
+
+func test_blocked_hit_does_not_shake() -> void:
+	_player.hurtbox.blocking = true
+	_hit(30.0)
+	assert_false(_player.camera.is_processing())
 
 
 func test_hit_by_area_shake_attack_does_not_add_a_hit_shake() -> void:
@@ -353,6 +371,174 @@ func test_feel_impact_far_does_not_shake() -> void:
 	assert_false(_player.camera.is_processing())
 
 
-func test_hit_without_camera_shake_does_not_shake() -> void:
+func test_recovery_runs_the_buffered_attack() -> void:
+	_press(_controls.attack_light)
+	_press(_controls.attack_light)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_1)
+	_events.recovery_start()
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+
+
+func test_press_in_the_follow_through_acts_at_once() -> void:
+	_press(_controls.attack_light)
+	_events.recovery_start()
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_press(_controls.attack_light)
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+	_events.recovery_start()
+	_press(_controls.dodge_run)
+	_press(_controls.dodge_run, false)
+	assert_eq(_state(), PlayerStates.ROLL)
+
+
+func test_walking_cancels_the_follow_through_after_the_delay() -> void:
+	(_player.state_machine.get_node("LightAttack") as AttackState).move_cancel_delay = 0.2
+	Input.action_press(_controls.move_forward)
+	_press(_controls.attack_light)
+	_player.state_machine.physics_update(0.5)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_events.recovery_start()
+	_player.state_machine.physics_update(0.1)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_player.state_machine.physics_update(0.15)
+	assert_eq(_state(), PlayerStates.JOG)
+
+
+func test_follow_through_without_input_ends_in_idle() -> void:
+	_press(_controls.attack_light)
+	_events.recovery_start()
+	_player.state_machine.physics_update(0.3)
+	assert_eq(_state(), PlayerStates.LIGHT_ATTACK)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+
+
+func test_landed_strike_shakes_the_camera_and_freezes_both_fighters() -> void:
+	var enemy: Hurtbox = Hurtbox.new()
+	enemy.owner_body = _attacker
+	_attacker.add_child(enemy)
+	var attack: AttackData = _attack()
+	attack.hit_stop = 0.1
+	attack.camera_shake = 0.3
+	_player.hitbox.activate(attack)
+	assert_false(_player.combat_feel.is_frozen())
+	_player.hitbox.try_hit(enemy)
+	assert_true(_player.combat_feel.is_frozen())
+	assert_true(_player.camera.is_processing())
+
+
+func test_frozen_player_keeps_the_buffered_press() -> void:
+	_press(_controls.attack_light)
+	_press(_controls.attack_light)
+	_player.combat_feel.freeze(5.0)
+	for i: int in 10:
+		_player._physics_process(0.1)
+	_events.recovery_start()
+	assert_eq(_current_attack().animation, AnimNames.ATTACK_LIGHT_2)
+
+
+func test_dodged_hit_does_not_freeze() -> void:
+	_player.hurtbox.invulnerable = true
+	_hit()
+	assert_false(_player.combat_feel.is_frozen())
+
+
+func test_dead_body_does_not_react_to_hits() -> void:
+	watch_signals(_player.combat_feel)
+	_hit(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)
+	assert_signal_emit_count(_player.combat_feel, "hurt", 1, "The lethal hit still shows.")
+	assert_signal_emit_count(_player.combat_feel, "shake_requested", 1)
+	_hit()
+	assert_signal_emit_count(_player.combat_feel, "hurt", 1)
+	assert_signal_emit_count(_player.combat_feel, "shake_requested", 1)
+
+
+func test_player_takes_hits_again_after_the_area_reset() -> void:
+	_player.kill()
+	_area.request_reset()
+	_hit(10.0)
+	assert_eq(_stats.health, _stats.max_health - 10.0)
+
+
+func test_block_uses_the_block_cost_of_the_attack() -> void:
+	_press(_controls.block)
+	var shove: AttackData = _attack(8.0)
+	shove.block_cost = 35.0
+	_player.hurtbox.receive_hit(shove, _attacker)
+	assert_eq(_stats.stamina, _stats.max_stamina - 35.0)
+	assert_eq(_stats.health, _stats.max_health)
+
+
+func test_hit_through_a_broken_guard_launches_away_from_the_attacker() -> void:
+	_player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
 	_hit(15.0)
-	assert_false(_player.camera.is_processing())
+	assert_eq(_state(), PlayerStates.KNOCKDOWN)
+	assert_true(_player.hurtbox.invulnerable)
+	assert_gt(_player._launch_speed, 0.0)
+	_player.state_machine.physics_update(0.016)
+	assert_gt(_player.velocity.z, 0.0, "The attacker is at -Z.")
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_eq(_player._air_gravity, _player._gravity)
+
+
+func test_lethal_hit_through_a_broken_guard_kills() -> void:
+	_player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
+	_hit(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)
+
+
+func _grab() -> void:
+	var touch: AttackData = _attack(0.0)
+	touch.grabs = true
+	_player.hurtbox.receive_hit(touch, _attacker)
+
+
+## The hand of the boss lets the slam through, like BossGrabAttack does.
+func _slam(damage: float) -> void:
+	_player.hurtbox.invulnerable = false
+	_hit(damage)
+
+
+func test_grab_goes_through_a_raised_shield() -> void:
+	_player.set_guard(true)
+	_player.snap_face(_attacker.global_position - _player.global_position)
+	_grab()
+	assert_eq(_state(), PlayerStates.GRABBED)
+	assert_eq(_stats.health, _stats.max_health)
+	assert_true(_player.hurtbox.invulnerable)
+
+
+func test_dodge_escapes_a_grab() -> void:
+	_player.hurtbox.invulnerable = true
+	_grab()
+	assert_ne(_state(), PlayerStates.GRABBED)
+
+
+func test_slam_hurts_then_the_player_stands_up() -> void:
+	_grab()
+	_slam(15.0)
+	assert_eq(_stats.health, _stats.max_health - 15.0)
+	assert_eq(_state(), PlayerStates.GRABBED)
+	assert_true(_player.hurtbox.invulnerable)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.GRABBED, "Still on the way up.")
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_false(_player.hurtbox.invulnerable)
+
+
+func test_lethal_slam_kills_on_the_ground() -> void:
+	_grab()
+	_slam(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)
+	assert_true(_player.hurtbox.invulnerable)
+	assert_eq(_player.model._animation_player.assigned_animation, AnimNames.GRABBED)
+
+
+func test_grab_without_a_slam_lets_the_player_go() -> void:
+	_grab()
+	for i: int in 40:
+		_player.state_machine.physics_update(0.05)
+	assert_ne(_state(), PlayerStates.GRABBED)

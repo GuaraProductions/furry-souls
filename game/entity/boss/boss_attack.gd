@@ -1,8 +1,8 @@
 class_name BossAttack
 extends Node
 ## One boss attack. Put it as a child of the Attack state.
-## Base behavior is a melee swing: turns toward the target during wind-up, then
-## advances while swinging until within `stop_distance`. Subclass for specialized
+## Base behavior is a melee swing: stands and turns toward the target during wind-up,
+## then steps forward with the swing until within `stop_distance`. Subclass for specialized
 ## movement (gap closer, leap).
 
 #region Constants & Signals
@@ -12,14 +12,26 @@ const PHASE_2: int = 2
 
 #region Exports
 @export var data: AttackData
+## True: only used when the target stays glued for too long (CrowdTimer). It then goes before
+## the other attacks.
+@export var when_crowded: bool = false
+## True: can also start at once when the guard of the player breaks (GuardPunisher), in any phase.
+@export var punishes_guard_break: bool = false
+## Seconds of the blend into the attack. Longer = a softer start of the warning.
+@export_range(0.0, 1.0, 0.05) var blend_time: float = CharacterModel.DEFAULT_BLEND
 ## Phases in which the AI can choose this attack.
 @export_flags("Phase 1", "Phase 2") var phases: int = PHASE_1
 ## Stops moving forward when this close to the target.
 @export_range(0.0, 5.0, 0.1) var stop_distance: float = 1.5
+## The step starts this many seconds before the first hit of the swing. Before it, the feet stay in place.
+@export_range(0.0, 1.0, 0.05) var step_lead: float = 0.3
 #endregion
 
 #region State
-var _swinging: bool = false
+var _elapsed: float = 0.0
+var _turn_end: float = 0.0
+var _step_start: float = 0.0
+var _step_end: float = 0.0
 var _speed: float = 0.0
 #endregion
 
@@ -42,18 +54,26 @@ func is_in_phase(phase: int) -> bool:
 
 
 func begin(boss: Boss) -> void:
-	_swinging = false
-	boss.play_anim(data.animation)
-	var length: float = boss.model_animation_length(data.animation)
-	_speed = data.move_distance / length if length > 0.0 else 0.0
+	_elapsed = 0.0
+	boss.stop()
+	boss.play_anim(data.animation, blend_time)
+	var window: Vector2 = boss.model_swing_window(data.animation)
+	_step_end = window.y
+	_plan(window.x)
+	var duration: float = _step_end - _step_start
+	_speed = data.move_distance / duration if duration > 0.0 else 0.0
 
 
 func physics_update(boss: Boss, delta: float) -> void:
+	_elapsed += delta
 	var target: Node3D = boss.get_target()
-	if not _swinging and target != null:
+	if _elapsed < _turn_end and target != null:
 		boss.turn_toward(target.global_position, delta)
-	if _swinging and boss.distance_to_target() > stop_distance:
+	var stepping: bool = _elapsed >= _step_start and _elapsed < _step_end
+	if stepping and boss.distance_to_target() > stop_distance:
 		boss.move_forward(_speed, delta)
+	else:
+		boss.stop()
 
 
 func end(boss: Boss) -> void:
@@ -61,7 +81,6 @@ func end(boss: Boss) -> void:
 
 
 func on_hitbox_enabled(boss: Boss) -> void:
-	_swinging = true
 	boss.activate_hitbox(data)
 
 
@@ -79,4 +98,12 @@ func on_aoe_disabled(boss: Boss) -> void:
 
 func on_took_off(_boss: Boss) -> void:
 	pass
+#endregion
+
+
+#region Helpers
+## Sets when the turn ends and the step starts. `hit_time` is the first hitbox_on.
+func _plan(hit_time: float) -> void:
+	_turn_end = hit_time
+	_step_start = maxf(hit_time - step_lead, 0.0)
 #endregion

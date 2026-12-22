@@ -15,3 +15,4 @@ move_distance = 6
 leap_height = 3.0
 reach = 10
 min_reach = 4
+hit_stop = 0.12

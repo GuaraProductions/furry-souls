@@ -41,6 +41,11 @@ var _gravity: float = GRAVITY
 @onready var _posture: PostureComponent = %Posture
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _body_hitbox: Hitbox = %BodyHitbox
+@onready var _crowd: CrowdTimer = %CrowdTimer
+@onready var _punisher: GuardPunisher = %GuardPunisher
+@onready var _combat_feel: CombatFeel = %CombatFeel
+@onready var _audio: ActorAudio = %ActorAudio
 @onready var _aoe_hitbox: Hitbox = %AoeHitbox
 @onready var _lock_on_point: Marker3D = %LockOnPoint
 @onready var _state_machine: StateMachine = %StateMachine
@@ -53,6 +58,7 @@ func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	# @onready vars are not set yet in _enter_tree, so use %Name here.
 	%Hitbox.attacker = self
+	%BodyHitbox.attacker = self
 	%AoeHitbox.attacker = self
 	%Hurtbox.owner_body = self
 	if stats != null:
@@ -76,6 +82,9 @@ func _ready() -> void:
 		_hitbox.reparent(socket, false)
 		_hitbox.transform = local
 	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
+	_combat_feel.freeze_changed.connect(_model.set_frozen)
+	_combat_feel.hurt.connect(_model.flash)
+	_audio.bind(_state_machine, _model.get_events())
 	_health.died.connect(_on_health_died)
 	_posture.broken.connect(_on_posture_broken)
 	if stats != null:
@@ -93,8 +102,15 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _combat_feel.is_frozen():
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	var down: bool = PlayerStates.is_down(get_target())
+	_crowd.tick(INF if down else distance_to_target(), delta)
+	_punisher.tick(get_target(), delta)
+	if _punisher.is_open():
+		_try_punish()
 	_state_machine.physics_update(delta)
 	_posture.tick(delta)
 	move_and_slide()
@@ -105,7 +121,10 @@ func _physics_process(delta: float) -> void:
 ## A random attack of the current phase that reaches `distance`. Null if none does.
 ## The attacks are the BossAttack children of the Attack state.
 func choose_attack(distance: float) -> BossAttack:
-	return _attack_state.choose_attack(phase, distance, _rng)
+	var attack: BossAttack = _attack_state.choose_attack(phase, distance, _rng, _crowd.is_crowded())
+	if attack != null and attack.when_crowded:
+		_crowd.reset()
+	return attack
 
 
 ## Ids of the boss attacks (debug: dev console `boss attack <id>`).
@@ -140,16 +159,38 @@ func get_target() -> Node3D:
 	return target
 
 
+## False when there is no target or the player is dead.
+func has_living_target() -> bool:
+	var t: Node3D = get_target()
+	return t != null and not (t is Player and (t as Player).is_dead())
+
+
 func get_events() -> AnimationEvents:
 	return _model.get_events()
 
 
-func play_anim(anim: StringName) -> void:
-	_model.play(anim)
+func play_anim(anim: StringName, blend: float = CharacterModel.DEFAULT_BLEND) -> void:
+	_model.play(anim, blend)
 
 
-func model_animation_length(anim: StringName) -> float:
-	return _model.animation_length(anim)
+## Seconds from the start of an attack to its follow-through.
+func model_action_length(anim: StringName) -> float:
+	return _model.action_length(anim)
+
+
+## Time of the first hitbox_on (x) and the last hitbox_off (y) of an attack.
+func model_swing_window(anim: StringName) -> Vector2:
+	return _model.swing_window(anim)
+
+
+## Seconds left of the one-shot animation that plays now.
+func model_time_left() -> float:
+	return _model.time_left()
+
+
+## Playback position in seconds of the current animation.
+func model_position() -> float:
+	return _model.current_position()
 
 
 ## Time of the first `method` event in `anim`. -1.0 when there is none.
@@ -158,11 +199,13 @@ func model_event_time(anim: StringName, method: StringName) -> float:
 
 
 func activate_hitbox(attack: AttackData) -> void:
-	_hitbox.activate(attack)
+	var hitbox: Hitbox = _body_hitbox if attack != null and attack.uses_body else _hitbox
+	hitbox.activate(attack)
 
 
 func deactivate_hitbox() -> void:
 	_hitbox.deactivate()
+	_body_hitbox.deactivate()
 
 
 func activate_aoe(attack: AttackData) -> void:
@@ -176,7 +219,7 @@ func deactivate_aoe() -> void:
 
 
 func deactivate_hitboxes() -> void:
-	_hitbox.deactivate()
+	deactivate_hitbox()
 	_aoe_hitbox.deactivate()
 
 
@@ -247,6 +290,20 @@ func die() -> void:
 
 
 #region Helpers
+## Strikes a player with a broken guard, when an attack is fast enough.
+func _try_punish() -> void:
+	var state: StringName = _state_machine.current_name()
+	if not state in [BossStates.CHASE, BossStates.ATTACK, BossStates.RECOVER]:
+		return
+	if state == BossStates.ATTACK and not _attack_state.is_swing_over():
+		return
+	var attack: BossAttack = _attack_state.choose_punish(distance_to_target(), _punisher.time_left())
+	if attack == null:
+		return
+	_punisher.use()
+	_state_machine.transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
+
+
 func _warn_null_exports() -> void:
 	if stats == null:
 		push_warning("Boss '%s': stats is null." % name)
@@ -307,6 +364,7 @@ func _on_area_state_reset_requested() -> void:
 	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
 		_lock_on_point.add_to_group(Groups.LOCKABLE)
 	_posture.reset()
+	_crowd.reset()
 	_state_machine.transition_to(BossStates.IDLE)
 	if encounter != null:
 		encounter.reset()

@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://ccombatfeel1a"]
+
+[ext_resource type="Script" uid="uid://dtntoqcloyh38" path="res://game/system/combat/combat_feel.gd" id="1_feel"]
+[ext_resource type="AudioStream" uid="uid://csndhitflesh1" path="res://game/data/audio/hit_flesh.tres" id="2_flesh"]
+[ext_resource type="PackedScene" uid="uid://chitblood1aa" path="res://game/system/combat/hit_blood.tscn" id="3_blood"]
+[ext_resource type="PackedScene" uid="uid://chitsparks1a" path="res://game/system/combat/hit_sparks.tscn" id="4_sparks"]
+
+[node name="CombatFeel" type="Node3D"]
+script = ExtResource("1_feel")
+hurt_sound = ExtResource("2_flesh")
+
+[node name="Swing" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+volume_db = -4.0
+max_polyphony = 2
+
+[node name="Impact" type="AudioStreamPlayer3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+max_polyphony = 3
+
+[node name="Blood" parent="." instance=ExtResource("3_blood")]
+unique_name_in_owner = true
+
+[node name="Sparks" parent="." instance=ExtResource("4_sparks")]
+unique_name_in_owner = true
