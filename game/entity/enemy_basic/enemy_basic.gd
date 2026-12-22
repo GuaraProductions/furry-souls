@@ -220,9 +220,11 @@ func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	_health.take_damage(attack.damage)
 	if _dead:
 		return
-	if _state_machine.current_name() != EnemyBasicStates.ATTACK:
-		_state_machine.transition_to(EnemyBasicStates.HIT,
-				{EnemyHitState.MSG_STAGGER: attack.stagger_time})
+	if _state_machine.current_name() == EnemyBasicStates.ATTACK and not attack.interrupts:
+		_model.flinch(_hurtbox.contact_direction)
+		return
+	_state_machine.transition_to(EnemyBasicStates.HIT,
+			{EnemyHitState.MSG_STAGGER: attack.stagger_time})
 
 
 func _on_health_died() -> void:

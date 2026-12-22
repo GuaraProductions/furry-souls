@@ -9,7 +9,7 @@ func enter(msg: Dictionary) -> void:
 	var attack: AttackData = msg.get(PlayerStates.KEY_ATTACK) as AttackData
 	_remaining = attack.stagger_time if attack != null else 0.0
 	player.input_state.buffer.clear()
-	_model.play(AnimNames.HIT)
+	_model.play_for(AnimNames.HIT, _remaining)
 
 
 func physics_update(delta: float) -> void:

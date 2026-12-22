@@ -17,12 +17,22 @@ const SETTLE_BLEND: float = 0.25
 @export_group("Hurt flash")
 @export var flash_color: Color = Color(0.8, 0.02, 0.02, 0.28)
 @export_range(0.0, 1.0, 0.01) var flash_time: float = 0.18
+
+@export_group("Flinch")
+## Tilt of the body away from a light hit, in degrees.
+@export_range(0.0, 45.0, 1.0) var flinch_angle_deg: float = 9.0
+## Seconds from the start of the tilt to the normal pose.
+@export_range(0.05, 1.0, 0.01) var flinch_time: float = 0.25
 #endregion
 
 #region State
 var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
 var _flash_tween: Tween
+var _flinch_tween: Tween
+var _play_speed: float = 1.0
 var _body_meshes: Array[MeshInstance3D] = []
+
+@onready var _rest_basis: Basis = basis
 
 @onready var _animation_player: AnimationPlayer = %AnimationPlayer
 @onready var _animation_events: AnimationEvents = %AnimationEvents
@@ -45,16 +55,23 @@ func _ready() -> void:
 
 #region Public API
 ## Play an animation. A one-shot animation restarts when it is asked again.
-func play(anim: StringName, blend: float = DEFAULT_BLEND) -> void:
+func play(anim: StringName, blend: float = DEFAULT_BLEND, speed: float = 1.0) -> void:
 	if not _animation_player.has_animation(anim):
 		push_warning("CharacterModel: missing animation '%s'" % anim)
 		return
 	var clip: Animation = _animation_player.get_animation(anim)
 	var restart: bool = clip.loop_mode == Animation.LOOP_NONE \
 			and _animation_player.assigned_animation == anim
-	_animation_player.play(anim, blend)
+	_play_speed = speed
+	_animation_player.play(anim, blend, speed)
 	if restart:
 		_animation_player.seek(0.0, true)
+
+
+## Plays a one-shot animation faster or slower, so that it lasts `seconds`.
+func play_for(anim: StringName, seconds: float) -> void:
+	var length: float = animation_length(anim)
+	play(anim, DEFAULT_BLEND, length / seconds if length > 0.0 and seconds > 0.0 else 1.0)
 
 
 ## Holds the pose (true) or goes on (false). Used for the hit-stop.
@@ -71,6 +88,25 @@ func flash() -> void:
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash_material, ^"albedo_color:a", 0.0, flash_time)
 	_flash_tween.tween_callback(_set_overlay.bind(null))
+
+
+## A short tilt of the body toward `direction` (world space). The animation goes on.
+func flinch(direction: Vector3) -> void:
+	var flat: Vector3 = Vector3(direction.x, 0.0, direction.z)
+	if flat.is_zero_approx():
+		return
+	var parent: Node3D = get_parent_node_3d()
+	var frame: Basis = parent.global_basis.orthonormalized() if parent != null else Basis.IDENTITY
+	var axis: Vector3 = frame.inverse() * Vector3.UP.cross(flat.normalized())
+	if _flinch_tween != null:
+		_flinch_tween.kill()
+	_flinch_tween = create_tween()
+	_flinch_tween.tween_method(_tilt.bind(axis), 0.0, 1.0, flinch_time * 0.25).set_ease(Tween.EASE_OUT)
+	_flinch_tween.tween_method(_tilt.bind(axis), 1.0, 0.0, flinch_time * 0.75).set_ease(Tween.EASE_IN_OUT)
+
+
+func is_flinching() -> bool:
+	return _flinch_tween != null and _flinch_tween.is_running()
 
 
 ## Length in seconds of an animation. Returns 0.0 when it does not exist.
@@ -103,7 +139,7 @@ func time_left() -> float:
 	var clip: Animation = _animation_player.get_animation(_animation_player.current_animation)
 	if clip == null or clip.loop_mode != Animation.LOOP_NONE:
 		return 0.0
-	return maxf(clip.length - _animation_player.current_animation_position, 0.0)
+	return maxf(clip.length - _animation_player.current_animation_position, 0.0) / _play_speed
 
 
 ## Time in seconds of the first `method` event in `anim`. Returns -1.0 when there is none.
@@ -132,6 +168,10 @@ func get_shield_socket() -> BoneAttachment3D:
 
 
 #region Helpers
+func _tilt(amount: float, axis: Vector3) -> void:
+	basis = Basis(axis, deg_to_rad(flinch_angle_deg) * amount) * _rest_basis
+
+
 func _set_overlay(material: Material) -> void:
 	for mesh: MeshInstance3D in _body_meshes:
 		mesh.material_overlay = material

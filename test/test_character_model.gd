@@ -62,3 +62,19 @@ func test_event_time_finds_the_first_event_or_gives_minus_one() -> void:
 	assert_gt(off, on)
 	assert_eq(_player.event_time(AnimNames.ROLL, AnimationEvents.METHOD_AOE_ON), -1.0)
 	assert_eq(_player.event_time(&"does_not_exist", AnimationEvents.METHOD_AOE_ON), -1.0)
+
+
+func test_play_for_fits_the_animation_in_the_time() -> void:
+	_player.play_for(AnimNames.HIT, 0.9)
+	assert_almost_eq(_player.time_left(), 0.9, 0.02)
+	_player.play(AnimNames.HIT)
+	assert_almost_eq(_player.time_left(), _player.animation_length(AnimNames.HIT), 0.02)
+
+
+func test_flinch_tilts_the_body_and_returns_to_rest() -> void:
+	var rest: Basis = _player.basis
+	_player.flinch(Vector3.FORWARD)
+	assert_true(_player.is_flinching())
+	await wait_seconds(_player.flinch_time + 0.1)
+	assert_false(_player.is_flinching())
+	assert_true(_player.basis.is_equal_approx(rest))

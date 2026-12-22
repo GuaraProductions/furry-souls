@@ -16,6 +16,9 @@ extends Resource
 @export_range(-1.0, 500.0, 1.0) var posture_damage: float = -1.0
 
 @export_group("On hit")
+## True: this hit stops the attack of a basic enemy. False: the enemy flinches and goes on.
+## The boss ignores it: only a posture break stops the boss.
+@export var interrupts: bool = false
 ## True: a hit that is not blocked throws the target to the ground (no stagger).
 @export var knockdown: bool = false
 ## Seconds that both fighters freeze at contact, blocked or not. 0 = no freeze.

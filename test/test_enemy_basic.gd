@@ -334,3 +334,29 @@ func test_hit_stops_the_chase_speed() -> void:
 	_hit()
 	assert_eq(_state(), EnemyBasicStates.HIT)
 	assert_eq(_flat_speed(), 0.0)
+
+
+func test_heavy_hit_interrupts_the_attack() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.ATTACK)
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	_events().hitbox_on()
+	_attack.interrupts = true
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.HIT)
+	assert_false(_enemy.get_node("%Hitbox").is_active())
+
+
+func test_light_hit_only_flinches_during_the_attack() -> void:
+	_target.global_position = Vector3(1.5, 0.0, 0.0)
+	_machine().transition_to(EnemyBasicStates.ATTACK)
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	_hit()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	assert_true(_enemy.get_model().is_flinching())
+
+
+func test_hit_reaction_lasts_as_long_as_the_stagger() -> void:
+	_attack.stagger_time = 0.8
+	_hit()
+	assert_almost_eq(_enemy.get_model().time_left(), 0.8, 0.02)
