@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" format=3 uid="uid://cshoveboss01a"]
+
+[ext_resource type="Script" uid="uid://bs74csw5e37aq" path="res://game/data/attack_data.gd" id="1_atk"]
+[ext_resource type="AudioStream" uid="uid://csndswinghvy1" path="res://game/data/audio/swing_heavy.tres" id="2_swing"]
+
+[resource]
+script = ExtResource("1_atk")
+animation = &"boss_shove"
+damage = 14.0
+stagger_time = 0.6
+block_cost = 50.0
+uses_body = true
+push_distance = 4.0
+hit_stop = 0.08
+swing_sound = ExtResource("2_swing")
+stamina_cost = 0.0
+move_distance = 1.0
+reach = 2.6

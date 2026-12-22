@@ -398,3 +398,15 @@ func test_enemy_fights_again_after_the_area_reset() -> void:
 	_area.request_reset()
 	_tick()
 	assert_eq(_state(), EnemyBasicStates.CHASE)
+
+
+func test_crowded_enemy_chooses_the_shove_once() -> void:
+	assert_false(_enemy.choose_attack(1.0).when_crowded)
+	_enemy.get_node("%CrowdTimer").tick(1.0, 60.0)
+	assert_true(_enemy.choose_attack(1.0).when_crowded)
+	assert_false(_enemy.choose_attack(1.0).when_crowded)
+
+
+func test_crowded_enemy_uses_other_attacks_out_of_shove_range() -> void:
+	_enemy.get_node("%CrowdTimer").tick(1.0, 60.0)
+	assert_false(_enemy.choose_attack(3.5).when_crowded)

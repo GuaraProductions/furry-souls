@@ -6,6 +6,11 @@ extends Node
 
 #region Exports
 @export var data: AttackData
+## True: only used when the target stays glued for too long (CrowdTimer). It then goes before
+## the other attacks.
+@export var when_crowded: bool = false
+## Seconds of the blend into the attack. Longer = a softer start of the warning.
+@export_range(0.0, 1.0, 0.05) var blend_time: float = CharacterModel.DEFAULT_BLEND
 ## Stops moving forward when this close to the target.
 @export_range(0.0, 5.0, 0.1) var stop_distance: float = 1.1
 ## The step starts this many seconds before the first hit of the swing. Before it, the feet stay in place.
@@ -42,7 +47,7 @@ func reach() -> float:
 func begin(enemy: EnemyBasic) -> void:
 	_elapsed = 0.0
 	enemy.stop()
-	enemy.play_anim(data.animation)
+	enemy.play_anim(data.animation, blend_time)
 	var window: Vector2 = enemy.get_model().swing_window(data.animation)
 	_step_end = window.y
 	_plan(window.x)

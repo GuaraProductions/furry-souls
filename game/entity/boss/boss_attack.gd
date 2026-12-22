@@ -12,6 +12,11 @@ const PHASE_2: int = 2
 
 #region Exports
 @export var data: AttackData
+## True: only used when the target stays glued for too long (CrowdTimer). It then goes before
+## the other attacks.
+@export var when_crowded: bool = false
+## Seconds of the blend into the attack. Longer = a softer start of the warning.
+@export_range(0.0, 1.0, 0.05) var blend_time: float = CharacterModel.DEFAULT_BLEND
 ## Phases in which the AI can choose this attack.
 @export_flags("Phase 1", "Phase 2") var phases: int = PHASE_1
 ## Stops moving forward when this close to the target.
@@ -49,7 +54,7 @@ func is_in_phase(phase: int) -> bool:
 func begin(boss: Boss) -> void:
 	_elapsed = 0.0
 	boss.stop()
-	boss.play_anim(data.animation)
+	boss.play_anim(data.animation, blend_time)
 	var window: Vector2 = boss.model_swing_window(data.animation)
 	_step_end = window.y
 	_plan(window.x)

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bxgqkkryaqyqx"]
 
+[ext_resource type="Script" uid="uid://v6yxmfnu8bwv" path="res://game/system/combat/knockback.gd" id="kb_script"]
 [ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
 [ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
 [ext_resource type="AudioStream" uid="uid://csndroll1aaaa" path="res://game/data/audio/roll.tres" id="aa_0"]
@@ -162,6 +163,11 @@ area_hitbox = NodePath("../AoeHitbox")
 hurtbox = NodePath("../Hurtbox")
 default_swing = ExtResource("cf_swing")
 block_sound = ExtResource("cf_block")
+
+[node name="Knockback" type="Node" parent="." node_paths=PackedStringArray("hurtbox")]
+unique_name_in_owner = true
+script = ExtResource("kb_script")
+hurtbox = NodePath("../Hurtbox")
 
 [node name="ActorAudio" parent="." instance=ExtResource("aa_scene")]
 unique_name_in_owner = true

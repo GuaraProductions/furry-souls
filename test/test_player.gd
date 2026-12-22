@@ -459,3 +459,12 @@ func test_player_takes_hits_again_after_the_area_reset() -> void:
 	_area.request_reset()
 	_hit(10.0)
 	assert_eq(_stats.health, _stats.max_health - 10.0)
+
+
+func test_block_uses_the_block_cost_of_the_attack() -> void:
+	_press(_controls.block)
+	var shove: AttackData = _attack(8.0)
+	shove.block_cost = 35.0
+	_player.hurtbox.receive_hit(shove, _attacker)
+	assert_eq(_stats.stamina, _stats.max_stamina - 35.0)
+	assert_eq(_stats.health, _stats.max_health)

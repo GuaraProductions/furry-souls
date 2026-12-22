@@ -33,11 +33,13 @@ const ENEMY_ATTACK_A: StringName = &"enemy_attack_a"
 const ENEMY_ATTACK_B: StringName = &"enemy_attack_b"
 const ENEMY_ATTACK_COMBO: StringName = &"enemy_attack_combo"
 const ENEMY_ATTACK_LUNGE: StringName = &"enemy_attack_lunge"
+const ENEMY_SHOVE: StringName = &"enemy_shove"
 
 # Boss only. Phase 1.
 const BOSS_OVERHEAD: StringName = &"boss_overhead"
 const BOSS_COMBO: StringName = &"boss_combo"
 const BOSS_DASH: StringName = &"boss_dash"
+const BOSS_SHOVE: StringName = &"boss_shove"
 # Boss only. Phase 2.
 const BOSS_LEAP: StringName = &"boss_leap"
 const BOSS_LONG_COMBO: StringName = &"boss_long_combo"
@@ -54,10 +56,11 @@ const PLAYER_ANIMATIONS: Array[StringName] = [
 
 const ENEMY_BASIC_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, HIT, DEATH, ENEMY_ATTACK_A, ENEMY_ATTACK_B,
-	ENEMY_ATTACK_COMBO, ENEMY_ATTACK_LUNGE,
+	ENEMY_ATTACK_COMBO, ENEMY_ATTACK_LUNGE, ENEMY_SHOVE,
 ]
 
 const BOSS_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, DEATH, BOSS_OVERHEAD, BOSS_COMBO, BOSS_DASH, BOSS_LEAP,
 	BOSS_LONG_COMBO, BOSS_QUICK_SLASH, BOSS_PHASE_SHIFT, BOSS_POSTURE_BREAK,
+	BOSS_SHOVE,
 ]

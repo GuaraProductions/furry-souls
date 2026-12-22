@@ -15,7 +15,15 @@ extends Resource
 ## Posture damage for targets with a PostureComponent. Negative = use damage.
 @export_range(-1.0, 500.0, 1.0) var posture_damage: float = -1.0
 
+@export_group("On block")
+## Stamina that a block of this attack costs. Negative = use damage.
+@export_range(-1.0, 500.0, 1.0) var block_cost: float = -1.0
+
 @export_group("On hit")
+## True: the attacker hits with its body (a shove), not with the weapon. No blood.
+@export var uses_body: bool = false
+## Meters that the hit pushes the target away, blocked or not. 0 = no push.
+@export_range(0.0, 10.0, 0.1) var push_distance: float = 0.0
 ## True: this hit stops the attack of a basic enemy. False: the enemy flinches and goes on.
 ## The boss ignores it: only a posture break stops the boss.
 @export var interrupts: bool = false
@@ -60,6 +68,11 @@ extends Resource
 ## Posture damage of this attack: posture_damage, or damage when it is negative.
 func posture_amount() -> float:
 	return damage if posture_damage < 0.0 else posture_damage
+
+
+## Stamina cost of a block: block_cost, or damage when it is negative.
+func block_amount() -> float:
+	return damage if block_cost < 0.0 else block_cost
 
 
 ## True when the distance is between min_reach and reach (both included).

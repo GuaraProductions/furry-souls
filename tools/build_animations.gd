@@ -135,6 +135,10 @@ const MAPPING: Dictionary = {
 		"parts": [["ual2", "Sword_Dash"]],
 		"length": 1.6, "hit": true, "windup": 0.8, "swing_scale": 1.0,
 	},
+	# Shoulder charge against a player who stays glued.
+	AnimNames.ENEMY_SHOVE: {
+		"parts": [["ual2", "Shield_Dash"]], "length": 1.0, "hit": true, "windup": 0.5, "swing_scale": 1.0,
+	},
 	# Boss. IDLE, JOG and DEATH are shared with the clips above.
 	AnimNames.BOSS_OVERHEAD: {
 		"parts": [["ual2", "Sword_Heavy_Combo"]], "end": OVERHEAD_END,
@@ -146,6 +150,9 @@ const MAPPING: Dictionary = {
 	},
 	AnimNames.BOSS_DASH: {
 		"parts": [["ual2", "Sword_Dash"]], "length": 1.7, "hit": true, "windup": 0.8, "swing_scale": 1.0,
+	},
+	AnimNames.BOSS_SHOVE: {
+		"parts": [["ual2", "Shield_Dash"]], "length": 1.1, "hit": true, "windup": 0.55, "swing_scale": 1.0,
 	},
 	# Crouch, jump, land. The boss leaves the ground at takeoff and lands at aoe_on
 	# (the frames where the feet leave and touch the ground).

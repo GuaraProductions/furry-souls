@@ -31,6 +31,8 @@ var _dead: bool = false
 @onready var _health: HealthComponent = %Health
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _body_hitbox: Hitbox = %BodyHitbox
+@onready var _crowd: CrowdTimer = %CrowdTimer
 @onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _audio: ActorAudio = %ActorAudio
 @onready var _lock_on_point: Marker3D = %LockOnPoint
@@ -44,6 +46,7 @@ func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	# @onready vars are not set yet in _enter_tree, so use %Name here.
 	%Hitbox.attacker = self
+	%BodyHitbox.attacker = self
 	%Hurtbox.owner_body = self
 	# The root exports are the single source: the level sets them per enemy.
 	if stats != null:
@@ -79,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
+	_crowd.tick(distance_to_target(), delta)
 	_state_machine.physics_update(delta)
 	move_and_slide()
 #endregion
@@ -108,11 +112,13 @@ func get_model() -> CharacterModel:
 
 
 func activate_hitbox(attack: AttackData) -> void:
-	_hitbox.activate(attack)
+	var hitbox: Hitbox = _body_hitbox if attack != null and attack.uses_body else _hitbox
+	hitbox.activate(attack)
 
 
 func deactivate_hitbox() -> void:
 	_hitbox.deactivate()
+	_body_hitbox.deactivate()
 
 
 ## Flat distance to the target. INF when there is no target.
@@ -144,7 +150,10 @@ func can_engage_target() -> bool:
 
 ## A random attack that reaches `distance`. Null if none does.
 func choose_attack(distance: float) -> EnemyAttack:
-	return _attack_state.choose_attack(distance, _rng)
+	var attack: EnemyAttack = _attack_state.choose_attack(distance, _rng, _crowd.is_crowded())
+	if attack != null and attack.when_crowded:
+		_crowd.reset()
+	return attack
 
 
 ## The longest reach among the attacks (EnemyAttack children of the Attack state).
@@ -187,7 +196,7 @@ func kill() -> void:
 func die() -> void:
 	_dead = true
 	set_physics_process(false)
-	_hitbox.deactivate()
+	deactivate_hitbox()
 	_lock_on_point.remove_from_group(Groups.LOCKABLE)
 	collision_layer = 0
 	collision_mask = 0
@@ -244,5 +253,6 @@ func _on_area_state_reset_requested() -> void:
 	_hurtbox.monitorable = true
 	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
 		_lock_on_point.add_to_group(Groups.LOCKABLE)
+	_crowd.reset()
 	_state_machine.transition_to(EnemyBasicStates.IDLE)
 #endregion

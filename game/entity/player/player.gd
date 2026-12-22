@@ -46,6 +46,7 @@ var _launch_speed: float = 0.0
 @onready var lock_on: LockOnComponent = %LockOn
 @onready var combat_feel: CombatFeel = %CombatFeel
 @onready var _audio: ActorAudio = %ActorAudio
+@onready var _knockback: Knockback = %Knockback
 @onready var camera: ThirdPersonCamera = %Camera
 @onready var state_machine: StateMachine = %StateMachine
 #endregion
@@ -83,6 +84,7 @@ func _physics_process(delta: float) -> void:
 	stamina.tick(delta)
 	lock_on.update(global_position)
 	state_machine.physics_update(delta)
+	velocity += _knockback.tick(delta)
 	move_and_slide()
 
 
@@ -279,13 +281,14 @@ func _on_health_died() -> void:
 func _on_hurtbox_hit_blocked(attack: AttackData, _attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
-	stamina.spend(attack.damage)
+	stamina.spend(attack.block_amount())
 	state_machine.transition_to(PlayerStates.BLOCK_HIT if stamina.can_act() else PlayerStates.GUARD_BREAK)
 
 
 func _on_area_state_reset_requested() -> void:
 	state_machine.transition_to(PlayerStates.IDLE)
 	velocity = Vector3.ZERO
+	_knockback.stop()
 	land()
 	input_state.reset()
 	set_guard(false)

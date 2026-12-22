@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://d3gui7ssa02pr"]
 
+[ext_resource type="Script" uid="uid://dhpxshydvjjf" path="res://game/system/combat/crowd_timer.gd" id="ct_script"]
+[ext_resource type="Resource" uid="uid://cshoveenemy1a" path="res://game/data/enemy_basic/attack_shove.tres" id="ct_shove"]
 [ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
 [ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
 [ext_resource type="AudioStream" uid="uid://csndstepstn1a" path="res://game/data/audio/step_stone.tres" id="aa_0"]
@@ -28,6 +30,9 @@
 [ext_resource type="Script" uid="uid://oprxul2sbn5i" path="res://game/entity/enemy_basic/enemy_gap_closer_attack.gd" id="21_egap"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_combo.tres" id="22_atk_combo"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_lunge.tres" id="23_atk_lunge"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.9, 1.2, 1.1)
 
 [sub_resource type="Resource" id="Cue_event_footstep"]
 script = ExtResource("aa_cue")
@@ -90,9 +95,24 @@ script = ExtResource("5_hit")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.35)
 shape = SubResource("BoxShape3D_blade")
 
-[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+[node name="BodyHitbox" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("5_hit")
+
+[node name="Shape" type="CollisionShape3D" parent="BodyHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.75)
+shape = SubResource("BoxShape3D_body")
+
+[node name="CrowdTimer" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("ct_script")
+
+[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "body_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
 unique_name_in_owner = true
 weapon_hitbox = NodePath("../Hitbox")
+body_hitbox = NodePath("../BodyHitbox")
 hurtbox = NodePath("../Hurtbox")
 default_swing = ExtResource("cf_swing")
 
@@ -144,6 +164,13 @@ script = ExtResource("21_egap")
 data = ExtResource("23_atk_lunge")
 turn_time = 0.6
 stop_distance = 1.4
+
+[node name="Shove" type="Node" parent="StateMachine/Attack"]
+script = ExtResource("18_eattack")
+data = ExtResource("ct_shove")
+when_crowded = true
+blend_time = 0.3
+stop_distance = 0.9
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=407041406]
 script = ExtResource("10_recover")

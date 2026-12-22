@@ -64,17 +64,12 @@ func physics_update(delta: float) -> void:
 
 #region Public API
 ## A random attack of `phase` that reaches `distance`. Null if none does.
-## Reservoir sampling: one pass, no array allocation (Chase calls this each frame).
-func choose_attack(phase: int, distance: float, rng: RandomNumberGenerator) -> BossAttack:
-	var chosen: BossAttack = null
-	var count: int = 0
-	for attack: BossAttack in _attacks:
-		if not attack.is_available(phase, distance):
-			continue
-		count += 1
-		if rng.randi_range(1, count) == 1:
-			chosen = attack
-	return chosen
+## A `crowded` boss uses an answer to crowding, when one reaches the target.
+func choose_attack(
+	phase: int, distance: float, rng: RandomNumberGenerator, crowded: bool = false
+) -> BossAttack:
+	var answer: BossAttack = _pick(phase, distance, rng, true) if crowded else null
+	return answer if answer != null else _pick(phase, distance, rng, false)
 
 
 ## Node names of the BossAttack children (the ids `find_attack` accepts).
@@ -95,6 +90,19 @@ func find_attack(id: String) -> BossAttack:
 
 
 #region Helpers
+## Reservoir sampling: one pass, no array allocation (Chase calls this each frame).
+func _pick(phase: int, distance: float, rng: RandomNumberGenerator, when_crowded: bool) -> BossAttack:
+	var chosen: BossAttack = null
+	var count: int = 0
+	for attack: BossAttack in _attacks:
+		if attack.when_crowded != when_crowded or not attack.is_available(phase, distance):
+			continue
+		count += 1
+		if rng.randi_range(1, count) == 1:
+			chosen = attack
+	return chosen
+
+
 func _disconnect(sig: Signal, handler: Callable) -> void:
 	if sig.is_connected(handler):
 		sig.disconnect(handler)

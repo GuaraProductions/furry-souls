@@ -468,3 +468,11 @@ func test_boss_fights_again_after_the_area_reset() -> void:
 	_encounter.start()
 	_machine().physics_update(0.1)
 	assert_eq(_state(), BossStates.CHASE)
+
+
+func test_crowded_boss_chooses_the_shove_once() -> void:
+	_close_node.when_crowded = true
+	assert_null(_boss.choose_attack(2.0))
+	_boss.get_node("%CrowdTimer").tick(1.0, 60.0)
+	assert_eq(_boss.choose_attack(2.0), _close_node)
+	assert_null(_boss.choose_attack(2.0))

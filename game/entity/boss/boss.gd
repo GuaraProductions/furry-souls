@@ -41,6 +41,8 @@ var _gravity: float = GRAVITY
 @onready var _posture: PostureComponent = %Posture
 @onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _body_hitbox: Hitbox = %BodyHitbox
+@onready var _crowd: CrowdTimer = %CrowdTimer
 @onready var _combat_feel: CombatFeel = %CombatFeel
 @onready var _audio: ActorAudio = %ActorAudio
 @onready var _aoe_hitbox: Hitbox = %AoeHitbox
@@ -55,6 +57,7 @@ func _enter_tree() -> void:
 	# Children run _ready before this node, so wire the owner refs here.
 	# @onready vars are not set yet in _enter_tree, so use %Name here.
 	%Hitbox.attacker = self
+	%BodyHitbox.attacker = self
 	%AoeHitbox.attacker = self
 	%Hurtbox.owner_body = self
 	if stats != null:
@@ -102,6 +105,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	_crowd.tick(distance_to_target(), delta)
 	_state_machine.physics_update(delta)
 	_posture.tick(delta)
 	move_and_slide()
@@ -112,7 +116,10 @@ func _physics_process(delta: float) -> void:
 ## A random attack of the current phase that reaches `distance`. Null if none does.
 ## The attacks are the BossAttack children of the Attack state.
 func choose_attack(distance: float) -> BossAttack:
-	return _attack_state.choose_attack(phase, distance, _rng)
+	var attack: BossAttack = _attack_state.choose_attack(phase, distance, _rng, _crowd.is_crowded())
+	if attack != null and attack.when_crowded:
+		_crowd.reset()
+	return attack
 
 
 ## Ids of the boss attacks (debug: dev console `boss attack <id>`).
@@ -182,11 +189,13 @@ func model_event_time(anim: StringName, method: StringName) -> float:
 
 
 func activate_hitbox(attack: AttackData) -> void:
-	_hitbox.activate(attack)
+	var hitbox: Hitbox = _body_hitbox if attack != null and attack.uses_body else _hitbox
+	hitbox.activate(attack)
 
 
 func deactivate_hitbox() -> void:
 	_hitbox.deactivate()
+	_body_hitbox.deactivate()
 
 
 func activate_aoe(attack: AttackData) -> void:
@@ -200,7 +209,7 @@ func deactivate_aoe() -> void:
 
 
 func deactivate_hitboxes() -> void:
-	_hitbox.deactivate()
+	deactivate_hitbox()
 	_aoe_hitbox.deactivate()
 
 
@@ -331,6 +340,7 @@ func _on_area_state_reset_requested() -> void:
 	if not _lock_on_point.is_in_group(Groups.LOCKABLE):
 		_lock_on_point.add_to_group(Groups.LOCKABLE)
 	_posture.reset()
+	_crowd.reset()
 	_state_machine.transition_to(BossStates.IDLE)
 	if encounter != null:
 		encounter.reset()

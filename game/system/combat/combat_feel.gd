@@ -19,6 +19,8 @@ signal shake_requested(amount: float)
 @export var weapon_hitbox: Hitbox
 ## Optional: the hitbox of landings and stomps.
 @export var area_hitbox: Hitbox
+## Optional: the hitbox of shoves.
+@export var body_hitbox: Hitbox
 @export var hurtbox: Hurtbox
 
 @export_group("Hit stop")
@@ -65,9 +67,10 @@ func _ready() -> void:
 		return
 	weapon_hitbox.activated.connect(_on_weapon_hitbox_activated)
 	weapon_hitbox.hit_landed.connect(_on_hitbox_hit_landed)
-	if area_hitbox != null:
-		area_hitbox.activated.connect(_on_area_hitbox_activated)
-		area_hitbox.hit_landed.connect(_on_hitbox_hit_landed)
+	for extra: Hitbox in [area_hitbox, body_hitbox]:
+		if extra != null:
+			extra.activated.connect(_on_extra_hitbox_activated)
+			extra.hit_landed.connect(_on_hitbox_hit_landed)
 	hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	hurtbox.hit_blocked.connect(_on_hurtbox_hit_blocked)
 
@@ -115,7 +118,7 @@ func _on_weapon_hitbox_activated(attack: AttackData) -> void:
 	_play(_swing_player, attack.swing_sound if attack.swing_sound != null else default_swing)
 
 
-func _on_area_hitbox_activated(attack: AttackData) -> void:
+func _on_extra_hitbox_activated(attack: AttackData) -> void:
 	_play(_swing_player, attack.swing_sound)
 
 
@@ -127,7 +130,8 @@ func _on_hitbox_hit_landed(attack: AttackData, _blocked: bool) -> void:
 
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	_play(_impact_player, hurt_sound)
-	_blood.burst(hurtbox.contact_point, hurtbox.contact_direction, attack.damage / full_blood_damage)
+	if not attack.uses_body:
+		_blood.burst(hurtbox.contact_point, hurtbox.contact_direction, attack.damage / full_blood_damage)
 	hurt.emit()
 	freeze(attack.hit_stop)
 	# An attack with a shake radius already shakes the view when it hits the ground.

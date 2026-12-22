@@ -60,17 +60,10 @@ func physics_update(delta: float) -> void:
 
 #region Public API
 ## Random attack among the ones that reach `distance`. Null if none reach it.
-## Reservoir sampling: one pass, no array allocation.
-func choose_attack(distance: float, rng: RandomNumberGenerator) -> EnemyAttack:
-	var chosen: EnemyAttack = null
-	var count: int = 0
-	for attack: EnemyAttack in _attacks:
-		if not attack.is_available(distance):
-			continue
-		count += 1
-		if rng.randi_range(1, count) == 1:
-			chosen = attack
-	return chosen
+## A `crowded` enemy uses an answer to crowding, when one reaches the target.
+func choose_attack(distance: float, rng: RandomNumberGenerator, crowded: bool = false) -> EnemyAttack:
+	var answer: EnemyAttack = _pick(distance, rng, true) if crowded else null
+	return answer if answer != null else _pick(distance, rng, false)
 
 
 ## The longest reach among the attacks.
@@ -83,6 +76,19 @@ func max_reach() -> float:
 
 
 #region Helpers
+## Reservoir sampling: one pass, no array allocation.
+func _pick(distance: float, rng: RandomNumberGenerator, when_crowded: bool) -> EnemyAttack:
+	var chosen: EnemyAttack = null
+	var count: int = 0
+	for attack: EnemyAttack in _attacks:
+		if attack.when_crowded != when_crowded or not attack.is_available(distance):
+			continue
+		count += 1
+		if rng.randi_range(1, count) == 1:
+			chosen = attack
+	return chosen
+
+
 func _disconnect(sig: Signal, handler: Callable) -> void:
 	if sig.is_connected(handler):
 		sig.disconnect(handler)
