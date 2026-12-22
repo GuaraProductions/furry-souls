@@ -147,6 +147,12 @@ func get_target() -> Node3D:
 	return target
 
 
+## False when there is no target or the player is dead.
+func has_living_target() -> bool:
+	var t: Node3D = get_target()
+	return t != null and not (t is Player and (t as Player).is_dead())
+
+
 func get_events() -> AnimationEvents:
 	return _model.get_events()
 

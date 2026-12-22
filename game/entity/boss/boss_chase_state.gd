@@ -11,10 +11,10 @@ func enter(_msg: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
-	var target: Node3D = boss.get_target()
-	if target == null:
+	if not boss.has_living_target():
+		request(BossStates.IDLE)
 		return
-	boss.turn_toward(target.global_position, delta)
+	boss.turn_toward(boss.get_target().global_position, delta)
 	var attack: BossAttack = boss.choose_attack(boss.distance_to_target())
 	if attack != null:
 		request(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})

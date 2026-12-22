@@ -441,3 +441,21 @@ func test_dodged_hit_does_not_freeze() -> void:
 	_player.hurtbox.invulnerable = true
 	_hit()
 	assert_false(_player.combat_feel.is_frozen())
+
+
+func test_dead_body_does_not_react_to_hits() -> void:
+	watch_signals(_player.combat_feel)
+	_hit(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)
+	assert_signal_emit_count(_player.combat_feel, "hurt", 1, "The lethal hit still shows.")
+	assert_signal_emit_count(_player.combat_feel, "shake_requested", 1)
+	_hit()
+	assert_signal_emit_count(_player.combat_feel, "hurt", 1)
+	assert_signal_emit_count(_player.combat_feel, "shake_requested", 1)
+
+
+func test_player_takes_hits_again_after_the_area_reset() -> void:
+	_player.kill()
+	_area.request_reset()
+	_hit(10.0)
+	assert_eq(_stats.health, _stats.max_health - 10.0)

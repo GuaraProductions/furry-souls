@@ -211,6 +211,10 @@ func set_guard(active: bool) -> void:
 	stamina.regen_multiplier = GUARD_REGEN_MULTIPLIER if active else 1.0
 
 
+func is_dead() -> bool:
+	return _current_is(PlayerStates.DEAD)
+
+
 func has_lock() -> bool:
 	return is_instance_valid(lock_target)
 #endregion

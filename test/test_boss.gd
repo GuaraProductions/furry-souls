@@ -432,3 +432,39 @@ func test_standing_states_stop_the_chase_speed() -> void:
 		_boss.move_forward(3.0, 0.1)
 		_machine().transition_to(state, {BossAttackState.MSG_ATTACK: _close_node})
 		assert_eq(Vector2(_boss.velocity.x, _boss.velocity.z).length(), 0.0, String(state))
+
+
+func _player_target(at: Vector3) -> Player:
+	var player: Player = (load("uid://bxgqkkryaqyqx") as PackedScene).instantiate() as Player
+	player.stats = CharacterStats.new()
+	player.area_state = _area
+	for path: String in ["%Stamina", "%Health"]:
+		var component: Node = player.get_node(path)
+		component.stats = player.stats
+		component.area_state = _area
+	add_child_autofree(player)
+	player.global_position = at
+	_boss.target = player
+	return player
+
+
+func test_boss_stands_still_when_the_player_is_dead() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_encounter.start()
+	_machine().transition_to(BossStates.CHASE)
+	_boss.move_forward(3.0, 0.1)
+	player.kill()
+	_machine().physics_update(0.1)
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.IDLE)
+	assert_eq(_boss.velocity, Vector3.ZERO)
+
+
+func test_boss_fights_again_after_the_area_reset() -> void:
+	var player: Player = _player_target(Vector3(2.0, 0.0, 0.0))
+	_encounter.start()
+	player.kill()
+	_area.request_reset()
+	_encounter.start()
+	_machine().physics_update(0.1)
+	assert_eq(_state(), BossStates.CHASE)

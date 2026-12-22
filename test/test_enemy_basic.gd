@@ -360,3 +360,41 @@ func test_hit_reaction_lasts_as_long_as_the_stagger() -> void:
 	_attack.stagger_time = 0.8
 	_hit()
 	assert_almost_eq(_enemy.get_model().time_left(), 0.8, 0.02)
+
+
+func _player_target(at: Vector3) -> Player:
+	var player: Player = (load("uid://bxgqkkryaqyqx") as PackedScene).instantiate() as Player
+	player.stats = CharacterStats.new()
+	player.area_state = _area
+	for path: String in ["%Stamina", "%Health"]:
+		var component: Node = player.get_node(path)
+		component.stats = player.stats
+		component.area_state = _area
+	add_child_autofree(player)
+	player.global_position = at
+	_enemy.target = player
+	return player
+
+
+func test_dead_player_ends_the_fight_after_the_current_attack() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	_machine().transition_to(EnemyBasicStates.ATTACK)
+	player.kill()
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.ATTACK)
+	_machine().transition_to(EnemyBasicStates.CHASE)
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.RETURN)
+	_tick()
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+
+
+func test_enemy_fights_again_after_the_area_reset() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	player.kill()
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.IDLE)
+	_area.request_reset()
+	_tick()
+	assert_eq(_state(), EnemyBasicStates.CHASE)

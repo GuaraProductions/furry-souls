@@ -1,6 +1,6 @@
 class_name EnemyReturnState
 extends EnemyState
-## The target left the influence area. Walk back home, then go Idle.
+## The target died or left the influence area. Walk back home, then go Idle.
 
 ## Flat distance to home at which the walk ends.
 @export_range(0.05, 2.0, 0.05) var arrive_distance: float = 0.3

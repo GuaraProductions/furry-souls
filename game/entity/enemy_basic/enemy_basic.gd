@@ -129,9 +129,11 @@ func distance_to_home() -> float:
 	return _flat_distance(home_position(), global_position)
 
 
-## True when the target is inside the influence area (flat distance to home).
+## True when the target is alive and inside the influence area (flat distance to home).
 func is_target_in_influence() -> bool:
 	var t: Node3D = get_target()
+	if t is Player and (t as Player).is_dead():
+		return false
 	return t != null and _flat_distance(t.global_position, home_position()) <= influence_radius
 
 
