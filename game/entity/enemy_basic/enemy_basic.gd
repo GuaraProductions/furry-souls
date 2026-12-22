@@ -66,6 +66,7 @@ func _ready() -> void:
 		_hitbox.transform = local
 	_hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	_combat_feel.freeze_changed.connect(_model.set_frozen)
+	_combat_feel.hurt.connect(_model.flash)
 	_health.died.connect(_on_health_died)
 	if area_state != null:
 		area_state.reset_requested.connect(_on_area_state_reset_requested)

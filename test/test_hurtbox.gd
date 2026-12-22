@@ -67,3 +67,20 @@ func test_front_follows_rotation() -> void:
 
 func test_is_in_front_ignores_height() -> void:
 	assert_true(_hurtbox.is_in_front(Vector3(0, 5, -2)))
+
+
+func test_contact_is_on_the_attacker_side_at_the_blade_height() -> void:
+	_hurtbox.contact_radius = 0.5
+	_hurtbox.contact_heights = Vector2(0.5, 1.5)
+	_attacker.global_position = _hurtbox.global_position + Vector3(0.0, 0.0, -2.0)
+	_hurtbox.receive_hit(_attack, _attacker, _hurtbox.global_position.y + 1.0)
+	assert_almost_eq(_hurtbox.contact_point, _hurtbox.global_position + Vector3(0.0, 1.0, -0.5), Vector3.ONE * 0.001)
+	_hurtbox.receive_hit(_attack, _attacker, _hurtbox.global_position.y + 9.0)
+	assert_almost_eq(_hurtbox.contact_point.y, _hurtbox.global_position.y + 1.5, 0.001)
+
+
+func test_contact_direction_follows_the_blade() -> void:
+	_attacker.global_position = _hurtbox.global_position + Vector3(0.0, 0.0, -2.0)
+	_hurtbox.receive_hit(_attack, _attacker, 1.0, Vector3(0.2, 0.0, 0.0))
+	assert_gt(_hurtbox.contact_direction.x, 0.1)
+	assert_gt(_hurtbox.contact_direction.z, 0.1)

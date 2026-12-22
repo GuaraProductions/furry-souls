@@ -13,7 +13,17 @@ const DEFAULT_BLEND: float = 0.1
 const SETTLE_BLEND: float = 0.25
 #endregion
 
+#region Exports
+@export_group("Hurt flash")
+@export var flash_color: Color = Color(0.8, 0.02, 0.02, 0.28)
+@export_range(0.0, 1.0, 0.01) var flash_time: float = 0.18
+#endregion
+
 #region State
+var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
+var _flash_tween: Tween
+var _body_meshes: Array[MeshInstance3D] = []
+
 @onready var _animation_player: AnimationPlayer = %AnimationPlayer
 @onready var _animation_events: AnimationEvents = %AnimationEvents
 # Optional: not every model has these sockets.
@@ -25,6 +35,11 @@ const SETTLE_BLEND: float = 0.25
 #region Lifecycle
 func _ready() -> void:
 	_animation_player.animation_finished.connect(_on_animation_player_animation_finished)
+	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mesh.skin != null: # The body, not the weapon or the shield.
+			_body_meshes.append(mesh)
 #endregion
 
 
@@ -45,6 +60,17 @@ func play(anim: StringName, blend: float = DEFAULT_BLEND) -> void:
 ## Holds the pose (true) or goes on (false). Used for the hit-stop.
 func set_frozen(frozen: bool) -> void:
 	_animation_player.speed_scale = 0.0 if frozen else 1.0
+
+
+## Colors the body with `flash_color`, then fades it out in `flash_time`.
+func flash() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
+	_flash_material.albedo_color = flash_color
+	_set_overlay(_flash_material)
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_flash_material, ^"albedo_color:a", 0.0, flash_time)
+	_flash_tween.tween_callback(_set_overlay.bind(null))
 
 
 ## Length in seconds of an animation. Returns 0.0 when it does not exist.
@@ -106,6 +132,11 @@ func get_shield_socket() -> BoneAttachment3D:
 
 
 #region Helpers
+func _set_overlay(material: Material) -> void:
+	for mesh: MeshInstance3D in _body_meshes:
+		mesh.material_overlay = material
+
+
 ## Time in seconds of the first (or `last`) `method` event in `anim`. -1.0 when there is none.
 func _find_event(anim: StringName, method: StringName, last: bool) -> float:
 	if not _animation_player.has_animation(anim):

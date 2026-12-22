@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://chitblood1aa"]
+
+[ext_resource type="Script" uid="uid://4137xwhpk2u3" path="res://game/system/combat/hit_burst.gd" id="1_burst"]
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="ShrinkTexture"]
+curve = SubResource("Shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="Process"]
+direction = Vector3(0, 0.25, -1)
+spread = 28.0
+initial_velocity_min = 1.5
+initial_velocity_max = 5.0
+gravity = Vector3(0, -9.8, 0)
+scale_min = 0.5
+scale_max = 1.6
+scale_curve = SubResource("ShrinkTexture")
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+albedo_color = Color(0.36, 0.01, 0.01, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="Mesh"]
+material = SubResource("Material")
+radius = 0.011
+height = 0.06
+radial_segments = 6
+rings = 3
+
+[node name="HitBlood" type="Node3D"]
+script = ExtResource("1_burst")
+
+[node name="Emitter1" type="GPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 56
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+transform_align = 2
+process_material = SubResource("Process")
+draw_pass_1 = SubResource("Mesh")
+
+[node name="Emitter2" type="GPUParticles3D" parent="."]
+top_level = true
+cast_shadow = 0
+emitting = false
+amount = 56
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+transform_align = 2
+process_material = SubResource("Process")
+draw_pass_1 = SubResource("Mesh")

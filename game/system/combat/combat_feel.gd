@@ -1,6 +1,7 @@
 class_name CombatFeel
 extends Node3D
-## The moment of contact for one fighter: swing sound, short freeze (hit-stop) and impact sound.
+## The moment of contact for one fighter: swing sound, short freeze (hit-stop), impact sound,
+## blood or sparks.
 ## Put one under each fighter. The attack data gives the freeze time and the swing sound,
 ## so each new attack or weapon gets the same treatment.
 ## The owner skips its physics while `is_frozen()` and pauses its model on `freeze_changed`.
@@ -8,6 +9,8 @@ extends Node3D
 #region Constants & Signals
 ## The fighter must stop (true) or go on (false).
 signal freeze_changed(frozen: bool)
+## The fighter took damage from a hit: the owner flashes its model.
+signal hurt
 ## This fighter gave or took a hit that shakes the view. Only the player has a camera to shake.
 signal shake_requested(amount: float)
 #endregion
@@ -35,6 +38,10 @@ signal shake_requested(amount: float)
 ## Played on the fighter that takes the hit.
 @export var hurt_sound: AudioStream
 @export var block_sound: AudioStream
+
+@export_group("Effects")
+## Damage that gives a full blood burst. A smaller hit gives less blood.
+@export_range(1.0, 200.0, 1.0) var full_blood_damage: float = 30.0
 #endregion
 
 #region State
@@ -45,6 +52,8 @@ var _freeze_left: float = 0.0
 
 @onready var _swing_player: AudioStreamPlayer3D = %Swing
 @onready var _impact_player: AudioStreamPlayer3D = %Impact
+@onready var _blood: HitBurst = %Blood
+@onready var _sparks: HitBurst = %Sparks
 #endregion
 
 
@@ -117,6 +126,8 @@ func _on_hitbox_hit_landed(attack: AttackData, _blocked: bool) -> void:
 
 func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 	_play(_impact_player, hurt_sound)
+	_blood.burst(hurtbox.contact_point, hurtbox.contact_direction, attack.damage / full_blood_damage)
+	hurt.emit()
 	freeze(attack.hit_stop)
 	# An attack with a shake radius already shakes the view when it hits the ground.
 	if stats != null and attack.shake_radius <= 0.0:
@@ -125,5 +136,7 @@ func _on_hurtbox_hit_received(attack: AttackData, _attacker: Node3D) -> void:
 
 func _on_hurtbox_hit_blocked(attack: AttackData, _attacker: Node3D) -> void:
 	_play(_impact_player, block_sound)
+	# Sparks fly back from the shield, toward the attacker.
+	_sparks.burst(hurtbox.contact_point, -hurtbox.contact_direction)
 	freeze(attack.hit_stop)
 #endregion

@@ -91,3 +91,46 @@ func test_landed_strike_freezes_the_attacker_and_shakes() -> void:
 	_weapon.try_hit(other)
 	assert_true(_feel.is_frozen())
 	assert_signal_emitted_with_parameters(_feel, "shake_requested", [0.3])
+
+
+func _bursting(burst: String) -> int:
+	var count: int = 0
+	for emitter: GPUParticles3D in _feel.get_node(burst).get_children():
+		count += int(emitter.emitting)
+	return count
+
+
+func _attacker_in_front() -> Node3D:
+	var attacker: Node3D = Node3D.new()
+	add_child_autofree(attacker)
+	attacker.global_position = Vector3(0.0, 0.0, -2.0)
+	return attacker
+
+
+func test_received_hit_gives_blood_and_no_sparks() -> void:
+	_hurtbox.receive_hit(_attack, _attacker_in_front())
+	assert_eq(_bursting("%Blood"), 1)
+	assert_eq(_bursting("%Sparks"), 0)
+	assert_signal_emit_count(_feel, "hurt", 1)
+
+
+func test_blocked_hit_gives_sparks_and_no_blood() -> void:
+	_hurtbox.blocking = true
+	_hurtbox.receive_hit(_attack, _attacker_in_front())
+	assert_eq(_bursting("%Sparks"), 1)
+	assert_eq(_bursting("%Blood"), 0)
+	assert_signal_not_emitted(_feel, "hurt")
+
+
+func test_dodged_hit_gives_no_effect() -> void:
+	_hurtbox.invulnerable = true
+	_hurtbox.receive_hit(_attack, _attacker_in_front())
+	assert_eq(_bursting("%Blood") + _bursting("%Sparks"), 0)
+	assert_signal_not_emitted(_feel, "hurt")
+
+
+func test_second_hit_keeps_the_first_burst() -> void:
+	var attacker: Node3D = _attacker_in_front()
+	_hurtbox.receive_hit(_attack, attacker)
+	_hurtbox.receive_hit(_attack, attacker)
+	assert_eq(_bursting("%Blood"), 2)

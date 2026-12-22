@@ -62,6 +62,7 @@ func _ready() -> void:
 	hurtbox.hit_received.connect(_on_hurtbox_hit_received)
 	hurtbox.hit_blocked.connect(_on_hurtbox_hit_blocked)
 	combat_feel.freeze_changed.connect(model.set_frozen)
+	combat_feel.hurt.connect(model.flash)
 	combat_feel.shake_requested.connect(camera.shake)
 	combat_feel.stats = stats
 	health.died.connect(_on_health_died)
