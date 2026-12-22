@@ -45,27 +45,3 @@ func test_enemy_attack_stands_in_the_windup_and_steps_with_the_swing() -> void:
 	assert_call_count(enemy, "move_forward", 1)
 	enemy.free()
 	model.free()
-
-
-func test_enemy_gap_closer_turns_during_turn_time_then_advances() -> void:
-	var enemy: EnemyBasic = double(EnemyBasic).new()
-	var target: Node3D = Node3D.new()
-	add_child_autofree(target)
-	var model: CharacterModel = double(CharacterModel).new()
-	stub(model, "swing_window").to_return(Vector2(0.5, 0.7))
-	stub(enemy, "get_model").to_return(model)
-	stub(enemy, "get_target").to_return(target)
-	stub(enemy, "distance_to_target").to_return(3.5)
-	var gap: EnemyGapCloserAttack = EnemyGapCloserAttack.new()
-	gap.data = _make_data(AnimNames.ENEMY_ATTACK_LUNGE, 4.5, 2.2)
-	gap.turn_time = 0.4
-	gap.stop_distance = 1.4
-	add_child_autofree(gap)
-	gap.begin(enemy)
-	gap.physics_update(enemy, 0.2)
-	assert_called(enemy, "turn_toward")
-	assert_not_called(enemy, "move_forward")
-	gap.physics_update(enemy, 0.3)
-	assert_called(enemy, "move_forward")
-	enemy.free()
-	model.free()

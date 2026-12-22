@@ -268,15 +268,15 @@ func _on_hurtbox_hit_received(attack: AttackData, attacker: Node3D) -> void:
 	if _current_is(PlayerStates.DEAD):
 		return
 	health.take_damage(attack.damage) # A lethal hit goes to Dead through health.died.
-	if _current_is(PlayerStates.DEAD):
+	if _current_is(PlayerStates.DEAD) or _current_is(PlayerStates.GRABBED):
 		return
 	var launcher: Node3D = attacker if _current_is(PlayerStates.GUARD_BREAK) else null
-	var next: StringName = PlayerStates.KNOCKDOWN if attack.knockdown or launcher != null else PlayerStates.HIT
-	state_machine.transition_to(next, {PlayerStates.KEY_ATTACK: attack, PlayerStates.KEY_LAUNCHER: launcher})
+	state_machine.transition_to(PlayerStates.after_hit(attack, launcher != null), {PlayerStates.KEY_ATTACK: attack,
+			PlayerStates.KEY_LAUNCHER: launcher, PlayerStates.KEY_ATTACKER: attacker})
 
 
 func _on_health_died() -> void:
-	state_machine.transition_to(PlayerStates.DEAD)
+	state_machine.transition_to(PlayerStates.DEAD, {PlayerStates.KEY_ON_GROUND: _current_is(PlayerStates.GRABBED)})
 
 
 func _on_hurtbox_hit_blocked(attack: AttackData, _attacker: Node3D) -> void:

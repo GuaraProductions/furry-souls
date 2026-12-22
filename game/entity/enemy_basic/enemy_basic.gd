@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
-	var down: bool = PlayerStates.is_in(get_target(), PlayerStates.KNOCKDOWN)
+	var down: bool = PlayerStates.is_down(get_target())
 	_crowd.tick(INF if down else distance_to_target(), delta)
 	_punisher.tick(get_target(), delta)
 	if _punisher.is_open():

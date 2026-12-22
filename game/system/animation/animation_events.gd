@@ -37,6 +37,8 @@ const METHOD_AOE_OFF: StringName = &"aoe_off"
 const METHOD_TAKEOFF: StringName = &"takeoff"
 const METHOD_FOOTSTEP: StringName = &"footstep"
 const METHOD_BODY_FALL: StringName = &"body_fall"
+const METHOD_WARNING: StringName = &"warning"
+const METHOD_WHOOSH: StringName = &"whoosh"
 #endregion
 
 
@@ -99,4 +101,14 @@ func footstep() -> void:
 ## The body hits the ground.
 func body_fall() -> void:
 	fired.emit(METHOD_BODY_FALL)
+
+
+## An attack with its own warning sound starts.
+func warning() -> void:
+	fired.emit(METHOD_WARNING)
+
+
+## A heavy move through the air without a hitbox (a throw).
+func whoosh() -> void:
+	fired.emit(METHOD_WHOOSH)
 #endregion

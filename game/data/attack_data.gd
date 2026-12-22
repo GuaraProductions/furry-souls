@@ -29,6 +29,8 @@ extends Resource
 @export var interrupts: bool = false
 ## True: a hit that is not blocked throws the target to the ground (no stagger).
 @export var knockdown: bool = false
+## True: a hand that catches the player. A shield does not stop it.
+@export var grabs: bool = false
 ## Seconds that both fighters freeze at contact, blocked or not. 0 = no freeze.
 @export_range(0.0, 0.3, 0.01) var hit_stop: float = 0.05
 ## Camera shake strength. 0 = no shake, 1 = maximum. With shake_radius 0, the camera

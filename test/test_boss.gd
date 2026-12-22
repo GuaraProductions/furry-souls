@@ -500,3 +500,40 @@ func test_waits_for_a_player_on_the_ground_to_stand_up() -> void:
 	player.state_machine.transition_to(PlayerStates.IDLE)
 	_machine().physics_update(0.1)
 	assert_eq(_state(), BossStates.ATTACK)
+
+
+func test_crowded_boss_alternates_its_answers() -> void:
+	var other: BossAttack = _boss.get_node("StateMachine/Attack").get_child(2) as BossAttack
+	for answer: BossAttack in [_close_node, other]:
+		answer.when_crowded = true
+		answer.phases = BossAttack.PHASE_1
+	var last: BossAttack = null
+	for i: int in 6:
+		_boss.get_node("%CrowdTimer").tick(1.0, 60.0)
+		var answer: BossAttack = _boss.choose_attack(2.0)
+		assert_not_null(answer)
+		assert_ne(answer, last)
+		last = answer
+
+
+func _begin_grab() -> BossGrabAttack:
+	var grab: BossGrabAttack = BossGrabAttack.new()
+	grab.data = _make_attack(AnimNames.BOSS_GRAB, 3.0, 0.0)
+	grab.slam = _make_attack(&"", 0.0, 0.0)
+	_boss.get_node("StateMachine/Attack").add_child(grab)
+	_machine().transition_to(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: grab})
+	return grab
+
+
+func test_grab_throws_only_a_caught_player() -> void:
+	var player: Player = _player_target(Vector3(1.5, 0.0, 0.0))
+	_begin_grab()
+	_machine().physics_update(0.1)
+	var animations: AnimationPlayer = _boss.get_node("%Model/%AnimationPlayer")
+	assert_eq(animations.assigned_animation, AnimNames.BOSS_GRAB)
+	player.state_machine.transition_to(PlayerStates.GRABBED, {PlayerStates.KEY_ATTACKER: _boss})
+	_machine().physics_update(0.1)
+	assert_eq(animations.assigned_animation, AnimNames.BOSS_GRAB_THROW)
+	_boss.get_events().aoe_on()
+	assert_false(player.hurtbox.invulnerable, "The slam must reach the player.")
+	assert_true((_boss.get_node("%AoeHitbox") as Hitbox).is_active())

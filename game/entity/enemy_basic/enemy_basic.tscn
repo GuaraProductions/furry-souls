@@ -28,9 +28,7 @@
 [ext_resource type="Script" uid="uid://bcd4rkwdxfo2k" path="res://game/entity/enemy_basic/enemy_attack.gd" id="18_eattack"]
 [ext_resource type="Resource" uid="uid://bxuhehrnakidt" path="res://game/data/enemy_basic/attack_a.tres" id="19_atk_a"]
 [ext_resource type="Resource" uid="uid://gbmvh8wffa5h" path="res://game/data/enemy_basic/attack_b.tres" id="20_atk_b"]
-[ext_resource type="Script" uid="uid://oprxul2sbn5i" path="res://game/entity/enemy_basic/enemy_gap_closer_attack.gd" id="21_egap"]
 [ext_resource type="Resource" path="res://game/data/enemy_basic/attack_combo.tres" id="22_atk_combo"]
-[ext_resource type="Resource" path="res://game/data/enemy_basic/attack_lunge.tres" id="23_atk_lunge"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(0.9, 1.2, 1.1)
@@ -165,14 +163,6 @@ data = ExtResource("20_atk_b")
 [node name="Combo" type="Node" parent="StateMachine/Attack" unique_id=1597769906]
 script = ExtResource("18_eattack")
 data = ExtResource("22_atk_combo")
-punishes_guard_break = true
-blend_time = 0.2
-
-[node name="Lunge" type="Node" parent="StateMachine/Attack" unique_id=1553937260]
-script = ExtResource("21_egap")
-data = ExtResource("23_atk_lunge")
-turn_time = 0.6
-stop_distance = 1.4
 punishes_guard_break = true
 blend_time = 0.2
 

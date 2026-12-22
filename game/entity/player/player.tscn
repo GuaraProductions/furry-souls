@@ -47,6 +47,8 @@
 [ext_resource type="Resource" uid="uid://ckdka60dn0ytw" path="res://game/data/player/sprint_heavy.tres" id="46_sprint_heavy"]
 [ext_resource type="Script" uid="uid://d0m7q672vg4ub" path="res://game/entity/player/player_leap_attack.gd" id="47_player_leap"]
 
+[ext_resource type="Script" uid="uid://bplg1yi7yacbm" path="res://game/entity/player/states/grabbed_state.gd" id="gr_state"]
+
 [sub_resource type="Resource" id="Cue_state_Roll"]
 script = ExtResource("aa_cue")
 stream = ExtResource("aa_0")
@@ -261,6 +263,9 @@ script = ExtResource("30_hit")
 
 [node name="Knockdown" type="Node" parent="StateMachine" unique_id=897166034]
 script = ExtResource("33_knockdown")
+
+[node name="Grabbed" type="Node" parent="StateMachine"]
+script = ExtResource("gr_state")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=120000704]
 script = ExtResource("31_dead")

@@ -2,7 +2,8 @@ extends SceneTree
 ## Builds the model animations (.res) and the two model scenes (.tscn).
 ## Run: & $env:GODOT4_BIN --headless --path . -s res://tools/build_animations.gd
 ## Run `--headless --import` once before the first run (the scene text reads
-## the UIDs of the glTF files and of the scripts). Re-running gives the same
+## the UIDs of the glTF files and of the scripts). Run tools/build_grab.gd first: it builds
+## the clips of the boss grab. Re-running gives the same
 ## result: existing UIDs are kept.
 ##
 ## Pipeline for each animation in MAPPING:
@@ -118,6 +119,7 @@ const MAPPING: Dictionary = {
 	AnimNames.LAUNCHED: {
 		"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.5, "fall": true, "air": 0.5,
 	},
+	AnimNames.STAND_UP: {"parts": [["ual2", "LayToIdle"]], "length": 1.3},
 	# DEATH also gets action_end (the package brief asks for it on every one-shot).
 	AnimNames.DEATH: {"parts": [["ual", "Death01"]], "fall": true},
 	AnimNames.ENEMY_ATTACK_A: {
@@ -135,10 +137,6 @@ const MAPPING: Dictionary = {
 			["ual2", "Sword_Regular_B_Rec"],
 		],
 		"length": 1.9, "hit": true, "hits": 2, "windup": 0.55, "swing_scale": 1.0,
-	},
-	AnimNames.ENEMY_ATTACK_LUNGE: {
-		"parts": [["ual2", "Sword_Dash"]],
-		"length": 1.6, "hit": true, "windup": 0.8, "swing_scale": 1.0,
 	},
 	# Shoulder charge against a player who stays glued.
 	AnimNames.ENEMY_SHOVE: {

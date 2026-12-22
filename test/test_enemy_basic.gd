@@ -89,15 +89,6 @@ func test_choose_attack_close_picks_all_close_attacks() -> void:
 	assert_eq(seen.size(), 3)
 
 
-func test_choose_attack_lunge_range_picks_only_lunge() -> void:
-	var rng := RandomNumberGenerator.new()
-	for i: int in 20:
-		var chosen: EnemyAttack = _attack_state().choose_attack(3.5, rng)
-		assert_not_null(chosen)
-		assert_eq(chosen.data.animation, AnimNames.ENEMY_ATTACK_LUNGE)
-		assert_true(chosen is EnemyGapCloserAttack)
-
-
 func test_choose_attack_far_is_null() -> void:
 	var rng := RandomNumberGenerator.new()
 	assert_null(_attack_state().choose_attack(5.0, rng))
@@ -409,7 +400,7 @@ func test_crowded_enemy_chooses_the_shove_once() -> void:
 
 func test_crowded_enemy_uses_other_attacks_out_of_shove_range() -> void:
 	_enemy.get_node("%CrowdTimer").tick(1.0, 60.0)
-	assert_false(_enemy.choose_attack(3.5).when_crowded)
+	assert_false(_enemy.choose_attack(2.2).when_crowded)
 
 
 func _break_guard(player: Player) -> void:
@@ -426,7 +417,7 @@ func test_broken_guard_in_reach_is_punished_at_once() -> void:
 
 
 func test_broken_guard_out_of_reach_is_not_punished() -> void:
-	_break_guard(_player_target(Vector3(6.0, 0.0, 0.0)))
+	_break_guard(_player_target(Vector3(4.0, 0.0, 0.0)))
 	_machine().transition_to(EnemyBasicStates.RECOVER)
 	_enemy._physics_process(0.3)
 	assert_eq(_state(), EnemyBasicStates.RECOVER)

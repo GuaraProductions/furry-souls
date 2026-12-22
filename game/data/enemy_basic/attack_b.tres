@@ -7,6 +7,7 @@
 script = ExtResource("1_atk")
 animation = &"enemy_attack_b"
 damage = 30.0
+block_cost = 55.0
 stagger_time = 0.6
 stamina_cost = 0.0
 move_distance = 1.3

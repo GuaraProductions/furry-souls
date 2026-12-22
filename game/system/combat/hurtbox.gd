@@ -39,7 +39,7 @@ func receive_hit(
 	if invulnerable:
 		return Outcome.IGNORED
 	_locate_contact(attacker, strike_height, sweep)
-	if blocking and is_in_front(attacker.global_position):
+	if blocking and not attack.grabs and is_in_front(attacker.global_position):
 		hit_blocked.emit(attack, attacker)
 		return Outcome.BLOCKED
 	hit_received.emit(attack, attacker)

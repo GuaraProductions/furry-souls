@@ -487,3 +487,58 @@ func test_lethal_hit_through_a_broken_guard_kills() -> void:
 	_player.state_machine.transition_to(PlayerStates.GUARD_BREAK)
 	_hit(_stats.max_health)
 	assert_eq(_state(), PlayerStates.DEAD)
+
+
+func _grab() -> void:
+	var touch: AttackData = _attack(0.0)
+	touch.grabs = true
+	_player.hurtbox.receive_hit(touch, _attacker)
+
+
+## The hand of the boss lets the slam through, like BossGrabAttack does.
+func _slam(damage: float) -> void:
+	_player.hurtbox.invulnerable = false
+	_hit(damage)
+
+
+func test_grab_goes_through_a_raised_shield() -> void:
+	_player.set_guard(true)
+	_player.snap_face(_attacker.global_position - _player.global_position)
+	_grab()
+	assert_eq(_state(), PlayerStates.GRABBED)
+	assert_eq(_stats.health, _stats.max_health)
+	assert_true(_player.hurtbox.invulnerable)
+
+
+func test_dodge_escapes_a_grab() -> void:
+	_player.hurtbox.invulnerable = true
+	_grab()
+	assert_ne(_state(), PlayerStates.GRABBED)
+
+
+func test_slam_hurts_then_the_player_stands_up() -> void:
+	_grab()
+	_slam(15.0)
+	assert_eq(_stats.health, _stats.max_health - 15.0)
+	assert_eq(_state(), PlayerStates.GRABBED)
+	assert_true(_player.hurtbox.invulnerable)
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.GRABBED, "Still on the way up.")
+	_events.action_end()
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_false(_player.hurtbox.invulnerable)
+
+
+func test_lethal_slam_kills_on_the_ground() -> void:
+	_grab()
+	_slam(_stats.max_health)
+	assert_eq(_state(), PlayerStates.DEAD)
+	assert_true(_player.hurtbox.invulnerable)
+	assert_eq(_player.model._animation_player.assigned_animation, AnimNames.GRABBED)
+
+
+func test_grab_without_a_slam_lets_the_player_go() -> void:
+	_grab()
+	for i: int in 40:
+		_player.state_machine.physics_update(0.05)
+	assert_ne(_state(), PlayerStates.GRABBED)

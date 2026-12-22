@@ -22,11 +22,11 @@ func physics_update(delta: float) -> void:
 		request(EnemyBasicStates.RETURN)
 		return
 	enemy.turn_toward(target.global_position, delta)
-	if PlayerStates.is_in(target, PlayerStates.KNOCKDOWN) and enemy.distance_to_target() <= wait_distance:
+	if PlayerStates.is_down(target) and enemy.distance_to_target() <= wait_distance:
 		_wait()
 		return
 	var attack: EnemyAttack = enemy.choose_attack(enemy.distance_to_target())
-	if attack != null and not PlayerStates.is_in(target, PlayerStates.KNOCKDOWN):
+	if attack != null and not PlayerStates.is_down(target):
 		request(EnemyBasicStates.ATTACK, {EnemyAttackState.MSG_ATTACK: attack})
 		return
 	if not _walking:

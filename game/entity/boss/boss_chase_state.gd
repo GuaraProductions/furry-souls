@@ -20,11 +20,11 @@ func physics_update(delta: float) -> void:
 		request(BossStates.IDLE)
 		return
 	boss.turn_toward(boss.get_target().global_position, delta)
-	if PlayerStates.is_in(boss.get_target(), PlayerStates.KNOCKDOWN) and boss.distance_to_target() <= wait_distance:
+	if PlayerStates.is_down(boss.get_target()) and boss.distance_to_target() <= wait_distance:
 		_wait()
 		return
 	var attack: BossAttack = boss.choose_attack(boss.distance_to_target())
-	if attack != null and not PlayerStates.is_in(boss.get_target(), PlayerStates.KNOCKDOWN):
+	if attack != null and not PlayerStates.is_down(boss.get_target()):
 		request(BossStates.ATTACK, {BossAttackState.MSG_ATTACK: attack})
 		return
 	if not _walking:

@@ -43,6 +43,21 @@
 [ext_resource type="Script" uid="uid://brmmkljynlfxa" path="res://game/entity/boss/boss_gap_closer_attack.gd" id="26_bgap"]
 [ext_resource type="Script" uid="uid://dycfqy6n2yxjl" path="res://game/entity/boss/boss_leap_attack.gd" id="27_bleap"]
 
+[ext_resource type="Script" uid="uid://c5war32qkolun" path="res://game/entity/boss/boss_grab_attack.gd" id="gr_script"]
+[ext_resource type="Resource" uid="uid://cgrabboss001a" path="res://game/data/boss/boss_grab.tres" id="gr_data"]
+[ext_resource type="Resource" uid="uid://cgrabslam001a" path="res://game/data/boss/boss_grab_slam.tres" id="gr_slam"]
+[ext_resource type="AudioStream" uid="uid://u6pjbnvmil4j" path="res://assets/audio/sfx/player/heavy_charge_01.ogg" id="gr_warn"]
+
+[sub_resource type="Resource" id="Cue_event_warning"]
+script = ExtResource("aa_cue")
+stream = ExtResource("gr_warn")
+volume_db = 3.0
+
+[sub_resource type="Resource" id="Cue_event_whoosh"]
+script = ExtResource("aa_cue")
+stream = ExtResource("cf_swing")
+volume_db = 3.0
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
 size = Vector3(1.4, 1.9, 1.6)
 
@@ -204,6 +219,8 @@ state_cues = Dictionary[StringName, ExtResource("aa_cue")]({
 })
 event_cues = Dictionary[StringName, ExtResource("aa_cue")]({
 &"footstep": SubResource("Cue_event_footstep"),
+&"warning": SubResource("Cue_event_warning"),
+&"whoosh": SubResource("Cue_event_whoosh"),
 &"takeoff": SubResource("Cue_event_takeoff"),
 &"aoe_on": SubResource("Cue_event_aoe_on"),
 &"body_fall": SubResource("Cue_event_body_fall")
@@ -269,6 +286,15 @@ when_crowded = true
 blend_time = 0.3
 phases = 3
 stop_distance = 1.3
+
+[node name="Grab" type="Node" parent="StateMachine/Attack"]
+script = ExtResource("gr_script")
+slam = ExtResource("gr_slam")
+data = ExtResource("gr_data")
+when_crowded = true
+blend_time = 0.2
+phases = 3
+stop_distance = 1.2
 
 [node name="Recover" type="Node" parent="StateMachine" unique_id=529318393]
 script = ExtResource("11_recover")

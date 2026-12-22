@@ -11,6 +11,8 @@ const MSG_ATTACK: StringName = &"attack"
 var _attacks: Array[BossAttack] = []
 var _current: BossAttack
 var _last: BossAttack
+## The last answer to crowding. The next one is another one, when there is one.
+var _last_answer: BossAttack
 #endregion
 
 
@@ -70,8 +72,15 @@ func physics_update(delta: float) -> void:
 func choose_attack(
 	phase: int, distance: float, rng: RandomNumberGenerator, crowded: bool = false
 ) -> BossAttack:
-	var answer: BossAttack = _pick(phase, distance, rng, true) if crowded else null
-	return answer if answer != null else _pick(phase, distance, rng, false)
+	var answer: BossAttack = null
+	if crowded:
+		answer = _pick(phase, distance, rng, true, _last_answer)
+		if answer == null and _last_answer != null and _last_answer.is_available(phase, distance):
+			answer = _last_answer
+	if answer == null:
+		return _pick(phase, distance, rng, false)
+	_last_answer = answer
+	return answer
 
 
 ## Node names of the BossAttack children (the ids `find_attack` accepts).
@@ -114,11 +123,13 @@ func is_swing_over() -> bool:
 
 #region Helpers
 ## Reservoir sampling: one pass, no array allocation (Chase calls this each frame).
-func _pick(phase: int, distance: float, rng: RandomNumberGenerator, when_crowded: bool) -> BossAttack:
+func _pick(
+	phase: int, distance: float, rng: RandomNumberGenerator, when_crowded: bool, skipped: BossAttack = null
+) -> BossAttack:
 	var chosen: BossAttack = null
 	var count: int = 0
 	for attack: BossAttack in _attacks:
-		if attack.when_crowded != when_crowded or not attack.is_available(phase, distance):
+		if attack == skipped or attack.when_crowded != when_crowded or not attack.is_available(phase, distance):
 			continue
 		count += 1
 		if rng.randi_range(1, count) == 1:

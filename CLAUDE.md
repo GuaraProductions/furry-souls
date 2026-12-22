@@ -37,7 +37,7 @@ Rules:
 - **One responsibility per script.** Build behavior from small component nodes.
 - **State machines.** States are child nodes of `StateMachine`. The node name is the state id.
   - Tunables of a state are `@export` on that state, not `const` and not on the owner. Keep `const` only for ids and message keys.
-  - Variants of a state (attacks, combos) are child nodes of that state, not arrays in a resource. Examples: `BossAttack` (and subclasses like `BossGapCloserAttack`, `BossLeapAttack`) under the boss `Attack` state, `EnemyAttack` / `EnemyGapCloserAttack` under the enemy `Attack` state, `PlayerAttack` / `PlayerLeapAttack` under `AttackState`. The state reads its children in `_ready()` and delegates attack-specific execution and animation events to the active attack node.
+  - Variants of a state (attacks, combos) are child nodes of that state, not arrays in a resource. Examples: `BossAttack` (and subclasses like `BossGapCloserAttack`, `BossLeapAttack`, `BossGrabAttack`) under the boss `Attack` state, `EnemyAttack` under the enemy `Attack` state, `PlayerAttack` / `PlayerLeapAttack` under `AttackState`. The state reads its children in `_ready()` and delegates attack-specific execution and animation events to the active attack node.
 - **Scene unique names.** Use `%NodeName`. Do not use absolute or long relative node paths.
 - **Cache scene-tree nodes with `@onready`.** Get each node once in a typed `@onready` var (`@onready var _health: HealthComponent = %Health`). Do not use `%NodeName` or `get_node()` in function bodies. Exception: `_enter_tree()` runs before `@onready` vars are set, so use `%NodeName` there.
 - **Instantiation.** Do not add raw base nodes (`Label.new()`) to the tree. Use component scenes.
