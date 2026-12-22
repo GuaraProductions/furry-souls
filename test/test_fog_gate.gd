@@ -48,7 +48,7 @@ func _fog() -> Node3D:
 
 
 func test_setup() -> void:
-	assert_false(_gate.is_wall_on())
+	assert_true(_gate.is_wall_on())
 	assert_true(_fog().visible)
 
 
@@ -91,12 +91,12 @@ func test_defeated_hides_fog_wall_and_prompt() -> void:
 	assert_false((_gate.get_node("%Prompt") as Label3D).visible)
 
 
-func test_reset_brings_fog_back_and_wall_off() -> void:
+func test_reset_brings_fog_and_wall_back() -> void:
 	_player.set_interactable(_gate)
 	_press_interact()
 	_finish_traverse()
 	_area.request_reset()
-	assert_false(_gate.is_wall_on())
+	assert_true(_gate.is_wall_on())
 	assert_true(_fog().visible)
 
 
@@ -105,3 +105,4 @@ func test_reset_after_defeat_keeps_fog_hidden() -> void:
 	_encounter.defeat()
 	_area.request_reset()
 	assert_false(_fog().visible)
+	assert_false(_gate.is_wall_on())

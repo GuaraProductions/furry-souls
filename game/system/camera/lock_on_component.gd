@@ -49,7 +49,7 @@ static func choose_target(cam_pos: Vector3, cam_forward: Vector3, candidates: Ar
 ## Picks the nearest candidate (by horizontal angle) on the side of `dir`
 ## (+1 right, -1 left). Returns `current` when there is none on that side (no wrap).
 ## Parameters: current, cam position, cam forward, candidates, max range, direction.
-## The parameter list is fixed by docs/m1/CONTRATOS.md.
+## The parameter list is fixed by the M1 contract.
 static func next_target(current: Node3D, pos: Vector3, fwd: Vector3, nodes: Array[Node3D], dist: float, dir: int) -> Node3D:
 	var forward: Vector3 = Vector3(fwd.x, 0.0, fwd.z).normalized()
 	var right: Vector3 = forward.cross(Vector3.UP)

@@ -1,6 +1,6 @@
 class_name AreaPrincipal
 extends Node3D
-## Blockout of the main map (docs/mapas/principal/). Same flow as ArenaM1,
+## Blockout of the main map. Same flow as ArenaM1,
 ## plus the abyss (a body that falls into the KillZone dies) and the boss fight:
 ## fog gate -> BossEncounter.started -> boss bar; boss death -> victory screen.
 

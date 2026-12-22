@@ -41,7 +41,7 @@ func _ready() -> void:
 
 #region Public API
 func is_wall_on() -> bool:
-	return _wall.disabled == true
+	return not _wall.disabled
 
 
 ## Called by the player. Crosses the fog when the encounter has not started.
@@ -94,7 +94,7 @@ func _on_encounter_defeated() -> void:
 
 
 func _on_area_state_reset_requested() -> void:
-	_set_collidable(false)
+	_set_collidable(not encounter.is_defeated())
 	if not encounter.is_defeated():
 		_fog.visible = true
 		_prompt_area.set_deferred("monitoring", true)

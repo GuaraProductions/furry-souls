@@ -2,7 +2,7 @@
 
 Souls-like action RPG in Godot, inspired by Dark Souls 3.
 
-MVP scope: `docs/ESCOPO.md`. Do not build anything outside it without user approval.
+MVP scope: the [Furry Souls board](https://github.com/orgs/GuaraProductions/projects/3) and the archived [ESCOPO.md](https://github.com/GuaraProductions/furry-souls/blob/f2ecd8c6a46b17c2f768587566ce923f2f4d6145/docs/ESCOPO.md). The `docs` folder is only in the git history (`git show f2ecd8c:docs/ESCOPO.md`). Do not build anything outside it without user approval.
 
 ## Stack
 
@@ -88,7 +88,7 @@ Rules:
 
 ## Developer console
 
-Contract and scope: `docs/dev/CONTRATOS.md`.
+Contract and scope (archived): `git show f2ecd8c:docs/dev/CONTRATOS.md`.
 
 - Open with the key left of `1` (action `dev_console`). The game pauses. `help` lists the commands. Tab completes.
 - `exec <name>` runs `game/dev/cfg/<name>.cfg` (or `user://cfg/<name>.cfg`). Example: `exec boss_p2`.
