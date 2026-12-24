@@ -89,6 +89,12 @@ func consume_buffer() -> StringName:
 	return buffer.consume(_now(), _buffer_window)
 
 
+## Reads the held keys again. A key released while the game was paused sends no event here.
+func sync_held() -> void:
+	dodge_down = dodge_down and Input.is_action_pressed(_controls.dodge_run)
+	_block_held = _block_held and Input.is_action_pressed(_controls.block)
+
+
 func reset() -> void:
 	dodge_down = false
 	dodge_time = 0.0

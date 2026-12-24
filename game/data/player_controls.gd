@@ -23,14 +23,16 @@ extends Resource
 ## E. Fog gate (M2), bonfire (M3).
 @export var interact: StringName = &"interact"
 
+@export_group("Menu")
+## Esc. Opens and closes the pause menu.
+@export var pause: StringName = &"pause"
+
 @export_group("Camera")
 @export var lock_on: StringName = &"lock_on"
 @export var target_next: StringName = &"target_next"
 @export var target_previous: StringName = &"target_previous"
 
 @export_group("Debug")
-## Esc closes the game. Only in M1.
-@export var quit_debug: StringName = &"quit_debug"
 ## Backquote (physical key left of 1). Opens the developer console.
 @export var dev_console: StringName = &"dev_console"
 #endregion
@@ -42,7 +44,7 @@ func all_actions() -> Array[StringName]:
 	return [
 		move_forward, move_back, move_left, move_right, dodge_run,
 		attack_light, attack_heavy, block, use_flask, interact,
-		lock_on, target_next, target_previous, quit_debug, dev_console,
+		lock_on, target_next, target_previous, pause, dev_console,
 	]
 
 

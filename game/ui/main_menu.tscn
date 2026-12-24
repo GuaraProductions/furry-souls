@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://oa1t7v33p1qy"]
+
+[ext_resource type="Script" path="res://game/ui/main_menu.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cymkxe6ovx1o7" path="res://game/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://sf8qnmu3p1qy" path="res://game/ui/menu_item.tscn" id="3_item"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.4, 0.75)
+colors = PackedColorArray(0.03, 0.04, 0.05, 0.92, 0.03, 0.04, 0.05, 0.75, 0.03, 0.04, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
+gradient = SubResource("Gradient_shade")
+
+[node name="MainMenu" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Shade" type="TextureRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_shade")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Screen"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 72.0
+offset_top = -164.0
+offset_right = 672.0
+offset_bottom = -52.0
+theme_type_variation = &"MenuTitle"
+text = "Furry Souls"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Items" type="VBoxContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 222.0
+offset_top = 15.0
+offset_right = 522.0
+offset_bottom = 119.0
+
+[node name="Play" parent="Screen/Items" instance=ExtResource("3_item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Jogar"
+
+[node name="Quit" parent="Screen/Items" instance=ExtResource("3_item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sair"
+
+[node name="Hint" type="Label" parent="Screen"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 72.0
+offset_top = 222.0
+offset_right = 672.0
+offset_bottom = 246.0
+theme_type_variation = &"MenuHint"
+text = "↑ ↓ escolher · Enter confirmar · mouse funciona"
+horizontal_alignment = 1

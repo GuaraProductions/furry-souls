@@ -34,7 +34,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if controls == null:
 		return
-	if event.is_action_pressed(controls.quit_debug):
+	if event.is_action_pressed(controls.pause):
 		get_tree().quit()
 		return
 	# Capture the mouse again after the window lost focus.

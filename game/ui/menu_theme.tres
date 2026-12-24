@@ -1,0 +1,45 @@
+[gd_resource type="Theme" format=3 uid="uid://cymkxe6ovx1o7"]
+
+[sub_resource type="SystemFont" id="SystemFont_serif"]
+font_names = PackedStringArray("Cormorant Garamond", "Georgia", "Times New Roman")
+font_weight = 600
+subpixel_positioning = 0
+
+[sub_resource type="FontVariation" id="FontVariation_title"]
+base_font = SubResource("SystemFont_serif")
+spacing_glyph = 3
+
+[sub_resource type="SystemFont" id="SystemFont_sans"]
+font_names = PackedStringArray("Inter", "Segoe UI")
+font_weight = 500
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_item"]
+
+[resource]
+MenuHint/base_type = &"Label"
+MenuHint/colors/font_color = Color(0.556863, 0.607843, 0.670588, 1)
+MenuHint/font_sizes/font_size = 16
+MenuHint/fonts/font = SubResource("SystemFont_sans")
+MenuItem/base_type = &"Button"
+MenuItem/colors/font_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuItem/colors/font_focus_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuItem/colors/font_hover_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuItem/colors/font_hover_pressed_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuItem/colors/font_pressed_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuItem/font_sizes/font_size = 32
+MenuItem/fonts/font = SubResource("SystemFont_serif")
+MenuItem/styles/disabled = SubResource("StyleBoxEmpty_item")
+MenuItem/styles/focus = SubResource("StyleBoxEmpty_item")
+MenuItem/styles/hover = SubResource("StyleBoxEmpty_item")
+MenuItem/styles/hover_pressed = SubResource("StyleBoxEmpty_item")
+MenuItem/styles/normal = SubResource("StyleBoxEmpty_item")
+MenuItem/styles/pressed = SubResource("StyleBoxEmpty_item")
+MenuPanelTitle/base_type = &"Label"
+MenuPanelTitle/colors/font_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuPanelTitle/font_sizes/font_size = 24
+MenuPanelTitle/fonts/font = SubResource("SystemFont_serif")
+MenuTitle/base_type = &"Label"
+MenuTitle/colors/font_color = Color(0.909804, 0.929412, 0.94902, 1)
+MenuTitle/font_sizes/font_size = 80
+MenuTitle/fonts/font = SubResource("FontVariation_title")

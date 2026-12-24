@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://oxiqxcl8m40c"]
+
+[ext_resource type="Script" path="res://game/ui/pause_menu.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cymkxe6ovx1o7" path="res://game/ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://sf8qnmu3p1qy" path="res://game/ui/menu_item.tscn" id="3_item"]
+[ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="4_controls"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.070588, 0.094118, 0.129412, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.290196, 0.341176, 0.407843, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 40
+script = ExtResource("1_script")
+controls = ExtResource("4_controls")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Veil" type="ColorRect" parent="Screen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Panel" type="Panel" parent="Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -156.0
+offset_top = -132.0
+offset_right = 156.0
+offset_bottom = 132.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Title" type="Label" parent="Screen/Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 28.0
+offset_bottom = 64.0
+grow_horizontal = 2
+theme_type_variation = &"MenuPanelTitle"
+text = "Pausa"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Items" type="VBoxContainer" parent="Screen/Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = 84.0
+offset_right = -6.0
+offset_bottom = 242.0
+grow_horizontal = 2
+
+[node name="Continue" parent="Screen/Panel/Items" instance=ExtResource("3_item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continuar"
+
+[node name="Restart" parent="Screen/Panel/Items" instance=ExtResource("3_item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reiniciar"
+
+[node name="Quit" parent="Screen/Panel/Items" instance=ExtResource("3_item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sair"
+
+[node name="Hint" type="Label" parent="Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 222.0
+offset_right = 300.0
+offset_bottom = 246.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"MenuHint"
+text = "Esc fecha · ↑ ↓ escolher · Enter confirmar"
+horizontal_alignment = 1

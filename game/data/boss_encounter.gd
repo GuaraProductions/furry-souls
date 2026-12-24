@@ -2,7 +2,7 @@ class_name BossEncounter
 extends Resource
 ## Shared state of one boss fight. Use only the file on disk (boss_encounter.tres) so
 ## that the fog gate, the boss and the HUD share the same instance.
-## The state lives until the game closes (no save to disk): a defeated boss stays dead.
+## The state lives until a new game starts (no save to disk): a defeated boss stays dead.
 
 signal started
 signal defeated
@@ -45,5 +45,11 @@ func defeat() -> void:
 func reset() -> void:
 	if status != Status.ACTIVE:
 		return
+	status = Status.INACTIVE
+	reset_done.emit()
+
+
+## A new game: back to INACTIVE from any status, so a defeated boss lives again.
+func start_new_game() -> void:
 	status = Status.INACTIVE
 	reset_done.emit()

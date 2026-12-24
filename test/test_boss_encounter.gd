@@ -59,6 +59,15 @@ func test_start_after_defeat_does_nothing() -> void:
 	assert_signal_emit_count(_enc, "started", 1)
 
 
+func test_new_game_brings_a_defeated_boss_back() -> void:
+	_enc.start()
+	_enc.defeat()
+	_enc.start_new_game()
+	assert_false(_enc.is_defeated())
+	_enc.start()
+	assert_true(_enc.is_active())
+
+
 func test_tres_loads() -> void:
 	var enc: BossEncounter = load(ENCOUNTER_UID) as BossEncounter
 	assert_not_null(enc)

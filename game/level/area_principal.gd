@@ -23,6 +23,12 @@ var _death_screen: DeathScreen
 
 
 #region Lifecycle
+func _enter_tree() -> void:
+	# Each load of the area is a new game. Do it before the boss and the fog gate are ready.
+	if encounter != null:
+		encounter.start_new_game()
+
+
 func _ready() -> void:
 	set_process(false)
 	if area_state == null or controls == null or encounter == null:
@@ -45,11 +51,6 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if controls == null:
-		return
-	if event.is_action_pressed(controls.quit_debug):
-		get_tree().quit()
-		return
 	# Capture the mouse again after the window lost focus.
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if click != null and click.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:

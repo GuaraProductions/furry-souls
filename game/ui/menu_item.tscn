@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://sf8qnmu3p1qy"]
+
+[ext_resource type="Script" path="res://game/ui/menu_item.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cymkxe6ovx1o7" path="res://game/ui/menu_theme.tres" id="2_theme"]
+
+[node name="MenuItem" type="Button"]
+custom_minimum_size = Vector2(300, 50)
+size_flags_horizontal = 4
+theme = ExtResource("2_theme")
+theme_type_variation = &"MenuItem"
+script = ExtResource("1_script")
+
+[node name="Mark" type="Polygon2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(51, 26)
+color = Color(0.941176, 0.584314, 0.290196, 1)
+polygon = PackedVector2Array(0, -8, 8, 0, 0, 8, -8, 0)

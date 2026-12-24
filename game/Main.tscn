@@ -6,10 +6,15 @@
 [ext_resource type="Resource" uid="uid://db8kbpjmx137x" path="res://game/data/player/player_stats.tres" id="3_madmh"]
 [ext_resource type="PackedScene" uid="uid://b8eriakl3yipf" path="res://game/ui/death_screen.tscn" id="4_yo8gm"]
 [ext_resource type="PackedScene" uid="uid://bdevt00ls1scn" path="res://game/dev/dev_tools.tscn" id="5_devtools"]
+[ext_resource type="PackedScene" uid="uid://chugfj37xxfdg" path="res://game/level/title_screen.tscn" id="6_title"]
+[ext_resource type="PackedScene" uid="uid://oxiqxcl8m40c" path="res://game/ui/pause_menu.tscn" id="7_pause"]
+[ext_resource type="Resource" uid="uid://c2e1upsf2bvyo" path="res://game/data/player_controls.tres" id="8_controls"]
 
 [node name="Main" type="Node" unique_id=118655416]
 script = ExtResource("1_2o28a")
 map_to_load = ExtResource("2_madmh")
+title_to_load = ExtResource("6_title")
+controls = ExtResource("8_controls")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1826330113]
 
@@ -18,6 +23,9 @@ unique_name_in_owner = true
 player_stats = ExtResource("3_madmh")
 
 [node name="DeathScreen" parent="." unique_id=889856879 instance=ExtResource("4_yo8gm")]
+unique_name_in_owner = true
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
 unique_name_in_owner = true
 
 [node name="DevTools" parent="." instance=ExtResource("5_devtools")]

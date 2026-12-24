@@ -76,6 +76,11 @@ func _ready() -> void:
 	area_state.reset_requested.connect(_on_area_state_reset_requested)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and input_state != null:
+		input_state.sync_held()
+
+
 func _physics_process(delta: float) -> void:
 	if combat_feel.is_frozen():
 		return

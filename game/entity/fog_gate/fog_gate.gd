@@ -52,7 +52,9 @@ func interact(player: Player) -> void:
 		return
 	_set_prompt(false)
 	_set_collidable(false)
-	player.traverse_finished.connect(_on_player_traverse_finished, CONNECT_ONE_SHOT)
+	# A reset in the middle of a crossing leaves the old connection.
+	if not player.traverse_finished.is_connected(_on_player_traverse_finished):
+		player.traverse_finished.connect(_on_player_traverse_finished, CONNECT_ONE_SHOT)
 	_pass.play()
 	player.start_traverse(_exit_point.global_position)
 #endregion

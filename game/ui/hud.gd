@@ -99,7 +99,13 @@ func set_lock_target(target: Node3D) -> void:
 
 ## Binds the boss bar to a fight and the boss stats. `null` unbinds and hides it.
 func bind_boss(encounter: BossEncounter, stats: CharacterStats) -> void:
-	_unbind_boss()
+	if _encounter != null:
+		_encounter.started.disconnect(_on_encounter_started)
+		_encounter.defeated.disconnect(_on_encounter_ended)
+		_encounter.reset_done.disconnect(_on_encounter_ended)
+	_hide_boss_bar()
+	_encounter = null
+	_boss_stats = null
 	if encounter == null or stats == null:
 		return
 	_encounter = encounter
@@ -114,16 +120,6 @@ func bind_boss(encounter: BossEncounter, stats: CharacterStats) -> void:
 
 
 #region Helpers
-func _unbind_boss() -> void:
-	if _encounter != null:
-		_encounter.started.disconnect(_on_encounter_started)
-		_encounter.defeated.disconnect(_on_encounter_ended)
-		_encounter.reset_done.disconnect(_on_encounter_ended)
-	_hide_boss_bar()
-	_encounter = null
-	_boss_stats = null
-
-
 func _show_boss_bar() -> void:
 	_boss_loss_value = _boss_stats.health
 	_boss_last_health = _boss_stats.health
@@ -138,7 +134,6 @@ func _hide_boss_bar() -> void:
 	_boss_bar.visible = false
 	if _boss_stats != null and _boss_stats.changed.is_connected(_on_boss_stats_changed):
 		_boss_stats.changed.disconnect(_on_boss_stats_changed)
-	_update_processing()
 
 
 func _boss_health_value() -> float:
