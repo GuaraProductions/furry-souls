@@ -1,0 +1,18 @@
+{
+  "owner": "GuaraProductions",
+  "repo": "GuaraProductions/furry-souls",
+  "project_title": "Furry Souls",
+  "project_number": 3,
+  "areas": [
+    "jogador",
+    "inimigos",
+    "chefe",
+    "combate",
+    "camera",
+    "mapa",
+    "ui",
+    "audio",
+    "arte",
+    "ferramentas"
+  ]
+}
