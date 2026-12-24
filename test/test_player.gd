@@ -259,7 +259,14 @@ func test_no_drink_without_flask_charges() -> void:
 	assert_eq(_state(), PlayerStates.IDLE)
 
 
+func test_no_drink_at_full_health() -> void:
+	_press(_controls.use_flask)
+	assert_eq(_state(), PlayerStates.IDLE)
+	assert_eq(_stats.flask_charges, _stats.flask_max)
+
+
 func test_hit_interrupts_drink_without_healing() -> void:
+	_stats.health = 50.0
 	_press(_controls.use_flask)
 	_hit(15.0)
 	assert_eq(_state(), PlayerStates.HIT)

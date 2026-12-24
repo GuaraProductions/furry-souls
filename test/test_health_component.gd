@@ -56,10 +56,16 @@ func test_heal_does_nothing_when_dead() -> void:
 
 
 func test_flask_charges() -> void:
+	_comp.take_damage(50.0)
 	for i: int in _stats.flask_max:
 		assert_true(_comp.use_flask())
 	assert_eq(_stats.flask_charges, 0)
 	assert_false(_comp.use_flask())
+
+
+func test_no_flask_use_at_full_health() -> void:
+	assert_false(_comp.use_flask())
+	assert_eq(_stats.flask_charges, _stats.flask_max)
 
 
 func test_flask_does_not_heal() -> void:

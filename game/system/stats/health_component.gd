@@ -1,4 +1,4 @@
-﻿class_name HealthComponent
+class_name HealthComponent
 extends Node
 ## Health and flask rules. Writes `health` and `flask_charges` on the stats resource.
 
@@ -46,16 +46,17 @@ func take_damage(amount: float) -> void:
 
 
 func heal(amount: float) -> void:
-	if stats == null or stats.is_dead():
+	if stats == null or stats.is_dead() or stats.is_full_health():
 		return
+	
 	var before: float = stats.health
 	stats.health += amount
 	healed.emit(stats.health - before)
 
 
-## Uses one flask charge. Does not heal. Returns false with 0 charges.
+## Uses one flask charge. Does not heal. Returns false with 0 charges or full health.
 func use_flask() -> bool:
-	if stats == null or stats.flask_charges <= 0:
+	if stats == null or stats.flask_charges <= 0 or stats.is_full_health():
 		return false
 	stats.flask_charges -= 1
 	return true

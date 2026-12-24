@@ -62,4 +62,8 @@ func reset_stamina() -> void:
 
 func is_dead() -> bool:
 	return health <= 0.0
+	
+func is_full_health() -> bool:
+	return health >= max_health
+	
 #endregion
