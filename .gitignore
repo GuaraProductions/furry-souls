@@ -29,6 +29,7 @@ mono_crash.*.json
 # Python tooling caches
 __pycache__/
 *.py[cod]
+/tools/lint/.venv/
 
 # Local editor and OS state
 /.vscode/

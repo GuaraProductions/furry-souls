@@ -35,7 +35,17 @@ Rules:
 - **One scene per feature.** Nodes that only talk to each other go in one scene, with a root script that wires them. The owner calls one method on the root (for example `bind(level)`). Example: `game/dev/dev_tools.tscn`.
 - **Signal naming.** Events use past tense (`health_changed`). Handlers use `_on_<source>_<signal>`. Disconnect or free anything that outlives its owner.
 - **One responsibility per script.** Build behavior from small component nodes.
+- **Shallow call stacks.** Code must be easy to read and to debug. This rule applies to all code in `game/`, not only to state machines.
+  - From an entry point (engine callback or signal handler) to the function that does the work: 3 calls or fewer. Check it with `call_depth.py` (see "Call depth check").
+  - `super` calls, engine or addon frames, logger calls and pure queries (return a value, change nothing) do not count.
+  - `State.enter` and `State.exit` end one count and start a new one.
+  - Do not add a function that only forwards a call. Call the target directly.
+  - Prefer queries to forwarding: the owner asks a child a question (`accepts_actions() -> bool`), then the owner does the call. The query returns, so it does not stay in the stack.
+  - Do not hide depth with `call_deferred`, `await` or an extra signal. They remove the origin of the call from the stack.
+  - Do not merge unrelated responsibilities or copy code to get to 3. If a flow needs more calls, write `# call-depth:ignore <reason>` above the entry point.
+  - Existing code can be deeper. Reduce it when you change that flow, or in a separate refactor.
 - **State machines.** States are child nodes of `StateMachine`. The node name is the state id.
+  - States do not route input. The owner reads the input, asks the current state if it accepts actions, and calls `try_action`. Target flow: owner -> `try_action` -> `transition_to` -> `enter`.
   - Tunables of a state are `@export` on that state, not `const` and not on the owner. Keep `const` only for ids and message keys.
   - Variants of a state (attacks, combos) are child nodes of that state, not arrays in a resource. Examples: `BossAttack` (and subclasses like `BossGapCloserAttack`, `BossLeapAttack`, `BossGrabAttack`) under the boss `Attack` state, `EnemyAttack` under the enemy `Attack` state, `PlayerAttack` / `PlayerLeapAttack` under `AttackState`. The state reads its children in `_ready()` and delegates attack-specific execution and animation events to the active attack node.
 - **Scene unique names.** Use `%NodeName`. Do not use absolute or long relative node paths.
@@ -103,7 +113,7 @@ Contract and scope (archived): `git show f2ecd8c:docs/dev/CONTRATOS.md`.
 
 ## Task execution
 
-`Edit -> Run Tests -> Lint -> Verify`. Lint every touched `game/` file.
+`Edit -> Run Tests -> Lint -> Verify`. Lint every touched `game/` file. Run the call depth check after you change code in `game/`. Do not add new warnings.
 Write a failing test first for each bug fix. Anything with logic needs a GUT test: state machines, damage and stamina math, lock-on target choice, scoring. Pure visuals and layout need no test.
 
 ### What is a test
@@ -152,3 +162,16 @@ Exception: `test/test_player_controls.gd` checks the InputMap. Keep it.
 - The linter sees a function only on a line that starts with `func `. It does not see `static func`, so it counts a static function as part of the function above it. Put static functions above the first `func` in the file.
 - Suppress an intentional violation inline with `# gdlint:ignore-line:<rule-id>` (or `-next-line`, `-function`, `-file`). Never disable a check for the whole project.
 - The `todo-comment` rule reads `BUG` and `DEBUG` in code (an enum key, `LogEntry.Level.DEBUG`) as a `BUG:` tag. Suppress it in that file with `# gdlint:ignore-file:todo-comment`.
+
+## Call depth check
+
+```
+python tools/lint/call_depth.py --setup   # one time: installs into tools/lint/.venv
+python tools/lint/call_depth.py           # checks game/, limit 3
+```
+
+- It is separate from the GDScript linter, which reads one file at a time. It uses `sangsik-gdscript-graph` (fixed commit, without its MCP server) to resolve the calls.
+- Exit code: 0 clean, 1 warnings, 2 the check could not run. Each warning shows the full path of the calls.
+- It is a static check. It shows the longest possible path, not the path of one run. An `info` line shows a call that it cannot resolve.
+- The code that existed before this check has warnings. Reduce them when you change that flow.
+- After you change the tool, run its tests: `tools/lint/.venv/Scripts/python tools/lint/test_call_depth.py`. They are Python tests. GUT does not run them.
