@@ -3,7 +3,7 @@ extends ActionState
 ## Player.try_action spends the flask charge. The heal comes on `heal_reached`.
 
 
-func enter(msg: Dictionary) -> void:
+func enter(msg: Dictionary) -> void:	
 	super.enter(msg)
 	_bind(_events.heal_reached, _on_heal_reached)
 	_play(AnimNames.DRINK)

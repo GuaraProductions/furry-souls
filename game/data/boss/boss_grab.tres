@@ -7,8 +7,8 @@
 script = ExtResource("1_atk")
 animation = &"boss_grab"
 damage = 0.0
-grabs = true
 uses_body = true
+grabs = true
 hit_stop = 0.08
 swing_sound = ExtResource("2_swing")
 stamina_cost = 0.0

@@ -1,4 +1,4 @@
-﻿class_name StaminaComponent
+class_name StaminaComponent
 extends Node
 ## Stamina rules. The owner calls `tick()` each physics frame. This node does not process by itself.
 
