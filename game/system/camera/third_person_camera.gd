@@ -20,11 +20,11 @@ extends Node3D
 
 @export_group("Shake")
 ## Shake trauma lost per second (1.0 = a full shake lasts one second).
-@export_range(0.1, 10.0, 0.1) var shake_decay: float = 1.5
+@export_range(0.1, 10.0, 0.1) var shake_decay: float = 0.9
 ## Camera offset in meters at full shake.
-@export_range(0.0, 2.0, 0.01) var shake_max_offset: float = 0.25
+@export_range(0.0, 2.0, 0.01) var shake_max_offset: float = 0.9
 ## Shake speed. Higher values shake faster. Low values sway.
-@export_range(1.0, 60.0, 0.5) var shake_frequency: float = 15.0
+@export_range(1.0, 60.0, 0.5) var shake_frequency: float = 35.0
 #endregion
 
 #region State
