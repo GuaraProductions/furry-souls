@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cai2oprbl7vw3"]
+
+[ext_resource type="Script" uid="uid://c0h6uxjcj2j6" path="res://game/entity/bonfire/bonfire.gd" id="1_bonfire"]
+[ext_resource type="PackedScene" uid="uid://bonfirevisu1a" path="res://game/entity/bonfire/bonfire_visual.tscn" id="2_visual"]
+[ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="3_area"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_prompt"]
+radius = 2.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
+radius = 0.55
+height = 0.8
+
+[node name="Bonfire" type="Node3D"]
+script = ExtResource("1_bonfire")
+area_state = ExtResource("3_area")
+
+[node name="Visual" parent="." instance=ExtResource("2_visual")]
+
+[node name="PromptArea" type="Area3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="PromptArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("SphereShape3D_prompt")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylinderShape3D_body")
+
+[node name="Prompt" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+billboard = 1
+text = "[E] Descansar"

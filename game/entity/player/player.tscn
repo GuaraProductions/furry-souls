@@ -1,17 +1,5 @@
 [gd_scene format=3 uid="uid://bxgqkkryaqyqx"]
 
-[ext_resource type="Script" uid="uid://v6yxmfnu8bwv" path="res://game/system/combat/knockback.gd" id="kb_script"]
-[ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
-[ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
-[ext_resource type="AudioStream" uid="uid://csndroll1aaaa" path="res://game/data/audio/roll.tres" id="aa_0"]
-[ext_resource type="AudioStream" uid="uid://cs8iiwphh34ou" path="res://assets/audio/sfx/player/guard_broken_01.ogg" id="aa_1"]
-[ext_resource type="AudioStream" uid="uid://csndhurtarm1a" path="res://game/data/audio/hurt_armor.tres" id="aa_2"]
-[ext_resource type="AudioStream" uid="uid://csndstepstn1a" path="res://game/data/audio/step_stone.tres" id="aa_3"]
-[ext_resource type="AudioStream" uid="uid://b2g4x4u0628x3" path="res://assets/audio/sfx/world/flask_heal_01.ogg" id="aa_4"]
-[ext_resource type="AudioStream" uid="uid://dds4aq8aje3w8" path="res://assets/audio/sfx/combat/player_death_01.ogg" id="aa_5"]
-[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
-[ext_resource type="AudioStream" uid="uid://csndswinglit1" path="res://game/data/audio/swing_light.tres" id="cf_swing"]
-[ext_resource type="AudioStream" uid="uid://csndblockshd1" path="res://game/data/audio/block_shield.tres" id="cf_block"]
 [ext_resource type="Script" uid="uid://ogd7weelb7sb" path="res://game/entity/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://4ch6dg6dsnrr" path="res://game/entity/models/player_model.tscn" id="2_model"]
 [ext_resource type="PackedScene" uid="uid://cd8o4b0vo71jf" path="res://game/system/camera/third_person_camera.tscn" id="3_camera"]
@@ -46,8 +34,34 @@
 [ext_resource type="Resource" uid="uid://c6mp3wotfsa3m" path="res://game/data/player/heavy_2.tres" id="45_heavy_2"]
 [ext_resource type="Resource" uid="uid://ckdka60dn0ytw" path="res://game/data/player/sprint_heavy.tres" id="46_sprint_heavy"]
 [ext_resource type="Script" uid="uid://d0m7q672vg4ub" path="res://game/entity/player/player_leap_attack.gd" id="47_player_leap"]
-
+[ext_resource type="AudioStream" uid="uid://csndroll1aaaa" path="res://game/data/audio/roll.tres" id="aa_0"]
+[ext_resource type="AudioStream" uid="uid://cs8iiwphh34ou" path="res://assets/audio/sfx/player/guard_broken_01.ogg" id="aa_1"]
+[ext_resource type="AudioStream" uid="uid://csndhurtarm1a" path="res://game/data/audio/hurt_armor.tres" id="aa_2"]
+[ext_resource type="AudioStream" uid="uid://csndstepstn1a" path="res://game/data/audio/step_stone.tres" id="aa_3"]
+[ext_resource type="AudioStream" uid="uid://b2g4x4u0628x3" path="res://assets/audio/sfx/world/flask_heal_01.ogg" id="aa_4"]
+[ext_resource type="AudioStream" uid="uid://dds4aq8aje3w8" path="res://assets/audio/sfx/combat/player_death_01.ogg" id="aa_5"]
+[ext_resource type="Script" uid="uid://28ia61jcnvke" path="res://game/data/sound_cue.gd" id="aa_cue"]
+[ext_resource type="PackedScene" uid="uid://cactoraudio1a" path="res://game/system/audio/actor_audio.tscn" id="aa_scene"]
+[ext_resource type="AudioStream" uid="uid://csndblockshd1" path="res://game/data/audio/block_shield.tres" id="cf_block"]
+[ext_resource type="PackedScene" uid="uid://ccombatfeel1a" path="res://game/system/combat/combat_feel.tscn" id="cf_scene"]
+[ext_resource type="AudioStream" uid="uid://csndswinglit1" path="res://game/data/audio/swing_light.tres" id="cf_swing"]
 [ext_resource type="Script" uid="uid://bplg1yi7yacbm" path="res://game/entity/player/states/grabbed_state.gd" id="gr_state"]
+[ext_resource type="Script" uid="uid://v6yxmfnu8bwv" path="res://game/system/combat/knockback.gd" id="kb_script"]
+[ext_resource type="Script" uid="uid://d1g5lc7e1f7cq" path="res://game/entity/player/states/rest_state.gd" id="rest_state"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
+size = Vector3(0.15, 0.15, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_aoe"]
+radius = 1.5
 
 [sub_resource type="Resource" id="Cue_state_Roll"]
 script = ExtResource("aa_cue")
@@ -57,7 +71,6 @@ volume_db = -3.0
 [sub_resource type="Resource" id="Cue_state_GuardBreak"]
 script = ExtResource("aa_cue")
 stream = ExtResource("aa_1")
-volume_db = 0.0
 
 [sub_resource type="Resource" id="Cue_state_Hit"]
 script = ExtResource("aa_cue")
@@ -82,21 +95,6 @@ volume_db = 2.0
 [sub_resource type="Resource" id="Cue_event_body_fall"]
 script = ExtResource("aa_cue")
 stream = ExtResource("aa_5")
-volume_db = 0.0
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.35
-height = 1.8
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hurtbox"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
-size = Vector3(0.15, 0.15, 1)
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_aoe"]
-radius = 1.5
 
 [node name="Player" type="CharacterBody3D" unique_id=1198883309]
 collision_layer = 2
@@ -158,7 +156,7 @@ attacker = NodePath("..")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AoeHitbox" unique_id=289316376]
 shape = SubResource("SphereShape3D_aoe")
 
-[node name="CombatFeel" parent="." node_paths=PackedStringArray("weapon_hitbox", "area_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
+[node name="CombatFeel" parent="." unique_id=154036579 node_paths=PackedStringArray("weapon_hitbox", "area_hitbox", "hurtbox") instance=ExtResource("cf_scene")]
 unique_name_in_owner = true
 weapon_hitbox = NodePath("../Hitbox")
 area_hitbox = NodePath("../AoeHitbox")
@@ -166,23 +164,23 @@ hurtbox = NodePath("../Hurtbox")
 default_swing = ExtResource("cf_swing")
 block_sound = ExtResource("cf_block")
 
-[node name="Knockback" type="Node" parent="." node_paths=PackedStringArray("hurtbox")]
+[node name="Knockback" type="Node" parent="." unique_id=496832001 node_paths=PackedStringArray("hurtbox")]
 unique_name_in_owner = true
 script = ExtResource("kb_script")
 hurtbox = NodePath("../Hurtbox")
 
-[node name="ActorAudio" parent="." instance=ExtResource("aa_scene")]
+[node name="ActorAudio" parent="." unique_id=1867517755 instance=ExtResource("aa_scene")]
 unique_name_in_owner = true
 state_cues = Dictionary[StringName, ExtResource("aa_cue")]({
-&"Roll": SubResource("Cue_state_Roll"),
 &"GuardBreak": SubResource("Cue_state_GuardBreak"),
 &"Hit": SubResource("Cue_state_Hit"),
-&"Knockdown": SubResource("Cue_state_Knockdown")
+&"Knockdown": SubResource("Cue_state_Knockdown"),
+&"Roll": SubResource("Cue_state_Roll")
 })
 event_cues = Dictionary[StringName, ExtResource("aa_cue")]({
+&"body_fall": SubResource("Cue_event_body_fall"),
 &"footstep": SubResource("Cue_event_footstep"),
-&"heal_point": SubResource("Cue_event_heal_point"),
-&"body_fall": SubResource("Cue_event_body_fall")
+&"heal_point": SubResource("Cue_event_heal_point")
 })
 
 [node name="LockOn" type="Node" parent="." unique_id=333293788]
@@ -264,7 +262,7 @@ script = ExtResource("30_hit")
 [node name="Knockdown" type="Node" parent="StateMachine" unique_id=897166034]
 script = ExtResource("33_knockdown")
 
-[node name="Grabbed" type="Node" parent="StateMachine"]
+[node name="Grabbed" type="Node" parent="StateMachine" unique_id=514842157]
 script = ExtResource("gr_state")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=120000704]
@@ -272,3 +270,6 @@ script = ExtResource("31_dead")
 
 [node name="FogTraverse" type="Node" parent="StateMachine" unique_id=110314006]
 script = ExtResource("32_fog")
+
+[node name="Rest" type="Node" parent="StateMachine"]
+script = ExtResource("rest_state")

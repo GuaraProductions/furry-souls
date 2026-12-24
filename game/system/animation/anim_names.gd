@@ -25,6 +25,8 @@ const BLOCK: StringName = &"block"
 const BLOCK_HIT: StringName = &"block_hit"
 const GUARD_BREAK: StringName = &"guard_break"
 const DRINK: StringName = &"drink"
+## Kneels at the bonfire and stands up.
+const REST: StringName = &"rest"
 ## Thrown to the ground, then stands up.
 const KNOCKDOWN: StringName = &"knockdown"
 ## Lifted off the feet by a hit through a broken guard, falls on the back, then stands up.
@@ -61,7 +63,7 @@ const PLAYER_ANIMATIONS: Array[StringName] = [
 	IDLE, JOG, HIT, DEATH, SPRINT, ROLL, ATTACK_LIGHT_1, ATTACK_LIGHT_2,
 	ATTACK_LIGHT_3, ATTACK_HEAVY, ATTACK_HEAVY_2, ATTACK_SPRINT_LIGHT,
 	ATTACK_SPRINT_HEAVY, BLOCK, BLOCK_HIT, GUARD_BREAK, DRINK, KNOCKDOWN,
-	LAUNCHED, GRABBED, STAND_UP,
+	LAUNCHED, GRABBED, STAND_UP, REST,
 ]
 
 const ENEMY_BASIC_ANIMATIONS: Array[StringName] = [

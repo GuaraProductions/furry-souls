@@ -17,6 +17,7 @@ const KNOCKDOWN: StringName = &"Knockdown"
 const DEAD: StringName = &"Dead"
 const GRABBED: StringName = &"Grabbed"
 const FOG_TRAVERSE: StringName = &"FogTraverse"
+const REST: StringName = &"Rest"
 
 ## Keys of the transition messages.
 const KEY_STEP: StringName = &"step"

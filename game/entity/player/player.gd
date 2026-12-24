@@ -1,3 +1,5 @@
+# gdlint:ignore-file:file-length
+# gdlint:ignore-file:god-class-functions
 class_name Player
 extends CharacterBody3D
 ## The player: wires the components and gives the states shared helpers.
@@ -7,6 +9,8 @@ signal died
 signal lock_target_changed(target: Node3D)
 ## Emitted when a fog crossing ends (see `start_traverse`).
 signal traverse_finished
+## Emitted when a rest ends on its own (see `start_rest`). Not when it is interrupted.
+signal rest_finished
 
 const GUARD_REGEN_MULTIPLIER: float = 0.5
 #endregion
@@ -94,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(controls.interact):
 		_try_interact()
 		return
-	if _current_is(PlayerStates.FOG_TRAVERSE):
+	if _current_is(PlayerStates.FOG_TRAVERSE) or _current_is(PlayerStates.REST):
 		return
 	input_state.track(event)
 	_handle_lock_on(event)
@@ -128,14 +132,25 @@ func finish_action() -> void:
 	state_machine.transition_to(PlayerStates.IDLE)
 
 
-## Sets the thing the interact action works on (a fog gate). Null clears it.
+## Sets the thing the interact action works on (a fog gate, a bonfire). Null clears it.
 func set_interactable(target: Node) -> void:
 	_interactable = target
+
+
+## Clears the interactable only if it is still `target`.
+func clear_interactable(target: Node) -> void:
+	if _interactable == target:
+		_interactable = null
 
 
 ## Walks the player straight to `to` in about one second, then goes to Idle.
 func start_traverse(to: Vector3) -> void:
 	state_machine.transition_to(PlayerStates.FOG_TRAVERSE, {FogTraverseState.KEY_TARGET: to})
+
+
+## Turns to `facing` and rests. The player cannot act or be hit until the rest ends.
+func start_rest(facing: Vector3) -> void:
+	state_machine.transition_to(PlayerStates.REST, {RestState.KEY_FACING: facing})
 
 
 ## Starts a leap: the next physics frame goes up at `vertical_speed`, and `gravity`

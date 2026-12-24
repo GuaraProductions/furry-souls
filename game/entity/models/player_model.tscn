@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://4ch6dg6dsnrr"]
+[gd_scene load_steps=31 format=3 uid="uid://4ch6dg6dsnrr"]
 
 [ext_resource type="Script" uid="uid://dlduuxtcwjuea" path="res://game/entity/models/character_model.gd" id="1_model"]
 [ext_resource type="PackedScene" uid="uid://df2hxlrsf2db8" path="res://assets/quaternius/ubc/base/Superhero_Male_FullBody.gltf" id="2_gltf"]
@@ -24,6 +24,7 @@
 [ext_resource type="Animation" uid="uid://be3t540pd17hf" path="res://game/entity/models/animations/launched.res" id="anim_launched"]
 [ext_resource type="Animation" uid="uid://bchmvgbdusn0y" path="res://game/entity/models/animations/grabbed.res" id="anim_grabbed"]
 [ext_resource type="Animation" uid="uid://d2oeue4wypjnf" path="res://game/entity/models/animations/stand_up.res" id="anim_stand_up"]
+[ext_resource type="Animation" uid="uid://cdb0r8j4n0ev6" path="res://game/entity/models/animations/rest.res" id="anim_rest"]
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
 _data = {
@@ -47,7 +48,8 @@ _data = {
 &"knockdown": ExtResource("anim_knockdown"),
 &"launched": ExtResource("anim_launched"),
 &"grabbed": ExtResource("anim_grabbed"),
-&"stand_up": ExtResource("anim_stand_up")
+&"stand_up": ExtResource("anim_stand_up"),
+&"rest": ExtResource("anim_rest")
 }
 
 [sub_resource type="BoxMesh" id="BoxMesh_sword"]

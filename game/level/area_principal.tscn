@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://ctpln2dhjxqbx"]
 
-[ext_resource type="AudioStream" uid="uid://os638mg0cqit" path="res://assets/audio/sfx/world/area_ambience_loop.ogg" id="amb_loop"]
 [ext_resource type="Script" uid="uid://cvhjpr0pgcyxl" path="res://game/level/area_principal.gd" id="1_lvl"]
 [ext_resource type="Script" uid="uid://cx7ougij7kcvt" path="res://game/system/checkpoint/respawn_point.gd" id="2_rp"]
 [ext_resource type="Resource" uid="uid://cgauewpdnhvls" path="res://game/data/area_state.tres" id="3_as"]
@@ -13,6 +12,8 @@
 [ext_resource type="PackedScene" uid="uid://bs1ljr6eid5ij" path="res://game/entity/fog_gate/fog_gate.tscn" id="14_fog"]
 [ext_resource type="PackedScene" uid="uid://bsbs6k3naq2v0" path="res://game/entity/boss/boss.tscn" id="15_boss"]
 [ext_resource type="PackedScene" uid="uid://bvictory7scr1" path="res://game/ui/victory_screen.tscn" id="16_vic"]
+[ext_resource type="PackedScene" uid="uid://cai2oprbl7vw3" path="res://game/entity/bonfire/bonfire.tscn" id="17_bonfire"]
+[ext_resource type="AudioStream" uid="uid://os638mg0cqit" path="res://assets/audio/sfx/world/area_ambience_loop.ogg" id="amb_loop"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_1"]
 
@@ -167,7 +168,7 @@ size = Vector3(104, 2, 80)
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=693699851]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.44064, 12.575228, 11.099133)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.7, 0.1, 32)
 script = ExtResource("2_rp")
 area_state = ExtResource("3_as")
 
@@ -210,11 +211,16 @@ shape = SubResource("BoxShape3D_psdw4")
 unique_name_in_owner = true
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 12, 12)
 
+[node name="Bonfire" parent="." instance=ExtResource("17_bonfire")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 32)
+area_state = ExtResource("3_as")
+
 [node name="VictoryScreen" parent="." unique_id=569101385 instance=ExtResource("16_vic")]
 unique_name_in_owner = true
 
-[editable path="FogGate"]
-
-[node name="Ambience" type="AudioStreamPlayer" parent="."]
+[node name="Ambience" type="AudioStreamPlayer" parent="." unique_id=867114712]
 stream = ExtResource("amb_loop")
 autoplay = true
+
+[editable path="FogGate"]

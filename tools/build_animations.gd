@@ -5,6 +5,7 @@ extends SceneTree
 ## the UIDs of the glTF files and of the scripts). Run tools/build_grab.gd first: it builds
 ## the clips of the boss grab. Re-running gives the same
 ## result: existing UIDs are kept.
+## Add `-- --only=<name>` to build one animation and no scene.
 ##
 ## Pipeline for each animation in MAPPING:
 ##   1. join the source clips (the next clip starts where the last one ended);
@@ -40,6 +41,8 @@ const END_EVENT_MARGIN: float = 0.01  # action_end is this far before the end
 const FINGERS: Array[String] = ["thumb", "index", "middle", "ring", "pinky"]
 const SETTLE_STEPS: int = 12  # keys of the eased return to the idle pose
 const AOE_DURATION: float = 0.15  # seconds between aoe_on and aoe_off
+const SKIP_BLEND: float = 0.3  # source seconds of the blend across a `skip` cut
+const ONLY_ARGUMENT: String = "--only="
 
 ## Jump detection: the feet are off the ground when both balls are this far above
 ## their height in the first frame.
@@ -56,6 +59,7 @@ const LONG_COMBO_HITS: int = 4  # hand_r speed peaks of Sword_Heavy_Combo: 0.40,
 ## Mapping table. Keys per entry:
 ##   parts       [library, clip] pairs, joined in order
 ##   end         optional: cut the joined clip at this source time (seconds)
+##   skip        optional: [from, to] source seconds removed from the middle of the joined clip
 ##   length      target length in seconds (omit to keep the source length).
 ##               With `hit`: the time of recovery_start. The follow-through comes after it
 ##               and plays at source speed from the last hitbox_off.
@@ -113,6 +117,8 @@ const MAPPING: Dictionary = {
 		"events": {AnimationEvents.METHOD_HEAL_POINT: 0.8},
 	},
 	AnimNames.HIT: {"parts": [["ual", "Hit_Chest"]], "length": 0.4},
+	# Kneels at the bonfire and stands up. Most of the long hand work in the middle is cut.
+	AnimNames.REST: {"parts": [["ual", "Fixing_Kneeling"]], "skip": [1.1, 4.16], "length": 1.75, "settle": 0.3},
 	# Thrown back to the ground, then stands up.
 	AnimNames.KNOCKDOWN: {"parts": [["ual2", "Hit_Knockback"], ["ual2", "LayToIdle"]], "length": 2.2, "fall": true},
 	# The same clip with more time in the air: the state lifts the body meanwhile.
@@ -211,13 +217,27 @@ func _init() -> void:
 	_load_sources()
 	var ok: bool = _skeleton != null
 	if ok:
+		var only: StringName = _only_name()
+		if not only.is_empty() and not MAPPING.has(only):
+			push_error("Unknown animation: %s" % only)
+			ok = false
 		for anim_name: StringName in MAPPING:
-			ok = _build_animation(anim_name, MAPPING[anim_name]) and ok
-		for scene_id: String in SCENES:
-			ok = _write_scene(scene_id, SCENES[scene_id]) and ok
+			if only.is_empty() or anim_name == only:
+				ok = _build_animation(anim_name, MAPPING[anim_name]) and ok
+		if only.is_empty():
+			for scene_id: String in SCENES:
+				ok = _write_scene(scene_id, SCENES[scene_id]) and ok
 	for line in _report:
 		print(line)
 	quit(0 if ok else 1)
+
+
+## The animation name of `--only=`, or empty to build everything.
+func _only_name() -> StringName:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with(ONLY_ARGUMENT):
+			return StringName(argument.trim_prefix(ONLY_ARGUMENT))
+	return &""
 
 
 func _load_sources() -> void:
@@ -236,6 +256,8 @@ func _load_sources() -> void:
 
 func _build_animation(anim_name: StringName, cfg: Dictionary) -> bool:
 	var raw: Animation = _join(cfg["parts"])
+	if cfg.has("skip"):
+		raw = _skip(raw, Vector2(cfg["skip"][0], cfg["skip"][1]))
 	var end_raw: float = cfg.get("end", raw.length)
 	var windows: Array[Vector2] = []
 	var crumbs: Array[Vector2] = [Vector2(0.0, 0.0)]
@@ -461,6 +483,26 @@ func _join(parts: Array) -> Animation:
 		offset += clip.length
 	joined.length = offset
 	return joined
+
+
+## Removes the source time from span.x to span.y. The pose blends across in SKIP_BLEND.
+func _skip(raw: Animation, span: Vector2) -> Animation:
+	var removed: float = span.y - span.x - SKIP_BLEND
+	var out: Animation = Animation.new()
+	out.length = raw.length - removed
+	for ti in raw.get_track_count():
+		var out_ti: int = out.add_track(raw.track_get_type(ti))
+		out.track_set_path(out_ti, raw.track_get_path(ti))
+		out.track_set_interpolation_type(out_ti, raw.track_get_interpolation_type(ti))
+		for ki in raw.track_get_key_count(ti):
+			var t: float = raw.track_get_key_time(ti, ki)
+			if t < span.x:
+				_insert_key(out, out_ti, t, raw.track_get_key_value(ti, ki))
+			elif t > span.y:
+				_insert_key(out, out_ti, t - removed, raw.track_get_key_value(ti, ki))
+		_insert_key(out, out_ti, span.x, _sample(raw, ti, span.x))
+		_insert_key(out, out_ti, span.x + SKIP_BLEND, _sample(raw, ti, span.y))
+	return out
 
 
 func _insert_key(anim: Animation, track: int, time: float, value: Variant) -> void:
